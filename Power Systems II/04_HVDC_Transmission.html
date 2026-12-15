@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ee2202-color-scheme')??'light dark';}catch(e){}</script>
+  <title>Module 04: HVDC Transmission — EE2202 Power Systems II</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study-common.css">
+  <script defer src="study-common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="00_EE2202_Study_Hub.html">
+      <span class="brand-tag">EE2202</span>
+      <span>Power Systems II</span>
+    </a>
+    <nav class="nav-links" aria-label="Module Navigation">
+      <a href="00_EE2202_Study_Hub.html">Hub</a>
+      <a href="01_Fault_Analysis.html">01 Faults</a>
+      <a href="02_Load_Flow_Analysis.html">02 Load Flow</a>
+      <a href="03_Power_Systems_Controls.html">03 Controls</a>
+      <a href="04_HVDC_Transmission.html" class="active">04 HVDC</a>
+      <a href="05_Generation_Planning.html">05 Planning</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        <span class="icon-moon">&#9790; Dark</span>
+        <span class="icon-sun">&#9728; Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="sidebar-title">Module 04 Contents</p>
+      <ul class="toc-list">
+        <li><a href="#ac-vs-dc">1. Why HVDC? &amp; Break-Even</a></li>
+        <li><a href="#insulation-ratio">2. Power &amp; Insulation Ratio ($K$)</a></li>
+        <li><a href="#conversion">3. AC&ndash;DC Matching via Reactors</a></li>
+        <li><a href="#firing-angle">4. Firing Angle ($\alpha$): Rect vs. Inv</a></li>
+        <li><a href="#pulse-converters">5. 6-Pulse &amp; 12-Pulse Converters</a></li>
+        <li><a href="#station-harmonics">6. Network, Station &amp; Harmonics</a></li>
+        <li><a href="#quiz">7. Self-Check Quiz</a></li>
+      </ul>
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary" data-toggle-all aria-expanded="false">
+          <span class="label-expand">Expand All Solutions</span>
+          <span class="label-collapse">Collapse All Solutions</span>
+        </button>
+        <a class="btn" href="00_EE2202_Study_Hub.html">&larr; Back to Hub</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="offline-notice">Offline mode detected: KaTeX math rendering requires internet, but all SVG diagrams, solutions, and quizzes work offline.</div>
+
+      <section class="hero">
+        <div class="hero-meta">
+          <span class="pill pill-accent">Module 04 &bull; Visual Textbook</span>
+          <span class="pill">Exam Weight: 16&ndash;20 Marks (Q2)</span>
+          <span class="pill">9 Visual Diagrams &bull; Arrillaga 2nd Ed.</span>
+        </div>
+        <h1>HVDC Transmission</h1>
+        <p>Deep physical understanding of why HVDC beats HVAC over long distances and cables, full derivations of insulation ratio ($K \approx 1.20$), how thyristor bridges invert power without reversing current, 6-pulse &amp; 12-pulse waveforms, and converter station architecture.</p>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section id="ac-vs-dc">
+        <h2>1. Why HVDC? Drawbacks of HVAC &amp; Max Distance <span class="badge-past">2024 Q2a,c(ii)</span><span class="badge-past">2025 Q2a(i)</span><span class="badge-past">2026 Q2a</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Long AC Cables Choke on Charging Current</div>
+          <p>An underground or submarine cable acts like a giant cylindrical capacitor ($C$). In AC ($50\text{ Hz}$), the alternating voltage continuously charges and discharges this capacitance: $I_c = 2\pi f C V \cdot L$. Beyond ~50&ndash;80 km, <strong>charging current alone fills 100% of the cable's thermal current rating</strong>, leaving zero room for real power! With DC ($f = 0$), $I_c = 0$—meaning HVDC can cross oceans effortlessly.</p>
+          <p style="margin:0;"><strong>No Skin Effect &amp; No Stability Limit:</strong> AC eddy currents push current to the outer skin of conductors (raising resistance $R_{ac}$), whereas DC uses the entire cross-section uniformly. Furthermore, long AC lines hit a synchronous stability ceiling ($P \propto \frac{V^2}{X}\sin\delta$), whereas HVDC has <strong>no stability distance limit</strong>—its maximum overhead distance is bounded practically only by <strong>ohmic $I^2R$ losses, voltage drop, and economics</strong> (2,000&ndash;3,300+ km).</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Drawbacks of HVAC / Merits of HVDC</h3>
+            <ul>
+              <li><strong>Subsea/Long Cables:</strong> No capacitive charging current.</li>
+              <li><strong>No Reactive Compensation Needed:</strong> Pure active power flow.</li>
+              <li><strong>Asynchronous Interconnections:</strong> Links 50 Hz &harr; 60 Hz or unsynchronized grids.</li>
+              <li><strong>No Skin Effect &amp; Higher Power per Insulation Level</strong>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Disadvantages of HVDC</h3>
+            <ul>
+              <li><strong>Expensive Converter Stations:</strong> High terminal cost creates a break-even distance (~500&ndash;800 km overhead).</li>
+              <li><strong>Harmonics:</strong> Switching produces AC/DC harmonics requiring bulky filters.</li>
+              <li><strong>Reactive Power Demand (LCC):</strong> Thyristor bridges absorb 50&ndash;60% of $P$ as $Q$.</li>
+              <li><strong>Complex DC Breakers &amp; No Simple DC Transformer:</strong> No natural current zero-crossing.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 640 165" role="img" aria-label="Cost vs Distance Break-Even Graph for HVAC vs HVDC">
+            <line x1="70" y1="135" x2="580" y2="135" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="70" y1="20" x2="70" y2="135" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="70" y1="120" x2="560" y2="32" stroke="var(--danger)" stroke-width="2.5"/>
+            <line x1="70" y1="82" x2="560" y2="55" stroke="var(--success)" stroke-width="2.5"/>
+            <line x1="295" y1="79" x2="295" y2="135" stroke="var(--svg-accent)" stroke-dasharray="4,3" stroke-width="1.5"/>
+            <circle cx="295" cy="79" r="4.5" fill="var(--svg-accent)"/>
+            <text x="295" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="var(--svg-accent)">Break-Even (~500&ndash;800 km OH / ~50 km Cable)</text>
+            <text x="515" y="28" font-size="11" font-weight="700" fill="var(--danger)">HVAC Total Cost</text>
+            <text x="515" y="72" font-size="11" font-weight="700" fill="var(--success)">HVDC Total Cost</text>
+            <text x="140" y="74" font-size="9" fill="var(--text-muted)">High Station Cost</text>
+            <text x="28" y="80" text-anchor="middle" font-size="10" fill="var(--text-muted)" transform="rotate(-90,28,80)">Total Cost</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.1: Economic break-even distance between HVAC and HVDC transmission.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="insulation-ratio">
+        <h2>2. Power Carrying Capability &amp; Insulation Ratio ($K$) <span class="badge-past">2024 Q2b</span><span class="badge-past">2025 Q2b</span><span class="badge-past">2026 Q2b</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why DC Carries More Power per Unit Insulation</div>
+          <p style="margin:0;">Insulation breaks down at <strong>peak voltage</strong>. An AC phase at rms $E_p$ hits a peak of $\sqrt{2}E_p$ every half-cycle, whereas a constant DC pole at $V_d = \sqrt{2}E_p$ carries <strong>41% higher effective voltage</strong> for the exact same peak stress! Under heavy outdoor pollution, electrostatic DC attraction pulls conductive dust onto insulators so $k \to 1$, yet DC still needs a much lower overvoltage safety factor ($k_2 = 1.7$ vs. $k_1 = 2.5$ for AC switching surges), giving DC a decisive clearance advantage.</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 135" role="img" aria-label="3-Conductor AC vs 2-Conductor Bipolar DC comparison">
+            <rect x="15" y="15" width="320" height="105" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="175" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">3-Phase AC (3 Conductors)</text>
+            <circle cx="95" cy="68" r="10" fill="var(--danger)"/><circle cx="175" cy="68" r="10" fill="var(--danger)"/><circle cx="255" cy="68" r="10" fill="var(--danger)"/>
+            <text x="175" y="102" text-anchor="middle" font-size="11" fill="var(--text)">PAC = 3 Ep IL cos&phi; | Loss = 3 IL&sup2; R</text>
+
+            <rect x="365" y="15" width="320" height="105" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="525" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Bipolar HVDC (2 Conductors)</text>
+            <circle cx="465" cy="68" r="11" fill="var(--success)"/><circle cx="585" cy="68" r="11" fill="var(--success)"/>
+            <text x="465" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">+</text>
+            <text x="585" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">&minus;</text>
+            <text x="525" y="102" text-anchor="middle" font-size="11" fill="var(--text)">PDC = 2 Vd Id | Loss = 2 Id&sup2; R</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.2: Conductor and power comparison between 3-phase AC and bipolar HVDC.</div>
+        </div>
+
+        <div class="math-block">$$K = \frac{l_{AC}}{l_{DC}} = k \cdot \frac{k_1}{k_2} \cdot \frac{E_p}{V_d}$$</div>
+
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Derivation 1 (3-Year Repeat!): Insulation Ratio for Equal Power &amp; Equal % Loss</span>
+            <span><span class="badge-past">2024 Q2b</span><span class="badge-past">2025 Q2b</span><span class="badge-past">2026 Q2b</span></span>
+          </div>
+          <p>Compare 3-conductor AC with 2-conductor bipolar DC ($\pm V_d$) transmitting equal power with equal percentage losses (same conductor $R$). Calculate $K$ for an overhead line ($k=1, k_1=2.5, k_2=1.7, \cos\phi=1$).</p>
+          <details class="solution">
+            <summary><span>Show Complete Step-by-Step Derivation</span></summary>
+            <div class="solution-body">
+              <p><strong>Why each starting equation looks like this:</strong> A 3-phase AC line has <strong>3 conductors</strong> (each at phase-to-earth rms voltage $E_p$ carrying line current $I_L$), so total power is $P_{AC} = 3E_pI_L\cos\phi$ and total ohmic loss is $3I_L^2R$. A bipolar DC line has <strong>2 conductors</strong> ($+V_d$ and $-V_d$ to earth, carrying $I_d$), so total power is $P_{DC} = 2V_dI_d$ and total loss is $2I_d^2R$.</p>
+              <p><strong>Step 1 &mdash; Equate Losses First (Why?):</strong> Because both lines use the same conductor size ($R$ cancels!), equating losses isolates the exact current ratio:
+              $$3 I_L^2 R = 2 I_d^2 R \implies \frac{I_L^2}{I_d^2} = \frac{2}{3} \implies \frac{I_L}{I_d} = \sqrt{\frac{2}{3}}$$</p>
+              <p><strong>Step 2 &mdash; Equate Transmitted Power:</strong> Set $P_{AC} = P_{DC}$ and substitute $\frac{I_L}{I_d} = \sqrt{\frac{2}{3}}$ to find the voltage ratio $\frac{V_d}{E_p}$:
+              $$3 E_p I_L \cos\phi = 2 V_d I_d \implies V_d = \frac{3}{2} E_p \left(\frac{I_L}{I_d}\right) \cos\phi = \frac{3}{2} E_p \sqrt{\frac{2}{3}}\cos\phi = \sqrt{\frac{3}{2}}\, E_p \cos\phi$$
+              Flipping gives $\frac{E_p}{V_d} = \sqrt{\frac{2}{3}}\frac{1}{\cos\phi}$.</p>
+              <p><strong>Step 3 &mdash; Substitute into Insulation Ratio $K$ &amp; Evaluate:</strong> For a polluted outdoor overhead line, $k = 1$ (DC loses its $\sqrt{2}$ advantage), $k_1 = 2.5$ (AC overvoltage safety factor), $k_2 = 1.7$ (DC safety factor), and unity power factor $\cos\phi = 1$:
+              $$K = k \frac{k_1}{k_2} \frac{E_p}{V_d} = k \frac{k_1}{k_2} \sqrt{\frac{2}{3}} \frac{1}{\cos\phi} = 1 \times \frac{2.5}{1.7} \times \sqrt{\frac{2}{3}} = 1.4706 \times 0.8165 = \mathbf{1.20}$$
+              AC needs <strong>~20% more insulation clearance</strong> than DC for the same power and losses!</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Derivation 2 (Lecture): Double-Circuit AC vs. 3 Bipolar DC Lines (Equal Clearance)</span>
+            <span class="pill">Slides pp. 18&ndash;20</span>
+          </div>
+          <p>Compare a 6-conductor double-circuit AC line with 3 bipolar DC lines (6 conductors) having equal conductor losses and equal insulation clearance ($K=1$).</p>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Power Ratio Proof</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Equal Conductors &amp; Equal Losses:</strong> Both corridors have 6 identical conductors ($2\text{ circuits} \times 3\text{ phases} = 6$, and $3\text{ bipoles} \times 2\text{ poles} = 6$). Setting losses equal ($6I_L^2R = 6I_d^2R$) forces every conductor to carry the exact same current: $I_L = I_d = I_c$.</p>
+              <p><strong>Step 2 &mdash; Equal Clearance ($K = 1$):</strong> Using $K = k\frac{k_1}{k_2}\frac{E_p}{V_d} = 1$ with polluted overhead constants ($k=1, k_1=2.5, k_2=1.7$):
+              $$V_d = k\frac{k_1}{k_2}E_p = 1 \times \frac{2.5}{1.7} E_p \approx 1.47 E_p$$</p>
+              <p><strong>Step 3 &mdash; Power Ratio:</strong> Because current $I_c$ is identical, the extra power comes purely from DC's higher operating voltage ($6I_cE_p$ cancels cleanly):
+              $$\frac{P_{DC}}{P_{AC}} = \frac{6 V_d I_c}{6 E_p I_c \cos\phi} = \frac{6(1.47 E_p) I_c}{6 E_p I_c \cos\phi} = \mathbf{\frac{1.47}{\cos\phi}} \approx \mathbf{1.47} \quad (\text{47\% more power at }\cos\phi=1!)$$</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="conversion">
+        <h2>3. Instantaneous AC&ndash;DC Matching via Reactors <span class="badge-past">2025 Q2c(ii)</span></h2>
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; How We Match Sinusoidal AC to Constant DC</div>
+          <p style="margin:0;">The converter bridge outputs a chopped, rippling voltage $v_{c0}(t)$, while the DC transmission line holds a nearly constant voltage $v_d$. If you connected them directly, huge current spikes would flow whenever $v_{c0}(t) \ne v_d$. Placing a large <strong>DC smoothing reactor ($L_d$)</strong> in series absorbs the instantaneous voltage difference ($v_{c0}(t) - v_d = L_d \frac{di_d}{dt}$), keeping DC current smooth and continuous—while <strong>AC-side reactors</strong> limit $di/dt$ and fault currents.</p>
+        </div>
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 125" role="img" aria-label="AC-side and DC-side reactors matching converter voltages">
+            <rect x="15" y="15" width="310" height="95" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="170" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">AC-Side Reactors</text>
+            <text x="170" y="62" text-anchor="middle" font-size="11" fill="var(--text)">vac ~ [L_ac] &rarr; [Bridge] &rarr; vc0 = vd</text>
+            <text x="170" y="88" text-anchor="middle" font-size="10" fill="var(--text-muted)">Limits di/dt, fault rise &amp; commutation overlap</text>
+
+            <rect x="355" y="15" width="310" height="95" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="510" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">DC Smoothing Reactor (LCC)</text>
+            <text x="510" y="62" text-anchor="middle" font-size="11" fill="var(--text)">vac ~ [Bridge] vc0 &rarr; [L_dc] &rarr; vd</text>
+            <text x="510" y="88" text-anchor="middle" font-size="10" fill="var(--text-muted)">Absorbs vc0 &minus; vd; keeps Id smooth &amp; continuous</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.3: AC-side and DC-side reactors used to match instantaneous AC and DC voltage levels.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="firing-angle">
+        <h2>4. Firing Angle ($\alpha$): Rectifier vs. Inverter Mode</h2>
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; How One-Way Thyristors Reverse Power Flow!</div>
+          <p style="margin:0;">Thyristors only conduct current in <em>one direction</em> ($I_d > 0$). So how can an HVDC link send power back from DC to AC? Because the large DC reactor forces $I_d > 0$ to keep flowing even after the AC sine wave crosses zero! By delaying the gate trigger pulse past $\alpha = 90^\circ$ (e.g., $\alpha = 120^\circ$), the bridge conducts mostly during the <strong>negative half-cycle</strong> of AC voltage, making average $V_{dc} = \frac{2V_m}{\pi}\cos 120^\circ < 0$. Since $V_{dc} < 0$ and $I_d > 0$, power $P = V_{dc}I_d$ is <strong>negative</strong>—power flows from the DC source into the AC grid!</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 160" role="img" aria-label="Single-phase waveforms for alpha = 30 deg rectifier vs alpha = 120 deg inverter">
+            <rect x="10" y="10" width="350" height="140" rx="6" fill="var(--success-soft)" stroke="var(--success)"/>
+            <text x="185" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Rectifier Mode (&alpha; = 30&deg; &lt; 90&deg;)</text>
+            <line x1="35" y1="85" x2="335" y2="85" stroke="var(--svg-stroke)" stroke-width="1"/>
+            <path d="M 55 55 Q 115 30 165 85 L 165 105 Q 190 120 215 55 Q 275 30 325 85" fill="none" stroke="var(--success)" stroke-width="2.5"/>
+            <text x="185" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">Vdc = (2Vm/&pi;) cos 30&deg; &gt; 0 (AC &rarr; DC)</text>
+
+            <rect x="380" y="10" width="350" height="140" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="555" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">Inverter Mode (&alpha; = 120&deg; &gt; 90&deg;)</text>
+            <line x1="405" y1="85" x2="705" y2="85" stroke="var(--svg-stroke)" stroke-width="1"/>
+            <path d="M 425 95 L 470 118 L 470 58 Q 505 85 540 118 L 540 58 Q 575 85 610 118 L 610 58 Q 645 85 680 118" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+            <text x="555" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Vdc = (2Vm/&pi;) cos 120&deg; &lt; 0 (DC &rarr; AC)</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.4: Shifting firing angle $\alpha$ past $90^\circ$ flips $V_{dc}$ negative while $I_d$ remains positive.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="pulse-converters">
+        <h2>5. 6-Pulse &amp; 12-Pulse Converters <span class="badge-past">2024 Q2c(i)</span><span class="badge-past">2025 Q2c(i)</span><span class="badge-past">2026 Q2c</span></h2>
+        <p><strong>6-Pulse Bridge Operation:</strong> Upper thyristors $(T_1, T_3, T_5)$ connect the <em>most-positive</em> AC phase to $+V_o$; lower thyristors $(T_4, T_6, T_2)$ connect the <em>most-negative</em> phase to $-V_o$. Thus $V_o = V_{\text{highest}} - V_{\text{lowest}}$ (6 pulses/cycle, one every $60^\circ$).</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 190" role="img" aria-label="6-Pulse Controlled Bridge Circuit and Output Waveform">
+            <!-- Bridge circuit -->
+            <rect x="10" y="10" width="330" height="170" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="175" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">6-Pulse Graetz Bridge (2025 Q2c-i)</text>
+            <line x1="95" y1="45" x2="295" y2="45" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="95" y1="150" x2="295" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="125" y1="45" x2="125" y2="150" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="185" y1="45" x2="185" y2="150" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="245" y1="45" x2="245" y2="150" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <rect x="112" y="60" width="26" height="18" fill="var(--surface)" stroke="var(--svg-accent)"/><text x="125" y="73" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">T1</text>
+            <rect x="172" y="60" width="26" height="18" fill="var(--surface)" stroke="var(--svg-accent)"/><text x="185" y="73" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">T3</text>
+            <rect x="232" y="60" width="26" height="18" fill="var(--surface)" stroke="var(--svg-accent)"/><text x="245" y="73" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">T5</text>
+            <rect x="112" y="116" width="26" height="18" fill="var(--surface)" stroke="var(--warn)"/><text x="125" y="129" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">T4</text>
+            <rect x="172" y="116" width="26" height="18" fill="var(--surface)" stroke="var(--warn)"/><text x="185" y="129" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">T6</text>
+            <rect x="232" y="116" width="26" height="18" fill="var(--surface)" stroke="var(--warn)"/><text x="245" y="129" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">T2</text>
+            <line x1="35" y1="88" x2="125" y2="88" stroke="var(--svg-stroke)" stroke-width="1.5"/><text x="24" y="92" font-size="9" font-weight="700" fill="var(--text)">Va</text>
+            <line x1="35" y1="98" x2="185" y2="98" stroke="var(--svg-stroke)" stroke-width="1.5"/><text x="24" y="102" font-size="9" font-weight="700" fill="var(--text)">Vb</text>
+            <line x1="35" y1="108" x2="245" y2="108" stroke="var(--svg-stroke)" stroke-width="1.5"/><text x="24" y="112" font-size="9" font-weight="700" fill="var(--text)">Vc</text>
+            <text x="310" y="102" font-size="11" font-weight="800" fill="var(--success)">+ Vo &minus;</text>
+
+            <!-- 6-pulse waveform -->
+            <rect x="360" y="10" width="390" height="170" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="555" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">6-Pulse DC Output (Every 60&deg;)</text>
+            <path d="M385 110 Q412 85 440 110 Q467 85 495 110 Q522 85 550 110 Q577 85 605 110 Q632 85 660 110 Q687 85 715 110" fill="none" stroke="var(--success)" stroke-width="2.5"/>
+            <text x="412" y="78" text-anchor="middle" font-size="9" fill="var(--text)">Vcb</text>
+            <text x="467" y="78" text-anchor="middle" font-size="9" fill="var(--text)">Vab</text>
+            <text x="522" y="78" text-anchor="middle" font-size="9" fill="var(--text)">Vac</text>
+            <text x="577" y="78" text-anchor="middle" font-size="9" fill="var(--text)">Vbc</text>
+            <text x="632" y="78" text-anchor="middle" font-size="9" fill="var(--text)">Vba</text>
+            <text x="687" y="78" text-anchor="middle" font-size="9" fill="var(--text)">Vca</text>
+            <text x="555" y="148" text-anchor="middle" font-size="10" fill="var(--text-muted)">0&deg; &rarr; 60&deg; &rarr; 120&deg; &rarr; 180&deg; &rarr; 240&deg; &rarr; 300&deg; &rarr; 360&deg;</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.5: 6-Pulse controlled bridge circuit and its 6 line-to-line voltage pulses per AC cycle.</div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 220" role="img" aria-label="12-Pulse Converter Arrangement and 30 degree phase shift">
+            <circle cx="95" cy="115" r="24" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="95" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">Y</text>
+            <text x="40" y="119" font-size="11" font-weight="700" fill="var(--text)">AC In</text>
+            <line x1="65" y1="115" x2="71" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="155" cy="65" r="22" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="155" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-accent)">Y (0&deg;)</text>
+            <circle cx="155" cy="165" r="22" fill="var(--surface)" stroke="var(--success)" stroke-width="2"/>
+            <text x="155" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">&Delta; (30&deg;)</text>
+            <line x1="177" y1="65" x2="235" y2="65" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="177" y1="165" x2="235" y2="165" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="235" y="40" width="120" height="50" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="295" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">6-Pulse Bridge 1</text>
+            <text x="295" y="79" text-anchor="middle" font-size="10" fill="var(--svg-accent)">Vd1 (60&deg; pulses)</text>
+            <rect x="235" y="140" width="120" height="50" rx="6" fill="var(--surface-alt)" stroke="var(--success)" stroke-width="2"/>
+            <text x="295" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">6-Pulse Bridge 2</text>
+            <text x="295" y="179" text-anchor="middle" font-size="10" fill="var(--success)">Vd2 (shifted 30&deg;)</text>
+            <line x1="355" y1="78" x2="380" y2="78" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="380" y1="78" x2="380" y2="152" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="355" y1="152" x2="380" y2="152" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="355" y1="52" x2="430" y2="52" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+            <line x1="355" y1="178" x2="430" y2="178" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+            <text x="415" y="44" font-size="11" font-weight="700" fill="var(--text)">+ Ud = Vd1 + Vd2</text>
+            <text x="415" y="195" font-size="11" font-weight="700" fill="var(--text)">&minus;</text>
+
+            <rect x="465" y="20" width="280" height="185" rx="8" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="605" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">12-Pulse DC Output (Every 30&deg;)</text>
+            <path d="M485 110 Q505 90 525 110 Q545 90 565 110 Q585 90 605 110 Q625 90 645 110 Q665 90 685 110 Q705 90 725 110" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <path d="M485 135 Q500 123 515 135 Q530 123 545 135 Q560 123 575 135 Q590 123 605 135 Q620 123 635 135 Q650 123 665 135 Q680 123 695 135 Q710 123 725 135" fill="none" stroke="var(--success)" stroke-width="2.5"/>
+            <text x="605" y="162" text-anchor="middle" font-size="10" fill="var(--svg-accent)">Each bridge: 6 pulses/cycle (60&deg;)</text>
+            <text x="605" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">Series sum: 12 pulses/cycle (30&deg;)</text>
+            <text x="605" y="194" text-anchor="middle" font-size="10" fill="var(--text-muted)">Cancels 5th &amp; 7th AC harmonics!</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.6: 12-pulse converter ($30^\circ$ Y-Y / Y-&Delta; shift) producing 12 evenly spaced pulses per cycle.</div>
+        </div>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why 5th &amp; 7th Harmonics Cancel in a 12-Pulse Transformer</div>
+          <p style="margin:0;">A $30^\circ$ fundamental shift shifts the $h$-th harmonic by $h \times 30^\circ$. For the 5th and 7th harmonics: $5 \times 30^\circ = 150^\circ$ and $7 \times 30^\circ = 210^\circ$, which are <strong>$180^\circ$ out of phase</strong> with the Y-Y bridge's 5th &amp; 7th harmonics after accounting for sequence rotation—so they cancel out inside the transformer primary before reaching the AC grid!</p>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="station-harmonics">
+        <h2>6. HVDC Network, Converter Station &amp; Harmonics <span class="badge-past">2025 Q2a(ii)</span><span class="badge-past">2026 Q2d</span></h2>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 90" role="img" aria-label="Point-to-point HVDC Transmission Network Schematic">
+            <rect x="15" y="20" width="110" height="48" rx="6" fill="var(--surface-alt)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="70" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">AC Grid 1</text>
+            <line x1="125" y1="44" x2="165" y2="44" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+            <rect x="165" y="20" width="130" height="48" rx="6" fill="var(--accent-soft)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="230" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Rectifier Station</text>
+            <text x="230" y="57" text-anchor="middle" font-size="9" fill="var(--text-muted)">(AC &rarr; DC, &alpha; &lt; 90&deg;)</text>
+            <line x1="295" y1="44" x2="445" y2="44" stroke="var(--success)" stroke-width="3.5"/>
+            <text x="370" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success)">HVDC Line / Cable</text>
+            <rect x="445" y="20" width="130" height="48" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+            <text x="510" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Inverter Station</text>
+            <text x="510" y="57" text-anchor="middle" font-size="9" fill="var(--text-muted)">(DC &rarr; AC, &alpha; &gt; 90&deg;)</text>
+            <line x1="575" y1="44" x2="615" y2="44" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+            <rect x="615" y="20" width="110" height="48" rx="6" fill="var(--surface-alt)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="670" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">AC Grid 2</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.7: Complete Point-to-Point HVDC Transmission Network Schematic (2025 Q2a-ii).</div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 175" role="img" aria-label="12-Pulse HVDC Converter Station Layout">
+            <line x1="25" y1="70" x2="735" y2="70" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+            <line x1="65" y1="35" x2="65" y2="105" stroke="var(--svg-stroke)" stroke-width="4"/>
+            <text x="65" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">AC Bus</text>
+            <line x1="120" y1="70" x2="120" y2="118" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="75" y="118" width="90" height="36" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+            <text x="120" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">AC Filter</text>
+            <rect x="180" y="45" width="110" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="235" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Converter Xfmr</text>
+            <text x="235" y="83" text-anchor="middle" font-size="10" fill="var(--svg-accent)">(Y-Y &amp; Y-&Delta;)</text>
+            <rect x="315" y="45" width="120" height="50" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="375" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">12-Pulse Bridge</text>
+            <text x="375" y="83" text-anchor="middle" font-size="10" fill="var(--text-muted)">Thyristor Valves</text>
+            <line x1="375" y1="118" x2="375" y2="95" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <rect x="320" y="118" width="110" height="36" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>
+            <text x="375" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">Control System</text>
+            <rect x="460" y="45" width="115" height="50" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+            <text x="517" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Smoothing</text>
+            <text x="517" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Reactor (Ld)</text>
+            <line x1="620" y1="70" x2="620" y2="118" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="575" y="118" width="90" height="36" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+            <text x="620" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">DC Filter</text>
+            <line x1="690" y1="35" x2="690" y2="105" stroke="var(--svg-stroke)" stroke-width="4"/>
+            <text x="690" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">DC Line</text>
+          </svg>
+          <div class="diagram-caption">SVG 4.8: 12-Pulse HVDC Converter Station layout (2026 Q2d-i).</div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">Characteristic Harmonics</div>
+          <p style="margin:0;"><strong>AC side current:</strong> $h = np \pm 1$ (6-pulse: $5, 7, 11, 13\dots$; 12-pulse: $11, 13, 23, 25\dots$). <strong>DC side voltage:</strong> $h = np$ (6-pulse: $6, 12, 18\dots$; 12-pulse: $12, 24\dots$).</p>
+        </div>
+      </section>
+
+      <!-- SECTION 7: QUIZ -->
+      <section id="quiz">
+        <h2>7. Interactive Self-Check Quiz</h2>
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <strong style="font-size:1.05rem;">Test Your HVDC Mastery</strong>
+            <div style="display:flex;gap:0.6rem;align-items:center;">
+              <span class="quiz-score">Score: 0 / 4</span>
+              <button type="button" class="btn quiz-reset-btn">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">1. For a polluted overhead line ($k=1, k_1=2.5, k_2=1.7, \cos\phi=1$) transmitting equal power with equal % losses, what is $K = l_{AC}/l_{DC}$?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. 1.47</button>
+              <button type="button" class="quiz-option" data-choice="B">B. 1.20</button>
+              <button type="button" class="quiz-option" data-choice="C">C. 0.82</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> $K = 1 \times (2.5/1.7) \times \sqrt{2/3} \approx 1.20$.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="C">
+            <div class="quiz-prompt">2. Why does a 12-pulse converter use a Y-Y and Y-&Delta; transformer?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. To double the AC frequency</button>
+              <button type="button" class="quiz-option" data-choice="B">B. To allow IGBT PWM switching</button>
+              <button type="button" class="quiz-option" data-choice="C">C. To introduce a $30^\circ$ phase shift so pulses interleave every $30^\circ$ (12 pulses/cycle)</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (C):</strong> Shifting the second bridge by $30^\circ$ produces 12 evenly spaced pulses/cycle and cancels 5th &amp; 7th harmonics.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">3. When the firing angle $\alpha$ is set to $120^\circ$ (with continuous positive DC current), the converter operates as:</div>
+            <div class="quiz-diagram">
+              <svg viewBox="0 0 280 55" role="img" aria-label="Firing angle alpha = 120 deg indicator">
+                <rect x="20" y="12" width="240" height="32" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)"/>
+                <text x="140" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">&alpha; = 120&deg; &rArr; cos(120&deg;) = &minus;0.5</text>
+              </svg>
+            </div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. An inverter ($V_{dc} < 0$, power flows DC &rarr; AC)</button>
+              <button type="button" class="quiz-option" data-choice="B">B. A rectifier ($V_{dc} > 0$, power flows AC &rarr; DC)</button>
+              <button type="button" class="quiz-option" data-choice="C">C. An uncontrolled diode bridge</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> $V_{dc} < 0$ while $I_d > 0$, reversing power flow to DC &rarr; AC.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">4. What are the lowest characteristic AC-side harmonic orders for a 12-pulse converter?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. 5th and 7th</button>
+              <button type="button" class="quiz-option" data-choice="B">B. 11th and 13th</button>
+              <button type="button" class="quiz-option" data-choice="C">C. 12th and 24th</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> AC side is $np \pm 1 = 1(12) \pm 1 \implies 11, 13$.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a class="btn" href="03_Power_Systems_Controls.html">&larr; Module 03: Controls</a>
+        <a class="btn btn-primary" href="05_Generation_Planning.html">Next: Module 05 Generation Planning &rarr;</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

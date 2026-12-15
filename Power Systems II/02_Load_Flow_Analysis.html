@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ee2202-color-scheme')??'light dark';}catch(e){}</script>
+  <title>Module 02: Load Flow Analysis — EE2202 Power Systems II</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study-common.css">
+  <script defer src="study-common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="00_EE2202_Study_Hub.html">
+      <span class="brand-tag">EE2202</span>
+      <span>Power Systems II</span>
+    </a>
+    <nav class="nav-links" aria-label="Module Navigation">
+      <a href="00_EE2202_Study_Hub.html">Hub</a>
+      <a href="01_Fault_Analysis.html">01 Faults</a>
+      <a href="02_Load_Flow_Analysis.html" class="active">02 Load Flow</a>
+      <a href="03_Power_Systems_Controls.html">03 Controls</a>
+      <a href="04_HVDC_Transmission.html">04 HVDC</a>
+      <a href="05_Generation_Planning.html">05 Planning</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        <span class="icon-moon">&#9790; Dark</span>
+        <span class="icon-sun">&#9728; Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="sidebar-title">Module 02 Contents</p>
+      <ul class="toc-list">
+        <li><a href="#bus-types">1. Why Non-Linear? &amp; Bus Types</a></li>
+        <li><a href="#ybus">2. $Y_{\text{bus}}$ Physics &amp; Sparsity</a></li>
+        <li><a href="#power-eq">3. Power Injection &amp; GS Flowchart</a></li>
+        <li><a href="#newton-raphson">4. Newton-Raphson &amp; Jacobian</a></li>
+        <li><a href="#gs-vs-nr">5. GS vs. NR Comparison</a></li>
+        <li><a href="#fdlf-dclf">6. Decoupling: FDLF &amp; DCLF</a></li>
+        <li><a href="#past-examples">7. Past Paper Worked Examples</a></li>
+        <li><a href="#quiz">8. Calculator Tips &amp; Quiz</a></li>
+      </ul>
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary" data-toggle-all aria-expanded="false">
+          <span class="label-expand">Expand All Solutions</span>
+          <span class="label-collapse">Collapse All Solutions</span>
+        </button>
+        <a class="btn" href="00_EE2202_Study_Hub.html">&larr; Back to Hub</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="offline-notice">Offline mode detected: KaTeX math rendering requires internet, but all SVG diagrams, solutions, and quizzes work offline.</div>
+
+      <section class="hero">
+        <div class="hero-meta">
+          <span class="pill pill-accent">Module 02 &bull; Visual Textbook</span>
+          <span class="pill">Exam Weight: 30 Marks (Q4)</span>
+          <span class="pill">9 Visual Diagrams &bull; Full 3-Bus &amp; 5-Bus Solutions</span>
+        </div>
+        <h1>Load Flow Analysis</h1>
+        <p>Self-contained visual textbook covering why load flow is non-linear, why we need a Slack bus, $Y_{\text{bus}}$ physics, Gauss-Seidel, Newton-Raphson, FDLF/DCLF decoupling, and full visual walkthroughs of 2024, 2025, and 2026 Q4.</p>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section id="bus-types">
+        <h2>1. Why Load Flow Is Non-Linear &amp; Bus Classification <span class="badge-past">2024 Q4a</span><span class="badge-past">2025 Q4b</span><span class="badge-past">2026 Q4b(i)</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Can't We Just Solve $\mathbf{V} = \mathbf{Z}\mathbf{I}$?</div>
+          <p>In basic DC circuits, you know current $I$ and solve linear Ohm's law $V = ZI$. In an AC power grid, loads and generators specify <strong>power ($P, Q$)</strong>, not current! Because $S_i = P_i + jQ_i = V_i I_i^*$, the current is $I_i = \frac{P_i - jQ_i}{V_i^*}$—putting the <strong>unknown voltage $V_i^*$ in the denominator</strong>. That makes the network equations <em>non-linear</em>, so we must iterate (Gauss-Seidel or Newton-Raphson) instead of inverting a matrix once.</p>
+          <p style="margin:0;"><strong>Why is a Slack (Swing) Bus mandatory?</strong> Total generation must equal total load <em>plus</em> transmission losses ($I^2R$). But you cannot know $I^2R$ losses until you know all bus voltages and angles! Therefore, <strong>one generator bus (Slack)</strong> must leave $P_1$ and $Q_1$ unconstrained so it automatically absorbs/supplies the unknown losses, while anchoring the phase reference $\delta_1 = 0^\circ$.</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 720 145" role="img" aria-label="Visual summary of Slack, PV, and PQ buses">
+            <rect x="15" y="15" width="215" height="115" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <text x="122" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">1. Slack / Swing Bus</text>
+            <text x="122" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Known: |V|, &delta; = 0&deg;</text>
+            <text x="122" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">Unknown: P, Q</text>
+            <text x="122" y="108" text-anchor="middle" font-size="10" fill="var(--text-muted)">Balances losses &amp; angle ref</text>
+
+            <rect x="252" y="15" width="215" height="115" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+            <text x="360" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success)">2. Generator (PV) Bus</text>
+            <text x="360" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Known: P, |V|</text>
+            <text x="360" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">Unknown: Q, &delta;</text>
+            <text x="360" y="108" text-anchor="middle" font-size="10" fill="var(--text-muted)">AVR holds |V| (unless Q hits limit)</text>
+
+            <rect x="490" y="15" width="215" height="115" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+            <text x="597" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="var(--warn)">3. Load (PQ) Bus</text>
+            <text x="597" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Known: P, Q (usually &lt; 0)</text>
+            <text x="597" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">Unknown: |V|, &delta;</text>
+            <text x="597" y="108" text-anchor="middle" font-size="10" fill="var(--text-muted)">Most buses in a real grid</text>
+          </svg>
+          <div class="diagram-caption">SVG 2.1: The three bus types—every bus has 2 knowns and 2 unknowns.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="ybus">
+        <h2>2. Formation of $Y_{\text{bus}}$: Physics &amp; Sparsity <span class="badge-past">2025 Q4a</span></h2>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <p>Why is $Y_{ii} = +\sum y_{ij}$ while $Y_{ij} = -y_{ij}$? Apply KCL at Bus 1:</p>
+            <p>$$I_1 = y_{12}(V_1 - V_2) + y_{13}(V_1 - V_3) = (y_{12}+y_{13})V_1 - y_{12}V_2 - y_{13}V_3$$</p>
+            <p style="margin:0;">Read the coefficients directly: $Y_{11} = y_{12} + y_{13}$ and $Y_{12} = -y_{12}$! And because a bus only connects to 2&ndash;4 neighbors in a 1000-bus grid, $Y_{\text{bus}}$ is <strong>&gt;95% zeros (sparse)</strong>, unlike $Z_{\text{bus}}$ which is 100% full.</p>
+          </div>
+          <div class="diagram-box" style="margin:0;">
+            <svg viewBox="0 0 320 150" role="img" aria-label="KCL at Bus 1 deriving Ybus diagonal and off-diagonal signs">
+              <circle cx="70" cy="75" r="18" fill="var(--accent-soft)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="70" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">V1</text>
+              <line x1="20" y1="75" x2="50" y2="75" stroke="var(--success)" stroke-width="2.5"/>
+              <text x="28" y="65" font-size="10" font-weight="700" fill="var(--success)">I1</text>
+              <line x1="88" y1="68" x2="230" y2="35" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="155" y="42" font-size="10" font-weight="700" fill="var(--text)">y12</text>
+              <line x1="88" y1="82" x2="230" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="155" y="114" font-size="10" font-weight="700" fill="var(--text)">y13</text>
+              <circle cx="248" cy="35" r="16" fill="var(--surface-alt)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="248" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">V2</text>
+              <circle cx="248" cy="115" r="16" fill="var(--surface-alt)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="248" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">V3</text>
+            </svg>
+            <div class="diagram-caption">SVG 2.2: KCL at Bus 1 directly produces $Y_{ii} = \sum y$ and $Y_{ij} = -y_{ij}$.</div>
+          </div>
+        </div>
+        <div class="math-block">$$y_{ij} = \frac{1}{R_{ij} + jX_{ij}} = \frac{R_{ij} - jX_{ij}}{R_{ij}^2 + X_{ij}^2}, \qquad Y_{ii} = y_{i0} + \sum_{j \ne i} y_{ij}, \qquad Y_{ij} = -y_{ij}$$</div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="power-eq">
+        <h2>3. Power Injection Equations &amp; Gauss-Seidel (GS) <span class="badge-past">2024 Q4b</span><span class="badge-past">2025 Q4c</span><span class="badge-past">2026 Q4a(ii-iii)</span></h2>
+        <div class="callout formula">
+          <div class="callout-title">Exact Power Injection Equations (GS &amp; NR Forms)</div>
+          <p><strong>Gauss-Seidel (Complex):</strong> $\; P_i - jQ_i = V_i^* \sum_{j=1}^n Y_{ij}V_j \implies P_i = \operatorname{Re}\!\left\{V_i^* \sum_{j=1}^n Y_{ij}V_j\right\}, \; Q_i = -\operatorname{Im}\!\left\{V_i^* \sum_{j=1}^n Y_{ij}V_j\right\}$.</p>
+          <p style="margin:0;"><strong>Newton-Raphson (Polar):</strong>
+          $$P_i = \sum_{j=1}^n |V_i||V_j||Y_{ij}|\cos(\theta_{ij} - \delta_i + \delta_j), \qquad Q_i = -\sum_{j=1}^n |V_i||V_j||Y_{ij}|\sin(\theta_{ij} - \delta_i + \delta_j)$$</p>
+        </div>
+
+        <div class="math-block">$$V_i^{(k+1)} = \frac{1}{Y_{ii}} \left[ \frac{P_i^{\text{sch}} - jQ_i^{\text{sch}}}{\left(V_i^{(k)}\right)^*} - \sum_{j=1}^{i-1} Y_{ij}V_j^{(k+1)} - \sum_{j=i+1}^{n} Y_{ij}V_j^{(k)} \right]$$</div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 120" role="img" aria-label="Gauss-Seidel algorithm flowchart with PV bus Q-limit check">
+            <rect x="10" y="30" width="125" height="58" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="72" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">1. Init Flat Start</text>
+            <text x="72" y="72" text-anchor="middle" font-size="9" fill="var(--text-muted)">V = 1&ang;0&deg; (PQ)</text>
+
+            <text x="148" y="64" font-size="16" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+            <rect x="165" y="30" width="135" height="58" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="232" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">2. If PV Bus:</text>
+            <text x="232" y="68" text-anchor="middle" font-size="9" fill="var(--text-muted)">Calc Q_i &amp; check limits</text>
+            <text x="232" y="81" text-anchor="middle" font-size="9" fill="var(--warn)">Violated? Clamp &rarr; PQ</text>
+
+            <text x="313" y="64" font-size="16" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+            <rect x="330" y="30" width="145" height="58" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="402" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">3. Update V_i^(k+1)</text>
+            <text x="402" y="68" text-anchor="middle" font-size="9" fill="var(--text-muted)">Use latest V_j immediately</text>
+            <text x="402" y="81" text-anchor="middle" font-size="9" fill="var(--success)">PV: keep &delta;, reset |V|</text>
+
+            <text x="488" y="64" font-size="16" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+            <rect x="505" y="30" width="135" height="58" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="572" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">4. Accelerate (&alpha;)</text>
+            <text x="572" y="68" text-anchor="middle" font-size="9" fill="var(--text-muted)">V_acc = V + &alpha;&Delta;V</text>
+            <text x="572" y="81" text-anchor="middle" font-size="9" fill="var(--text-muted)">(&alpha; &approx; 1.4&ndash;1.6)</text>
+
+            <text x="653" y="64" font-size="16" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+            <rect x="670" y="30" width="80" height="58" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+            <text x="710" y="55" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success)">5. |&Delta;V| &lt; &epsilon;</text>
+            <text x="710" y="72" text-anchor="middle" font-size="9" fill="var(--success)">Done!</text>
+          </svg>
+          <div class="diagram-caption">SVG 2.3: Gauss-Seidel algorithm flow, including PV bus $Q$-limit clamping.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="newton-raphson">
+        <h2>4. Newton-Raphson (NR) &amp; The Jacobian <span class="badge-past">2025 Q4d</span><span class="badge-past">2026 Q4b(ii)</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; What the Jacobian Physically Means</div>
+          <p style="margin:0;">Think of the Jacobian $\mathbf{J}$ as the grid's <strong>sensitivity map</strong>: if you nudge bus angle $\delta_j$ or voltage $|V_j|$ slightly, how much do $P_i$ and $Q_i$ change? Instead of blindly hopping one bus at a time (GS), Newton-Raphson measures all mismatches $[\Delta P;\; \Delta Q]$ simultaneously and uses the tangent slope $\mathbf{J}$ to jump straight toward the solution in <strong>quadratic leaps</strong>—which is why NR finishes in 3&ndash;5 iterations whether the grid has 5 buses or 5,000!</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 165" role="img" aria-label="NR tangent convergence vs GS slow convergence and Jacobian block structure">
+            <rect x="10" y="10" width="350" height="145" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="185" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Why NR Is Faster: Tangent Leap</text>
+            <line x1="40" y1="130" x2="330" y2="130" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <path d="M 60 125 Q 180 110 290 35" fill="none" stroke="var(--svg-accent)" stroke-width="2.5"/>
+            <line x1="270" y1="50" x2="175" y2="130" stroke="var(--success)" stroke-width="2" stroke-dasharray="4,2"/>
+            <circle cx="270" cy="50" r="4" fill="var(--danger)"/>
+            <circle cx="175" cy="130" r="4" fill="var(--success)"/>
+            <text x="275" y="48" font-size="10" fill="var(--danger)">Start x(0)</text>
+            <text x="175" y="145" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">x(1) leaps near root!</text>
+
+            <rect x="380" y="10" width="350" height="145" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="555" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Jacobian Size: (2N &minus; 2 &minus; m) &times; (2N &minus; 2 &minus; m)</text>
+            <rect x="445" y="45" width="90" height="45" fill="var(--accent-soft)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="490" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">J1 (&part;P/&part;&delta;)</text>
+            <text x="490" y="81" text-anchor="middle" font-size="9" fill="var(--text-muted)">(N-1)&times;(N-1)</text>
+            <rect x="535" y="45" width="70" height="45" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="570" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">J2</text>
+            <text x="570" y="81" text-anchor="middle" font-size="9" fill="var(--text-muted)">&approx; 0 in FDLF</text>
+            <rect x="445" y="90" width="90" height="40" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="490" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">J3</text>
+            <text x="490" y="123" text-anchor="middle" font-size="9" fill="var(--text-muted)">&approx; 0 in FDLF</text>
+            <rect x="535" y="90" width="70" height="40" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="570" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">J4 (&part;Q/&part;|V|)</text>
+            <text x="570" y="123" text-anchor="middle" font-size="9" fill="var(--text-muted)">PQ &times; PQ</text>
+            <text x="670" y="85" text-anchor="middle" font-size="10" fill="var(--text)">N = total buses</text>
+            <text x="670" y="102" text-anchor="middle" font-size="10" fill="var(--text)">m = PV buses</text>
+          </svg>
+          <div class="diagram-caption">SVG 2.4: Newton-Raphson quadratic tangent step and Jacobian block structure.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Block</th><th>Diagonal ($i = j$)</th><th>Off-Diagonal ($i \ne j$)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$\mathbf{J}_1 = \frac{\partial P_i}{\partial \delta_j}$</td><td>$\sum_{k \ne i} |V_i||V_k||Y_{ik}|\sin(\theta_{ik} - \delta_i + \delta_k)$</td><td>$-|V_i||V_j||Y_{ij}|\sin(\theta_{ij} - \delta_i + \delta_j)$</td></tr>
+              <tr><td>$\mathbf{J}_2 = \frac{\partial P_i}{\partial |V_j|}$</td><td>$2|V_i||Y_{ii}|\cos\theta_{ii} + \sum_{k \ne i} |V_k||Y_{ik}|\cos(\theta_{ik} - \delta_i + \delta_k)$</td><td>$|V_i||Y_{ij}|\cos(\theta_{ij} - \delta_i + \delta_j)$</td></tr>
+              <tr><td>$\mathbf{J}_3 = \frac{\partial Q_i}{\partial \delta_j}$</td><td>$\sum_{k \ne i} |V_i||V_k||Y_{ik}|\cos(\theta_{ik} - \delta_i + \delta_k)$</td><td>$-|V_i||V_j||Y_{ij}|\cos(\theta_{ij} - \delta_i + \delta_j)$</td></tr>
+              <tr><td>$\mathbf{J}_4 = \frac{\partial Q_i}{\partial |V_j|}$</td><td>$-2|V_i||Y_{ii}|\sin\theta_{ii} - \sum_{k \ne i} |V_k||Y_{ik}|\sin(\theta_{ik} - \delta_i + \delta_k)$</td><td>$-|V_i||Y_{ij}|\sin(\theta_{ij} - \delta_i + \delta_j)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="gs-vs-nr">
+        <h2>5. Gauss-Seidel vs. Newton-Raphson Comparison <span class="badge-past">2024 Q4c</span><span class="badge-past">2026 Q4a(i)</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Criterion</th><th>Gauss-Seidel (GS)</th><th>Newton-Raphson (NR)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Convergence Rate</strong></td><td>Slow (linear); may diverge on stiff/ill-conditioned grids</td><td>Fast (quadratic); 3&ndash;5 iterations</td></tr>
+              <tr><td><strong>Complexity &amp; Memory</strong></td><td>Simple; very low memory</td><td>Complex; high memory (Jacobian storage &amp; solve)</td></tr>
+              <tr><td><strong>Time per Iteration</strong></td><td>Low</td><td>High (recomputes &amp; solves Jacobian each iteration)</td></tr>
+              <tr><td><strong>Scaling with Bus Count $N$</strong></td><td>Iterations grow linearly with $N$</td><td>Iterations nearly independent of $N$</td></tr>
+              <tr><td><strong>Slack Bus Selection</strong></td><td>Convergence depends on slack bus choice</td><td>Independent of slack bus choice</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="fdlf-dclf">
+        <h2>6. Why $P\leftrightarrow\delta$ &amp; $Q\leftrightarrow|V|$ Decouple: FDLF &amp; DCLF <span class="badge-past">2024 Q4d-e</span><span class="badge-past">2026 Q4c-d</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; The Physics Behind Decoupling</div>
+          <p>For a lossless HV line ($R \approx 0$) of reactance $X$:
+          $$P_{12} = \frac{|V_1||V_2|}{X}\sin(\delta_1 - \delta_2), \qquad Q_1 = \frac{|V_1|^2 - |V_1||V_2|\cos(\delta_1 - \delta_2)}{X}$$
+          When angle difference $\delta_1 - \delta_2$ is small: $\sin(\delta_1-\delta_2) \approx \delta_1-\delta_2$ (very sensitive to $\delta$!) while $\cos(\delta_1-\delta_2) \approx 1$ (barely changes with $\delta$, so $Q$ depends almost solely on $|V_1| - |V_2|$!). Therefore, <strong>real power $P$ is governed by angle $\delta$</strong>, and <strong>reactive power $Q$ is governed by voltage magnitude $|V|$</strong>—the exact bridge to Module 03 (where $P$ controls frequency $\omega$).</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 115" role="img" aria-label="Model simplification ladder from Full AC NR to FDLF to DCLF">
+            <rect x="15" y="18" width="215" height="80" rx="8" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="122" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)">Full AC Newton-Raphson</text>
+            <text x="122" y="62" text-anchor="middle" font-size="10" fill="var(--text)">Exact: R, X, |V|, &delta;, P, Q</text>
+            <text x="122" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">Rebuilds full J each step</text>
+
+            <text x="248" y="62" font-size="18" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+            <rect x="270" y="18" width="215" height="80" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+            <text x="377" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success)">Fast Decoupled (FDLF)</text>
+            <text x="377" y="62" text-anchor="middle" font-size="10" fill="var(--text)">J2=0, J3=0 &rarr; Constant B', B''</text>
+            <text x="377" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">Exact AC answer, ~5&times; faster</text>
+
+            <text x="503" y="62" font-size="18" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+            <rect x="525" y="18" width="200" height="80" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+            <text x="625" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="var(--warn)">DC Load Flow (DCLF)</text>
+            <text x="625" y="62" text-anchor="middle" font-size="10" fill="var(--text)">R=0, |V|=1, sin&delta;&approx;&delta;, no Q</text>
+            <text x="625" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">1-shot linear P = B'&delta;</text>
+          </svg>
+          <div class="diagram-caption">SVG 2.5: The Load Flow Simplification Ladder (Full AC &rarr; FDLF &rarr; DCLF). <a href="https://youtu.be/lK-kKgSZrQ0" target="_blank" rel="noopener">FDLF Video &nearr;</a></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>FDLF Equations <span class="badge-past">2026 Q4c</span></h3>
+            <div class="math-block">$$\frac{\Delta \mathbf{P}}{|\mathbf{V}|} = \mathbf{B}' \Delta \boldsymbol{\delta}, \qquad \frac{\Delta \mathbf{Q}}{|\mathbf{V}|} = \mathbf{B}'' \Delta |\mathbf{V}|$$</div>
+          </div>
+          <div class="card">
+            <h3>DCLF Equations <span class="badge-past">2024 Q4d</span></h3>
+            <div class="math-block">$$P_i = \sum_{j \ne i} \frac{\delta_i - \delta_j}{X_{ij}} \implies \mathbf{P} = \mathbf{B}'\boldsymbol{\delta}, \quad P_{ij} = \frac{\delta_i - \delta_j}{X_{ij}}$$</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: PAST PAPER WORKED EXAMPLES -->
+      <section id="past-examples">
+        <h2>7. Past Paper Worked Examples (Step-by-Step)</h2>
+
+        <!-- 3-Bus System (2024 & 2026) -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 1 (Jan 2024 &amp; Mar 2026 Q4): 3-Bus Power System</span>
+            <span><span class="badge-past">2024 Q4</span><span class="badge-past">2026 Q4</span></span>
+          </div>
+          <p>Bus 1 is Slack ($V_1 = 1.04\angle 0^\circ$), Bus 2 has load $0.5 + j1.0\text{ pu}$, and Bus 3 has $|V_3| = 1.04\text{ pu}$ with net load $1.5 + j0.6\text{ pu}$ ($P_3 = -1.5\text{ pu}$). Given $Y_{ii} = 24.23\angle -75.95^\circ = 5.8823 - j23.5051$, $Y_{ij} = 12.13\angle 104.04^\circ = -2.9427 + j11.7676$ ($z_{\text{line}} = 0.02 + j0.08\text{ pu}$).</p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 640 165" role="img" aria-label="3-bus power system from 2024 and 2026 Q4">
+              <line x1="90" y1="30" x2="90" y2="80" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <line x1="90" y1="100" x2="90" y2="150" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <line x1="540" y1="65" x2="540" y2="115" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <line x1="90" y1="50" x2="540" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="90" y1="130" x2="540" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="90" y1="65" x2="90" y2="115" stroke="var(--svg-stroke)" stroke-width="2" stroke-dasharray="3,2"/>
+              <circle cx="48" cy="55" r="16" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="48" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">G1</text>
+              <line x1="64" y1="55" x2="90" y2="55" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <circle cx="48" cy="125" r="16" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="48" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">G3</text>
+              <line x1="64" y1="125" x2="90" y2="125" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="115" y="25" font-size="11" font-weight="700" fill="var(--svg-accent)">Bus 1 (Slack): V1 = 1.04&ang;0&deg;</text>
+              <text x="115" y="152" font-size="11" font-weight="700" fill="var(--success)">Bus 3 (PV): |V3| = 1.04, P3 = -1.5</text>
+              <text x="550" y="90" font-size="11" font-weight="700" fill="var(--warn)">Bus 2 (PQ): 0.5+j1.0</text>
+            </svg>
+            <div class="diagram-caption">SVG 2.6: 3-Bus system from Jan 2024 Q4 and Mar 2026 Q4.</div>
+          </div>
+
+          <details class="solution">
+            <summary><span>Part A (2024 Q4b): Gauss-Seidel — 3 Iterations for $V_2$</span></summary>
+            <div class="solution-body">
+              <p><strong>Pre-Step 1 &mdash; Convert $Y_{\text{bus}}$ from Polar to Rectangular:</strong> <em>Why?</em> Gauss-Seidel adds and subtracts complex numbers repeatedly, which is much faster in rectangular ($G + jB$) form:
+              $$Y_{ii} = 24.23\angle -75.95^\circ = 24.23(\cos(-75.95^\circ) + j\sin(-75.95^\circ)) = 5.8823 - j23.5051$$
+              $$Y_{ij} = 12.13\angle 104.04^\circ = 12.13(\cos 104.04^\circ + j\sin 104.04^\circ) = -2.9427 + j11.7676$$</p>
+              <p><strong>Pre-Step 2 &mdash; Net Injected Powers &amp; Flat Start:</strong> Because Bus 2 is a pure load consuming $0.5 + j1.0\text{ pu}$, its net injected power is <strong>negative</strong>: $P_2 = -0.5\text{ pu}, \; Q_2 = -1.0\text{ pu}$. At Bus 3 (PV), net load is $1.5\text{ pu}$, so $P_3 = -1.5\text{ pu}$ (state this sign assumption on your exam script!). Start with unknown bus voltages at flat start: $V_2^{(0)} = 1.0\angle 0^\circ$, and $V_3^{(0)} = 1.04\angle 0^\circ$ (known $|V_3|=1.04$, guessed $\delta_3=0^\circ$).</p>
+
+              <p><strong>Iteration 1 (Every Step Shown):</strong></p>
+              <ul>
+                <li><strong>1a. Update Bus 2 (PQ):</strong> Formula: $V_2^{(1)} = \frac{1}{Y_{22}}\left[\frac{P_2 - jQ_2}{(V_2^{(0)})^*} - (Y_{21}V_1 + Y_{23}V_3^{(0)})\right]$.
+                  <br>&bull; Power term: $\frac{-0.5 - j(-1.0)}{1.0} = -0.5 + j1.0$ *(notice the double negative on $-jQ_2$ makes $+j1.0$!)*.
+                  <br>&bull; Neighbor sum: $(-2.9427+j11.7676)(1.04 + 1.04) = -6.1209 + j24.4767$.
+                  <br>&bull; Subtract: $(-0.5 + j1.0) - (-6.1209 + j24.4767) = 5.6209 - j23.4767$.
+                  <br>&bull; Divide by $Y_{22} = 5.8823 - j23.5051$: $\; V_2^{(1)} = \mathbf{0.9962 - j0.0102 = 0.9963\angle -0.59^\circ}$.</li>
+                <li><strong>1b. Find $Q_3^{(1)}$ at Bus 3 (PV):</strong> <em>Why?</em> $Q_3$ is unknown at a PV bus, so we calculate it first using our <strong>brand-new $V_2^{(1)}$</strong>:
+                  <br>&bull; $I_3 = Y_{31}V_1 + Y_{32}V_2^{(1)} + Y_{33}V_3^{(0)} = (-2.9427+j11.7676)(1.04 + 0.9962-j0.0102) + (5.8823-j23.5051)(1.04) = 0.2453 - j0.4536$.
+                  <br>&bull; $Q_3^{(1)} = -\operatorname{Im}\{V_3^* I_3\} = -\operatorname{Im}\{1.04(0.2453 - j0.4536)\} = -\operatorname{Im}\{0.2551 - j0.4718\} = +0.4718\text{ pu}$.</li>
+                <li><strong>1c. Update Bus 3 Angle &amp; Rescale Magnitude:</strong> Plug $Q_3^{(1)} = 0.4718$ into the GS formula:
+                  <br>&bull; $V_{3,\text{temp}}^{(1)} = \frac{1}{Y_{33}}\left[\frac{-1.5 - j0.4718}{1.04} - (Y_{31}V_1 + Y_{32}V_2^{(1)})\right] = 1.0231 - j0.0676 = 1.0253\angle -3.78^\circ$.
+                  <br>&bull; <em>Why rescale?</em> Because Bus 3 is a PV bus whose AVR holds $|V_3| = 1.04$ fixed! We keep only the new angle $-3.78^\circ$: $\; V_3^{(1)} = 1.04\angle -3.78^\circ = 1.0377 - j0.0685$.</li>
+              </ul>
+
+              <p><strong>Iteration 2 (Plug in $V_2^{(1)}, V_3^{(1)}$):</strong></p>
+              <ul>
+                <li>Bus 2: $\frac{-0.5+j1.0}{0.9962+j0.0102} = -0.4916+j1.0088$; neighbor sum $= -5.3078+j24.6518$; numerator $= 4.8162-j23.6430 \implies V_2^{(2)} = \mathbf{0.9948 - j0.0441 = 0.9958\angle -2.54^\circ}$.</li>
+                <li>Bus 3: $Q_3^{(2)} = 0.8145\text{ pu}$, $\; V_{3,\text{temp}}^{(2)} = 1.0350\angle -4.92^\circ \implies V_3^{(2)} = 1.04\angle -4.92^\circ = 1.0362 - j0.0892$.</li>
+              </ul>
+
+              <p><strong>Iteration 3 (Plug in $V_2^{(2)}, V_3^{(2)}$):</strong></p>
+              <ul>
+                <li>Bus 2: $\frac{-0.5+j1.0}{0.9948+j0.0441} = -0.4572+j1.0254$; neighbor sum $= -5.0596+j24.6941$; numerator $= 4.6024-j23.6687 \implies V_2^{(3)} = \mathbf{0.9937 - j0.0529 = 0.9951\angle -3.05^\circ}$.</li>
+                <li>Bus 3: $Q_3^{(3)} = 0.9428\text{ pu}$, $\; V_{3,\text{temp}}^{(3)} = 1.0385\angle -5.25^\circ \implies V_3^{(3)} = 1.04\angle -5.25^\circ$.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="solution">
+            <summary><span>Part B (2026 Q4b-ii): Newton-Raphson — 1st Iteration for $V_2$</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Unknowns &amp; Flat-Start Shortcut:</strong> Bus 1 is Slack, Bus 3 is PV ($|V_3|=1.04$ fixed), Bus 2 is PQ. So the 3 unknowns are $[\delta_2, \delta_3, |V_2|]^T$ (a $3\times 3$ Jacobian). At flat start ($\delta_1 = \delta_2 = \delta_3 = 0^\circ$), $\cos(\theta_{ij} - 0 + 0) = \cos\theta_{ij}$ and $\sin\theta_{ij}$ give directly $|Y_{ij}|\cos\theta_{ij} = G_{ij}$ and $|Y_{ij}|\sin\theta_{ij} = B_{ij}$—no extra trig needed!</p>
+              <p><strong>Step 2 &mdash; Calculate $P_2^{(0)}, P_3^{(0)}, Q_2^{(0)}$ and Mismatches:</strong> Using $G_{ii}=5.8823, B_{ii}=-23.5051$ and $G_{ij}=-2.9427, B_{ij}=11.7676$:</p>
+              <ul>
+                <li>$P_2^{(0)} = 1.0\big[1.04(-2.9427) + 1.0(5.8823) + 1.04(-2.9427)\big] = -3.0604 + 5.8823 - 3.0604 = -0.2386\text{ pu}$</li>
+                <li>$P_3^{(0)} = 1.04\big[1.04(-2.9427) + 1.0(-2.9427) + 1.04(5.8823)\big] = -3.1829 - 3.0604 + 6.3623 = +0.1190\text{ pu}$</li>
+                <li>$Q_2^{(0)} = -1.0\big[1.04(11.7676) + 1.0(-23.5051) + 1.04(11.7676)\big] = -(12.2383 - 23.5051 + 12.2383) = -0.9715\text{ pu}$</li>
+              </ul>
+              <p>Mismatches ($\Delta = \text{Scheduled} - \text{Calculated}$):
+              $$\Delta P_2 = -0.5 - (-0.2386) = -0.2614, \quad \Delta P_3 = -1.5 - 0.1190 = -1.6190, \quad \Delta Q_2 = -1.0 - (-0.9715) = -0.0285$$</p>
+              <p><strong>Step 3 &mdash; Build Every Entry of the $3\times 3$ Jacobian:</strong> At $\delta=0^\circ$, substitute $G_{ij}$ and $B_{ij}$ into the NR partial derivatives:</p>
+              <ul>
+                <li>$\frac{\partial P_2}{\partial \delta_2} = |V_2||V_1|B_{21} + |V_2||V_3|B_{23} = 1.0(1.04)(11.7676) + 1.0(1.04)(11.7676) = 24.4767$</li>
+                <li>$\frac{\partial P_2}{\partial \delta_3} = -|V_2||V_3|B_{23} = -12.2383$, $\quad \frac{\partial P_2}{\partial |V_2|} = 2(1.0)(5.8823) - 3.0604 - 3.0604 = 5.6437$</li>
+                <li>$\frac{\partial P_3}{\partial \delta_2} = -12.2383$, $\quad \frac{\partial P_3}{\partial \delta_3} = 1.04(1.04)(11.7676) + 1.04(1.0)(11.7676) = 24.9662$, $\quad \frac{\partial P_3}{\partial |V_2|} = 1.04(-2.9427) = -3.0604$</li>
+                <li>$\frac{\partial Q_2}{\partial \delta_2} = 1.0(1.04)(-2.9427)\times 2 = -6.1209$, $\quad \frac{\partial Q_2}{\partial \delta_3} = +3.0604$, $\quad \frac{\partial Q_2}{\partial |V_2|} = -2(-23.5051) - 12.2383 - 12.2383 = 22.5336$</li>
+              </ul>
+              <p><strong>Step 4 &mdash; Solve $\mathbf{J}\Delta\mathbf{x} = \Delta\mathbf{u}$</strong> (use calculator `EQN &rarr; 3 unknowns`):
+              $$\begin{bmatrix} 24.477 & -12.238 & 5.644 \\ -12.238 & 24.966 & -3.060 \\ -6.121 & 3.060 & 22.534 \end{bmatrix} \begin{bmatrix} \Delta\delta_2 \\ \Delta\delta_3 \\ \Delta|V_2| \end{bmatrix} = \begin{bmatrix} -0.2614 \\ -1.6190 \\ -0.0285 \end{bmatrix} \implies \begin{bmatrix} \Delta\delta_2 \\ \Delta\delta_3 \\ \Delta|V_2| \end{bmatrix} = \begin{bmatrix} -0.0562\text{ rad} \\ -0.0929\text{ rad} \\ -0.0039\text{ pu} \end{bmatrix}$$
+              <em>Convert $\Delta\delta_2$ from radians to degrees</em> ($\times \frac{180^\circ}{\pi}$): $\Delta\delta_2 = -0.0562 \times 57.296 = -3.22^\circ$. Update $|V_2| = 1.0 + (-0.0039) = 0.9961\text{ pu}$:
+              $$V_2^{(1)} = \mathbf{0.9961\angle -3.22^\circ\text{ pu}} \quad \text{(already matches 3 iterations of GS!)}$$</p>
+            </div>
+          </details>
+
+          <details class="solution">
+            <summary><span>Part C (2024 Q4d-e): DC Load Flow Solution + Branch Flow Diagram</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Extract Line Reactance $X$ from $Y_{12}$:</strong> Since $Y_{12} = -y_{12} = 12.13\angle 104.04^\circ$, the line admittance is $y_{12} = 12.13\angle -75.96^\circ$. Inverting gives $z_{\text{line}} = \frac{1}{12.13}\angle +75.96^\circ = 0.0200 + j0.0800\text{ pu}$, so $X = 0.08\text{ pu}$ and susceptance $b = 1/X = 12.5\text{ pu}$ on each branch.</p>
+              <p><strong>Step 2 &mdash; Build $\mathbf{P} = \mathbf{B}'\boldsymbol{\delta}$ &amp; Solve:</strong> With $\delta_1 = 0$, Bus 2 connects to 1 &amp; 3 ($B'_{22} = 12.5+12.5 = 25$), and Bus 3 connects to 1 &amp; 2 ($B'_{33} = 25$), with off-diagonal $-12.5$:
+              $$\begin{bmatrix} 25 & -12.5 \\ -12.5 & 25 \end{bmatrix} \begin{bmatrix} \delta_2 \\ \delta_3 \end{bmatrix} = \begin{bmatrix} -0.5 \\ -1.5 \end{bmatrix}$$
+              Multiply row 1 by 2 ($50\delta_2 - 25\delta_3 = -1.0$) and add row 2 ($-12.5\delta_2 + 25\delta_3 = -1.5$): $37.5\delta_2 = -2.5 \implies \delta_2 = -0.0667\text{ rad } (\mathbf{-3.82^\circ})$, $\; \delta_3 = -0.0933\text{ rad } (\mathbf{-5.35^\circ})$.</p>
+              <p><strong>Step 3 &mdash; Branch Power Flows ($P_{ij} = \frac{\delta_i - \delta_j}{X_{ij}}$ using radians):</strong>
+              $$P_{12} = \frac{0 - (-0.0667)}{0.08} = \mathbf{0.833\text{ pu}}, \quad P_{13} = \frac{0 - (-0.0933)}{0.08} = \mathbf{1.167\text{ pu}}, \quad P_{23} = \frac{-0.0667 - (-0.0933)}{0.08} = \mathbf{0.333\text{ pu}}$$</p>
+              <div class="diagram-box">
+                <svg viewBox="0 0 520 115" role="img" aria-label="DCLF branch power flows on 3-bus system">
+                  <circle cx="70" cy="58" r="18" fill="var(--accent-soft)" stroke="var(--svg-accent)" stroke-width="2"/>
+                  <text x="70" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">B1 (0&deg;)</text>
+                  <circle cx="260" cy="28" r="18" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                  <text x="260" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--warn)">B2 (-3.82&deg;)</text>
+                  <circle cx="260" cy="92" r="18" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+                  <text x="260" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">B3 (-5.35&deg;)</text>
+                  <line x1="88" y1="52" x2="242" y2="30" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="155" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">P12 = 0.833 &rarr;</text>
+                  <line x1="88" y1="64" x2="242" y2="90" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="155" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">P13 = 1.167 &rarr;</text>
+                  <line x1="260" y1="46" x2="260" y2="74" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="360" y="64" font-size="10" font-weight="700" fill="var(--success)">P23 = 0.333 (B2 &darr; B3)</text>
+                </svg>
+                <div class="diagram-caption">SVG 2.7: DCLF power flows—power always flows from higher angle $\delta$ to lower angle $\delta$.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 5-Bus System (2025 Q4) -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 2 (Feb 2025 Q4): 5-Bus Power System</span>
+            <span class="badge-past">2025 Q4</span>
+          </div>
+          <p><strong>Line Data (R, X in pu):</strong> 1&ndash;2: $(0.1, 0.4)$, 1&ndash;4: $(0.15, 0.6)$, 1&ndash;5: $(0.05, 0.2)$, 2&ndash;3: $(0.05, 0.2)$, 2&ndash;4: $(0.1, 0.4)$, 3&ndash;5: $(0.05, 0.2)$.<br>
+          <strong>Bus Data:</strong> Bus 1 (Slack, $V_1=1.02\angle 0^\circ$), Bus 2 ($P_L=0.6, Q_L=0.3$), Bus 3 ($P_G=1.0, |V_3|=1.04$), Bus 4 ($P_L=0.4, Q_L=0.1$), Bus 5 ($P_L=0.6, Q_L=0.2$).</p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 680 185" role="img" aria-label="5-bus power system network diagram from Feb 2025 Q4">
+              <!-- Busbars -->
+              <line x1="120" y1="30" x2="120" y2="65" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <text x="120" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Bus 1 (Slack)</text>
+              <circle cx="60" cy="48" r="14" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="60" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">G1</text>
+              <line x1="74" y1="48" x2="120" y2="48" stroke="var(--svg-stroke)" stroke-width="2"/>
+
+              <line x1="360" y1="30" x2="360" y2="65" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <text x="360" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Bus 4 (PQ)</text>
+
+              <line x1="120" y1="120" x2="120" y2="158" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <text x="120" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Bus 5 (PQ)</text>
+
+              <line x1="360" y1="120" x2="360" y2="158" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <text x="360" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Bus 2 (PQ)</text>
+
+              <line x1="560" y1="120" x2="560" y2="158" stroke="var(--svg-stroke)" stroke-width="4"/>
+              <text x="560" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Bus 3 (PV)</text>
+              <circle cx="625" cy="139" r="14" fill="var(--surface)" stroke="var(--success)" stroke-width="2"/>
+              <text x="625" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">G3</text>
+              <line x1="560" y1="139" x2="611" y2="139" stroke="var(--svg-stroke)" stroke-width="2"/>
+
+              <!-- 6 Lines -->
+              <line x1="120" y1="42" x2="360" y2="42" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="240" y="36" text-anchor="middle" font-size="9" fill="var(--text-muted)">1-4: 0.15+j0.6</text>
+              <line x1="120" y1="56" x2="360" y2="130" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="255" y="88" text-anchor="middle" font-size="9" fill="var(--text-muted)">1-2: 0.1+j0.4</text>
+              <line x1="120" y1="65" x2="120" y2="120" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="72" y="96" text-anchor="middle" font-size="9" fill="var(--text-muted)">1-5: 0.05+j0.2</text>
+              <line x1="360" y1="65" x2="360" y2="120" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="408" y="96" text-anchor="middle" font-size="9" fill="var(--text-muted)">2-4: 0.1+j0.4</text>
+              <line x1="360" y1="139" x2="560" y2="139" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="460" y="131" text-anchor="middle" font-size="9" fill="var(--text-muted)">2-3: 0.05+j0.2</text>
+              <path d="M 120 148 Q 340 190 560 148" fill="none" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="340" y="160" text-anchor="middle" font-size="9" fill="var(--text-muted)">3-5: 0.05+j0.2</text>
+            </svg>
+            <div class="diagram-caption">SVG 2.8: Complete 5-bus network from Feb 2025 Q4 (Figure 2).</div>
+          </div>
+
+          <details class="solution">
+            <summary><span>Show Complete Solution: (a) $Y_{\text{bus}}$, (b) Classification, (c) GS Iter 1, (d) NR $7\times 7$ Jacobian</span></summary>
+            <div class="solution-body">
+              <p><strong>(a) $Y_{\text{bus}}$:</strong> First convert each line's impedance $z = R + jX$ to admittance $y = \frac{R - jX}{R^2 + X^2}$:</p>
+              <ul>
+                <li>Lines 1&ndash;2 &amp; 2&ndash;4 ($0.1+j0.4$): $y = \frac{0.1-j0.4}{0.1^2+0.4^2} = \frac{0.1-j0.4}{0.17} = 0.588 - j2.353$</li>
+                <li>Line 1&ndash;4 ($0.15+j0.6$): $y = \frac{0.15-j0.6}{0.15^2+0.6^2} = \frac{0.15-j0.6}{0.3825} = 0.392 - j1.569$</li>
+                <li>Lines 1&ndash;5, 2&ndash;3, 3&ndash;5 ($0.05+j0.2$): $y = \frac{0.05-j0.2}{0.05^2+0.2^2} = \frac{0.05-j0.2}{0.0425} = 1.176 - j4.706$</li>
+              </ul>
+              <p><em>Building the matrix:</em> Diagonal $Y_{ii}$ = sum of connected $y$'s (e.g., $Y_{11} = y_{12} + y_{14} + y_{15} = 2.157 - j8.627$); off-diagonal $Y_{ij} = -y_{ij}$ (and $0$ where no direct line exists, such as 1&ndash;3, 2&ndash;5, 3&ndash;4, 4&ndash;5):</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Bus</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td>$2.157-j8.627$</td><td>$-0.588+j2.353$</td><td>$0$</td><td>$-0.392+j1.569$</td><td>$-1.176+j4.706$</td></tr>
+                    <tr><td><strong>2</strong></td><td>$-0.588+j2.353$</td><td>$2.353-j9.412$</td><td>$-1.176+j4.706$</td><td>$-0.588+j2.353$</td><td>$0$</td></tr>
+                    <tr><td><strong>3</strong></td><td>$0$</td><td>$-1.176+j4.706$</td><td>$2.353-j9.412$</td><td>$0$</td><td>$-1.176+j4.706$</td></tr>
+                    <tr><td><strong>4</strong></td><td>$-0.392+j1.569$</td><td>$-0.588+j2.353$</td><td>$0$</td><td>$0.980-j3.922$</td><td>$0$</td></tr>
+                    <tr><td><strong>5</strong></td><td>$-1.176+j4.706$</td><td>$0$</td><td>$-1.176+j4.706$</td><td>$0$</td><td>$2.353-j9.412$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>(b) Classification:</strong> Bus 1 = Slack; Bus 3 = PV; Buses 2, 4, 5 = PQ.</p>
+              <p><strong>(c) GS 1st Iteration (Flat Start: $V_2^{(0)}=V_4^{(0)}=V_5^{(0)}=1.0\angle 0^\circ, \; V_3^{(0)}=1.04\angle 0^\circ$):</strong> Note that loads are negative injections ($P_2=-0.6, Q_2=-0.3; \; P_4=-0.4, Q_4=-0.1; \; P_5=-0.6, Q_5=-0.2$), while Bus 3 generation is positive ($P_3=+1.0$). Update sequentially using newest voltages immediately:</p>
+              <ul>
+                <li><strong>Bus 2 (PQ):</strong> $\frac{P_2-jQ_2}{(V_2^{(0)})^*} = -0.6+j0.3$; neighbor sum $Y_{21}(1.02)+Y_{23}(1.04)+Y_{24}(1.0) = -2.4118+j9.6471$; numerator $= (-0.6+j0.3) - (-2.4118+j9.6471) = 1.8118-j9.3471$. Divide by $Y_{22}=2.353-j9.412 \implies V_2^{(1)} = \mathbf{0.9800 - j0.0525 = 0.9814\angle -3.07^\circ}$.</li>
+                <li><strong>Bus 3 (PV):</strong> Compute $Q_3^{(1)}$ first using new $V_2^{(1)}$: $I_3 = Y_{32}V_2^{(1)} + Y_{33}V_3^{(0)} + Y_{35}V_5^{(0)} = 0.3647-j0.4088 \implies Q_3^{(1)} = -\operatorname{Im}\{1.04 I_3\} = +0.4252\text{ pu}$. Then $\frac{1.0-j0.4252}{1.04} = 0.9615-j0.4088$; neighbor sum $= -2.0824+j9.3794$; $V_{3,\text{temp}} = 1.0549+j0.0597 = 1.0566\angle 3.24^\circ$. Rescale to $|V_3|=1.04 \implies V_3^{(1)} = \mathbf{1.0400\angle 3.24^\circ = 1.0383 + j0.0587}$.</li>
+                <li><strong>Bus 4 (PQ):</strong> $\frac{-0.4+j0.1}{1.0} = -0.4+j0.1$; neighbor sum $Y_{41}(1.02)+Y_{42}V_2^{(1)} = -0.8529+j3.9368$; numerator $= 0.4529-j3.8368$; divide by $Y_{44} \implies V_4^{(1)} = \mathbf{0.9480 - j0.1215 = 0.9558\angle -7.30^\circ}$.</li>
+                <li><strong>Bus 5 (PQ):</strong> $\frac{-0.6+j0.2}{1.0} = -0.6+j0.2$; neighbor sum $Y_{51}(1.02)+Y_{53}V_3^{(1)} = -2.6980+j9.6172$; numerator $= 2.0980-j9.4172$; divide by $Y_{55} \implies V_5^{(1)} = \mathbf{0.9942 - j0.0256 = 0.9945\angle -1.48^\circ}$.</li>
+              </ul>
+              <p><strong>(d) NR 1st Iteration Jacobian ($7\times 7$):</strong> Why $7\times 7$? Out of 5 buses, Bus 1 (Slack) is omitted, leaving 4 unknown angles ($\delta_2,\delta_3,\delta_4,\delta_5$) and 3 unknown PQ magnitudes ($|V_2|,|V_4|,|V_5|$—Bus 3 is PV!). Using the <strong>flat-start shortcut</strong> ($|Y_{ij}|\cos\theta_{ij}=G_{ij}$, $|Y_{ij}|\sin\theta_{ij}=B_{ij}$), here is how representative cells are computed:</p>
+              <ul>
+                <li>$J_{1(2,2)} = |V_2|\big(|V_1|B_{21}+|V_3|B_{23}+|V_4|B_{24}\big) = 1.0\big(1.02(2.353)+1.04(4.706)+1.0(2.353)\big) = \mathbf{9.647}$</li>
+                <li>$J_{1(2,3)} = -|V_2||V_3|B_{23} = -1.0(1.04)(4.706) = \mathbf{-4.894}$ (and $J_{1(2,5)}=0$ since no line 2&ndash;5!)</li>
+                <li>$J_{2(2,2)} = 2|V_2|G_{22} + |V_1|G_{21}+|V_3|G_{23}+|V_4|G_{24} = 2(2.353) - 1.02(0.588) - 1.04(1.176) - 1.0(0.588) = \mathbf{2.294}$</li>
+                <li>$J_{2(2,4)} = |V_2|G_{24} = 1.0(-0.588) = \mathbf{-0.588}$, $\quad J_{3(2,2)} = 1.0\big(1.02(-0.588)+1.04(-1.176)+1.0(-0.588)\big) = \mathbf{-2.412}$</li>
+                <li>$J_{4(2,2)} = -2|V_2|B_{22} - \big(|V_1|B_{21}+|V_3|B_{23}+|V_4|B_{24}\big) = -2(-9.412) - 9.647 = \mathbf{9.177}$</li>
+              </ul>
+              <p>Complete $7\times 7$ Jacobian (rows: $P_2,P_3,P_4,P_5,Q_2,Q_4,Q_5$; cols: $\delta_2,\delta_3,\delta_4,\delta_5,|V_2|,|V_4|,|V_5|$):
+              $$\mathbf{J} = \begin{bmatrix}
+              9.647 & -4.894 & -2.353 & 0 & 2.294 & -0.588 & 0 \\
+              -4.894 & 9.788 & 0 & -4.894 & -1.224 & 0 & -1.224 \\
+              -2.353 & 0 & 3.953 & 0 & -0.588 & 0.973 & 0 \\
+              0 & -4.894 & 0 & 9.694 & 0 & 0 & 2.282 \\
+              -2.412 & 1.224 & 0.588 & 0 & 9.177 & -2.353 & 0 \\
+              0.588 & 0 & -0.988 & 0 & -2.353 & 3.890 & 0 \\
+              0 & 1.224 & 0 & -2.424 & 0 & 0 & 9.129
+              \end{bmatrix}$$</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 8: CALCULATOR & QUIZ -->
+      <section id="quiz">
+        <h2>8. Exam Calculator Speed Tips &amp; Self-Check Quiz</h2>
+        <div class="callout exam-tip">
+          <div class="callout-title">Calculator Speed Tip (Casio fx-991EX / CW)</div>
+          <p style="margin:0;">Switch to <strong>Complex Mode</strong> (`MODE &rarr; CMPLX`) and <strong>Degrees</strong> before Q1 &amp; Q4. Use `OPTN &rarr; r&ang;&theta;` to convert Rectangular $\leftrightarrow$ Polar in one keystroke, and store $Y_{22}, Y_{12}$ in memories `A, B, C` so you never re-type 4-digit complex numbers during 3 iterations of Gauss-Seidel!</p>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <strong style="font-size:1.05rem;">Test Your Load Flow Mastery</strong>
+            <div style="display:flex;gap:0.6rem;align-items:center;">
+              <span class="quiz-score">Score: 0 / 5</span>
+              <button type="button" class="btn quiz-reset-btn">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">1. A 6-bus system has 1 Slack bus, 2 PV buses, and 3 PQ buses. What is the size of the Newton-Raphson Jacobian matrix?</div>
+            <div class="quiz-diagram">
+              <svg viewBox="0 0 340 55" role="img" aria-label="6-bus system summary">
+                <rect x="10" y="10" width="95" height="35" rx="5" fill="var(--accent-soft)" stroke="var(--svg-accent)"/>
+                <text x="57" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">1 Slack</text>
+                <rect x="122" y="10" width="95" height="35" rx="5" fill="var(--success-soft)" stroke="var(--success)"/>
+                <text x="169" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">2 PV Buses</text>
+                <rect x="234" y="10" width="95" height="35" rx="5" fill="var(--warn-soft)" stroke="var(--warn)"/>
+                <text x="281" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="var(--warn)">3 PQ Buses</text>
+              </svg>
+            </div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. $10 \times 10$</button>
+              <button type="button" class="quiz-option" data-choice="B">B. $8 \times 8$</button>
+              <button type="button" class="quiz-option" data-choice="C">C. $6 \times 6$</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> $2N - 2 - m = 2(6) - 2 - 2 = 8 \implies 8\times 8$ (5 $\delta$'s + 3 $|V|$'s).</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">2. In Gauss-Seidel, if a PV bus exceeds its $Q_{\max}$ reactive limit, what happens?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. $Q_i$ is clamped to $Q_{\max}$ and the bus is treated as a PQ bus</button>
+              <button type="button" class="quiz-option" data-choice="B">B. $|V_i|$ is increased to compensate</button>
+              <button type="button" class="quiz-option" data-choice="C">C. The bus becomes a second Slack bus</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> When $Q$ hits its limit, the generator loses voltage control, so $Q_i$ is fixed at $Q_{\max}$ and $|V_i|$ becomes unknown (PQ).</div>
+          </div>
+
+          <div class="quiz-question" data-answer="C">
+            <div class="quiz-prompt">3. Which submatrices are set to zero in Fast Decoupled Load Flow (FDLF)?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. $J_1$ and $J_4$</button>
+              <button type="button" class="quiz-option" data-choice="B">B. $J_1$ and $J_2$</button>
+              <button type="button" class="quiz-option" data-choice="C">C. $J_2$ ($\partial P/\partial |V|$) and $J_3$ ($\partial Q/\partial \delta$)</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (C):</strong> Because $R \ll X$ and angle differences are small, $P$ decouples from $|V|$ and $Q$ decouples from $\delta$.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">4. If a load bus consumes $0.6 + j0.3\text{ pu}$ (with no local generation), what are $P_i$ and $Q_i$?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. $P_i = -0.6\text{ pu}, \; Q_i = -0.3\text{ pu}$</button>
+              <button type="button" class="quiz-option" data-choice="B">B. $P_i = +0.6\text{ pu}, \; Q_i = +0.3\text{ pu}$</button>
+              <button type="button" class="quiz-option" data-choice="C">C. $P_i = -0.6\text{ pu}, \; Q_i = +0.3\text{ pu}$</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> Power flow equations use net <em>injected</em> power $P_i = P_{Gi} - P_{Li}$, so pure loads are negative.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">5. Why does DC Load Flow (DCLF) require NO iterations?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. It uses a larger acceleration factor $\alpha$</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Linearizing $\sin(\delta_i-\delta_j)\approx \delta_i-\delta_j$ with $|V|=1, R=0$ reduces it to $\mathbf{P}=\mathbf{B}'\boldsymbol{\delta}$</button>
+              <button type="button" class="quiz-option" data-choice="C">C. It ignores the slack bus</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> $\mathbf{P} = \mathbf{B}'\boldsymbol{\delta}$ is a linear matrix equation solved in one step.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a class="btn" href="01_Fault_Analysis.html">&larr; Module 01: Fault Analysis</a>
+        <a class="btn btn-primary" href="03_Power_Systems_Controls.html">Next: Module 03 Controls &rarr;</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

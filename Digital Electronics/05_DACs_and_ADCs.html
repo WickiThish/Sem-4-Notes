@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE2207 — Module 5: DACs &amp; ADCs</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --text-muted: #475569; --border: #cbd5e1;
+      --accent: #0284c7; --accent-soft: #e0f2fe;
+      --teal: #0d9488; --teal-soft: #ccfbf1;
+      --amber: #d97706; --amber-soft: #fef3c7;
+      --red: #dc2626; --red-soft: #fee2e2;
+      --indigo: #4f46e5; --indigo-soft: #e0e7ff;
+      --green: #16a34a; --green-soft: #dcfce7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --svg-bg: #ffffff; --wire-off: #94a3b8; --wire-on: #16a34a; --wire-high: #0284c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+        --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+        --accent: #38bdf8; --accent-soft: #0c4a6e;
+        --teal: #2dd4bf; --teal-soft: #134e4a;
+        --amber: #fbbf24; --amber-soft: #451a03;
+        --red: #f87171; --red-soft: #450a0a;
+        --indigo: #818cf8; --indigo-soft: #1e1b4b;
+        --green: #4ade80; --green-soft: #052e16;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        --svg-bg: #0f172a; --wire-off: #64748b; --wire-on: #4ade80; --wire-high: #38bdf8;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --accent-soft: #0c4a6e;
+      --teal: #2dd4bf; --teal-soft: #134e4a;
+      --amber: #fbbf24; --amber-soft: #451a03;
+      --red: #f87171; --red-soft: #450a0a;
+      --indigo: #818cf8; --indigo-soft: #1e1b4b;
+      --green: #4ade80; --green-soft: #052e16;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --svg-bg: #0f172a; --wire-off: #64748b; --wire-on: #4ade80; --wire-high: #38bdf8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.78; }
+    p { margin: 0 0 1.05rem; }
+    ul, ol { margin: 0 0 1.15rem; padding-left: 1.35rem; }
+    li { margin-bottom: 0.55rem; }
+    .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1340px; margin: 0 auto; gap: 2rem; padding: 1.5rem; }
+    .sidebar { position: sticky; top: 1.25rem; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow); max-height: calc(100vh - 2.5rem); overflow-y: auto; }
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; }
+    .sidebar h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0; }
+    .toc-list { list-style: none; padding: 0; margin: 0; }
+    .toc-list li { margin: 0.25rem 0; }
+    .toc-list a { display: block; padding: 0.35rem 0.6rem; border-radius: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.88rem; }
+    .toc-list a:hover, .toc-list a:focus-visible { background: var(--surface-alt); color: var(--accent); }
+    .theme-btn { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.65rem; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+    .theme-btn:hover { border-color: var(--accent); }
+    main { min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .badge { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height: 1.2; }
+    .subtitle { color: var(--text-muted); margin: 0; font-size: 1rem; }
+    section.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem 2.3rem; margin-bottom: 2.25rem; box-shadow: var(--shadow); scroll-margin-top: 1.25rem; }
+    section.card h2 { margin-top: 0; padding-bottom: 0.5rem; border-bottom: 2px solid var(--surface-alt); font-size: 1.5rem; }
+    section.card h3 { margin-top: 2.1rem; margin-bottom: 0.75rem; padding-top: 0.85rem; border-top: 1px dashed var(--border); font-size: 1.18rem; color: var(--accent); }
+    section.card h2 + h3 { border-top: none; padding-top: 0; margin-top: 1.1rem; }
+    code { font-family: inherit; font-weight: 600; background: transparent; padding: 0; border-radius: 0; font-size: inherit; }
+    .formula-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.93rem; margin: 0.9rem 0 1.1rem; overflow-x: auto; }
+    .callout { border-left: 4px solid; border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin: 1.25rem 0; }
+    .callout-title { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.4rem; }
+    .callout-why { background: var(--teal-soft); border-color: var(--teal); }
+    .callout-why .callout-title { color: var(--teal); }
+    .callout-trap { background: var(--amber-soft); border-color: var(--amber); }
+    .callout-trap .callout-title { color: var(--amber); }
+    .callout-example { background: var(--indigo-soft); border-color: var(--indigo); }
+    .callout-example .callout-title { color: var(--indigo); }
+    .interactive-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin: 1.35rem 0; }
+    .interactive-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+    .interactive-title { font-weight: 700; font-size: 1rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .ctrl-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.8rem; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .svg-frame { background: var(--svg-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; overflow-x: auto; }
+    .svg-frame svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .status-strip { margin-top: 0.85rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 0.92rem; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(520px, 80vh); container-type: inline-size; margin: 1.15rem 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.91rem; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    thead th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); font-weight: 600; white-space: nowrap; }
+    @container (width < 560px) {
+      .responsive-stack table, .responsive-stack thead, .responsive-stack tbody,
+      .responsive-stack tr, .responsive-stack th, .responsive-stack td { display: block; }
+      .responsive-stack thead { display: none; }
+      .responsive-stack tr { margin-block-end: 0.9rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      .responsive-stack tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-alt); border-right: none; }
+      .responsive-stack td { border-right: none; display: flex; justify-content: space-between; gap: 0.75rem; }
+      .responsive-stack td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--text-muted); }
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .mini-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.15rem; }
+    .mini-card h4 { margin: 0 0 0.45rem; font-size: 1rem; }
+    details.quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1.05rem; margin: 0.75rem 0; background: var(--surface-alt); }
+    details.quiz-item summary { cursor: pointer; font-weight: 600; }
+    details.quiz-item[open] summary { margin-bottom: 0.5rem; color: var(--accent); }
+    .mod-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: 1.1rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+    .mod-nav a { color: var(--accent); text-decoration: none; font-weight: 700; padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); }
+    .mod-nav a:hover { border-color: var(--accent); }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .sidebar { position: static; max-height: none; } section.card { padding: 1.3rem; } }
+    @media print { .sidebar, .theme-btn, .btn-group, .mod-nav { display: none !important; } .layout { display: block; padding: 0; } section.card, .hero { box-shadow: none; break-inside: avoid-page; border-color: #999; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <h2>Module 5 Notes</h2>
+        <button class="theme-btn" id="themeToggle" type="button">Dark / Light</button>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#intro">0. Analog–Digital Signal Chain (Slide 2)</a></li>
+        <li><a href="#dac">1. DACs &amp; R/2R Ladder (Slides 3–8)</a></li>
+        <li><a href="#adc-specs">2. ADC Basics &amp; Specs (Slides 9–11)</a></li>
+        <li><a href="#adc-arch">3. The 5 ADC Architectures (Slides 12–16)</a></li>
+        <li><a href="#self-study">4. Self-Study: VCO &amp; Sigma-Delta (Slide 17)</a></li>
+        <li><a href="#self-check">5. Formulas &amp; Self-Check</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge">EE2207 Digital Electronics</span>
+          <span class="badge">Module 5 of 5</span>
+          <span class="badge">Slides 1–17</span>
+        </div>
+        <h1>DACs &amp; ADCs — Comprehensive Study Notes</h1>
+        <p class="subtitle">Bridging continuous analog physics and discrete digital logic: converter specifications, R/2R ladders, and how Ramp, Tracking, SAR, Flash, and Dual-Slope ADCs work.</p>
+      </header>
+
+      <!-- SECTION 0 -->
+      <section class="card" id="intro">
+        <h2>0. Bridging the Analog &amp; Digital Worlds (Slide 2)</h2>
+        <p>Physical quantities in nature (temperature, sound, pressure) are <strong>analog</strong> (continuous), whereas microprocessors only understand <strong>digital</strong> binary numbers. A typical Digital Signal Processing (DSP) loop connects them in five steps:</p>
+        <p><strong>Physical Variable</strong> &rarr; <strong>Transducer</strong> (converts physical variable into electrical voltage/current) &rarr; <strong>ADC</strong> (converts analog electrical signal into binary) &rarr; <strong>DSP</strong> (processes numbers) &rarr; <strong>DAC</strong> (converts binary back to analog) &rarr; <strong>Actuator</strong> (drives physical world).</p>
+
+        <details class="quiz-item">
+          <summary>Quick Glossary of Key Terms (Click to expand)</summary>
+          <ul style="margin:0.5rem 0 0;">
+            <li><strong>Vref (Reference Voltage):</strong> Precision voltage that sets the maximum full-scale range of a DAC or ADC.</li>
+            <li><strong>LSB / MSB:</strong> Least Significant Bit (smallest step weight) / Most Significant Bit (largest weight).</li>
+            <li><strong>Comparator:</strong> An analog op-amp circuit that outputs <code>1</code> if <code>V+ &gt; V−</code> and <code>0</code> if <code>V+ &lt; V−</code>.</li>
+            <li><strong>Quantization Error:</strong> Unavoidable rounding error when mapping a continuous analog voltage to the nearest discrete digital step.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="card" id="dac">
+        <h2>1. Digital-to-Analog Converters (DACs) (Slides 3–8)</h2>
+        <p>A <strong>DAC</strong> converts an <code>n</code>-bit binary code into a proportional analog voltage or current: <code>VOUT = K × (Digital Input)</code>.</p>
+        <div class="formula-box">
+          Step Size (Resolution) K = Full-Scale Output / (2ⁿ − 1) = Weight of LSB<br/>
+          Percentage Resolution = (Step Size / Full-Scale) × 100% = 100% / (2ⁿ − 1)
+        </div>
+
+        <h3>1.1 Key DAC Specifications (Slides 5–6)</h3>
+        <ul>
+          <li><strong>Full-Scale Error:</strong> Maximum deviation of the DAC's actual output from its ideal expected value (expressed as % of full-scale).</li>
+          <li><strong>Linearity Error:</strong> Maximum deviation of any individual step size from the ideal step size <code>K</code>.</li>
+          <li><strong>Offset Error:</strong> Small nonzero output voltage present even when the binary input is all <code>0</code>s.</li>
+          <li><strong>Settling Time:</strong> Time required for the output to swing from <code>0</code> to full scale (input <code>00…0 → 11…1</code>) and settle within <strong><code>±0.5</code> step size</strong> of its final value. Current-output DACs settle faster than voltage-output DACs.</li>
+          <li><strong>Monotonicity:</strong> Guarantee that the analog output strictly increases (never dips) every time the binary input increments by 1.</li>
+        </ul>
+
+        <h3>1.2 Weighted-Resistor DAC vs. R/2R Ladder DAC (Slides 7–8)</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Weighted-Resistor DAC (Slide 7)</h4>
+            <p style="margin:0;">Uses resistors scaled as <code>R, 2R, 4R, …, 2ⁿ⁻¹R</code>. Simple, <strong>but</strong> for 8+ bits the resistor ratio becomes huge (<code>128:1</code> at 8 bits, <code>2048:1</code> at 12 bits), making precision resistors expensive and sensitive to switch resistance and op-amp bias current (limited to ~8 bits).</p>
+          </div>
+          <div class="mini-card">
+            <h4>R/2R Ladder DAC (Slide 8)</h4>
+            <p style="margin:0;">Uses <strong>only TWO resistor values (<code>R</code> and <code>2R</code>)</strong> regardless of bit count! Easy to match accurately on silicon, cheap, and effortlessly scales to 12, 16, or 24 bits.</p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG 1: 4-BIT DAC -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 1: 4-Bit DAC Calculator</span>
+            <div class="btn-group">
+              <button class="ctrl-btn" id="dacB3" type="button" onclick="toggleDac(3)">D3 (MSB) = 0</button>
+              <button class="ctrl-btn" id="dacB2" type="button" onclick="toggleDac(2)">D2 = 0</button>
+              <button class="ctrl-btn" id="dacB1" type="button" onclick="toggleDac(1)">D1 = 0</button>
+              <button class="ctrl-btn" id="dacB0" type="button" onclick="toggleDac(0)">D0 (LSB) = 0</button>
+              <label style="font-weight:600;font-size:0.88rem;margin-left:0.5rem;">Full Scale (V): <input id="dacFs" type="number" step="0.5" min="1" max="20" value="15" style="width:58px;padding:0.2rem;" oninput="renderDac()"></label>
+            </div>
+          </div>
+          <div class="status-strip" id="dacExplain" style="margin-top:0;"></div>
+        </div>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 1 — 8-Bit DAC Output &amp; Resolution</div>
+          <p style="margin:0;">An 8-bit DAC has a full-scale output of <code>5.1 V</code>. Step size <code>K = 5.1 / (2⁸ − 1) = 5.1 / 255 = 0.02 V = 20 mV</code>. Percentage resolution = <code>100% / 255 = 0.392%</code>. For input <code>10110010₂ (178₁₀)</code>, <code>VOUT = 178 × 0.02 V = 3.56 V</code>.</p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="card" id="adc-specs">
+        <h2>2. Analog-to-Digital Converters (ADCs) &amp; Specs (Slides 9–11)</h2>
+        <p>An <strong>ADC</strong> takes a continuous analog voltage and produces a binary code representing it. ADCs are generally more complex and slower than DACs—in fact, many ADCs contain an internal DAC inside a feedback loop!</p>
+        <ul>
+          <li><strong>Resolution (Step Size):</strong> Smallest change in analog input <code>VA</code> that changes the digital output by 1 LSB (depends on the internal DAC).</li>
+          <li><strong>Quantization Error:</strong> Difference between the true analog voltage and the discrete binary value assigned to it (ideally up to <code>±0.5 LSB</code>).</li>
+          <li><strong>Accuracy:</strong> Commonly specified as <code>±n LSB</code> (e.g., <code>±½ LSB</code> or <code>±1 LSB</code>) due to imperfect resistors and comparators.</li>
+          <li><strong>Conversion Time (<code>tC</code>):</strong> Time interval between the end of the <code>START</code> pulse and the activation of the <code>EOC</code> (End-of-Conversion) signal.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="card" id="adc-arch">
+        <h2>3. The 5 Main ADC Architectures (Slides 12–16)</h2>
+
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-adc">
+          <table>
+            <caption id="cap-adc" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">Comparison of the 5 ADC Architectures</caption>
+            <thead>
+              <tr><th>Architecture</th><th>How It Works</th><th>Conversion Time</th><th>Pros</th><th>Cons</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>Counter (Ramp)</th><td data-label="How It Works">Up-counter drives DAC until <code>V_DAC ≥ VA</code></td><td data-label="tC">Variable, up to <code>2ⁿ−1</code> clocks (Slow)</td><td data-label="Pros">Simple construction</td><td data-label="Cons">Slow; restarts from 0 every sample</td></tr>
+              <tr><th>Tracking</th><td data-label="How It Works">Up/down counter follows <code>VA</code> from last value</td><td data-label="tC">Fast for slow signals</td><td data-label="Pros">Simple; faster than ramp</td><td data-label="Cons">Output oscillates (<code>±1 LSB</code>) on steady DC</td></tr>
+              <tr><th>Successive Approx. (SAR)</th><td data-label="How It Works">Binary search from MSB to LSB using SAR + DAC</td><td data-label="tC"><strong>Fixed:</strong> exactly <code>n</code> clock cycles</td><td data-label="Pros">Fast, fixed <code>tC</code>, low power, most popular</td><td data-label="Cons">Moderate resolution, sensitive to noise</td></tr>
+              <tr><th>Parallel (Flash)</th><td data-label="How It Works"><code>2ⁿ−1</code> comparators check all levels at once</td><td data-label="tC">Instantaneous (1 step — <strong>Fastest</strong>)</td><td data-label="Pros">Highest speed possible</td><td data-label="Cons">Expensive, high power, huge hardware</td></tr>
+              <tr><th>Dual-Slope Integrating</th><td data-label="How It Works">Integrates <code>VA</code> for fixed <code>T1</code>, then <code>−Vref</code> for <code>T2</code></td><td data-label="tC">Long (Slow)</td><td data-label="Pros">High noise immunity, no precision DAC</td><td data-label="Cons">Slow conversion rate</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- INTERACTIVE SVG 2: SAR ADC SIMULATOR -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 2: 4-Bit Successive-Approximation (SAR) ADC Simulator (Slide 14)</span>
+            <div class="btn-group">
+              <label style="font-weight:600;font-size:0.88rem;">Vin (0–15.5V): <input id="sarVin" type="number" step="0.5" min="0" max="15.5" value="10.5" style="width:65px;padding:0.2rem;" oninput="resetSar()"></label>
+              <button class="ctrl-btn" type="button" onclick="stepSar()" style="background:var(--green-soft);border-color:var(--green);color:var(--green);">Next Bit Step &rarr;</button>
+              <button class="ctrl-btn" type="button" onclick="resetSar()">Reset</button>
+            </div>
+          </div>
+          <div class="status-strip" id="sarExplain" style="margin-top:0;"></div>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">Why Dual-Slope ADCs Resist Noise &amp; Temperature Drift (Slide 16)</div>
+          <p style="margin:0;">Integrating <code>VA</code> over a fixed time <code>T1</code> averages out high-frequency AC noise (especially 50/60 Hz mains hum!). Better yet, because both the charge-up (<code>VA · T1 / RC</code>) and discharge (<code>Vref · T2 / RC</code>) use the <em>same</em> resistor <code>R</code> and capacitor <code>C</code>, <code>RC</code> cancels out in <code>T2 = T1 · (VA / Vref)</code>—so component aging and temperature drift do not ruin accuracy!</p>
+        </div>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 2 — 8-Bit Ramp vs. SAR vs. Flash (1 MHz Clock)</div>
+          <ul style="margin:0;">
+            <li><strong>Counter (Ramp) ADC:</strong> Worst-case <code>2⁸ − 1 = 255</code> clocks = <strong>255 µs</strong>.</li>
+            <li><strong>SAR ADC:</strong> Fixed at <code>n = 8</code> clocks = <strong>8 µs</strong> (over 31× faster!).</li>
+            <li><strong>Flash ADC:</strong> Needs <code>2⁸ − 1 = 255</code> comparators, converts in <strong>1 step</strong>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="card" id="self-study">
+        <h2>4. Self-Study: Voltage-to-Frequency &amp; Sigma-Delta ADCs (Slide 17)</h2>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Voltage-to-Frequency ADC</h4>
+            <p style="margin:0;">Uses a linear <strong>Voltage-Controlled Oscillator (VCO)</strong> whose output frequency is proportional to <code>VA</code>, feeding a counter for a fixed time window. Simple, small, cheap, and low-power, but accuracy is limited by how linear the VCO is.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Sigma-Delta (ΔΣ) Modulation ADC</h4>
+            <p style="margin:0;">An <strong>oversampling</strong> converter (1-bit DPCM) that outputs a high-speed stream of 1s and 0s where the <em>density of 1s</em> represents positive voltage. Offers <strong>very low noise and ultra-high resolution</strong> (used in high-end audio), at the cost of slower speed and higher power/cost.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="card" id="self-check">
+        <h2>5. Formula Sheet &amp; Rapid Self-Check</h2>
+        <div class="formula-box">
+          DAC Step Size K = Full-Scale / (2ⁿ − 1) &nbsp;|&nbsp; VOUT = K × Digital Input<br/>
+          SAR Conversion Time = n clock cycles (Fixed) &nbsp;|&nbsp; Flash Comparators = 2ⁿ − 1
+        </div>
+
+        <details class="quiz-item">
+          <summary>1. Why is an R/2R ladder DAC preferred over a weighted-resistor DAC above 8 bits?</summary>
+          <p style="margin:0;">Weighted-resistor DACs require exponentially large resistor ratios (e.g., 2048:1 for 12 bits) that are impossible to match accurately, whereas R/2R ladders only ever need two resistor values (R and 2R).</p>
+        </details>
+        <details class="quiz-item">
+          <summary>2. What is the main disadvantage of a Tracking ADC on a steady DC input?</summary>
+          <p style="margin:0;">Because the up/down counter must either count up or down on every clock pulse, its output oscillates by ±1 LSB around the constant input voltage.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>3. How many comparators does a 10-bit Flash ADC require?</summary>
+          <p style="margin:0;">2¹⁰ − 1 = 1,023 comparators (showing why Flash ADCs become impractical at high resolutions).</p>
+        </details>
+      </section>
+
+      <nav class="mod-nav" aria-label="Module Navigation">
+        <a href="04_Programmable_Logic_Devices.html">&larr; Previous: Module 4 — Programmable Logic Devices</a>
+        <span>End of Course (Modules 1–5 Complete)</span>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = root.getAttribute("data-theme") === "dark" ||
+        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+    });
+
+    // 1. 4-Bit DAC
+    const dacBits = [0, 0, 0, 0];
+    function toggleDac(i) {
+      dacBits[i] = dacBits[i] ? 0 : 1;
+      const b = document.getElementById("dacB" + i);
+      b.textContent = `D${i}${i===3?" (MSB)":i===0?" (LSB)":""} = ${dacBits[i]}`;
+      b.classList.toggle("active", dacBits[i] === 1);
+      renderDac();
+    }
+    function renderDac() {
+      const fs = parseFloat(document.getElementById("dacFs").value || 15);
+      const val = dacBits[3]*8 + dacBits[2]*4 + dacBits[1]*2 + dacBits[0];
+      const step = fs / 15;
+      const pct = (100 / 15).toFixed(2);
+      const vout = val * step;
+      document.getElementById("dacExplain").innerHTML =
+        `Input: <code>${dacBits[3]}${dacBits[2]}${dacBits[1]}${dacBits[0]}</code> (${val}) &nbsp;|&nbsp; Step Size K = <strong>${step.toFixed(3)} V</strong> (${pct}%) &nbsp;|&nbsp; <strong>VOUT = ${vout.toFixed(3)} V</strong>`;
+    }
+    renderDac();
+
+    // 2. 4-Bit SAR ADC (Vref = 16 V, step = 1 V)
+    let sarStep = 0, sarBits = [0, 0, 0, 0], sarLog = [];
+    function resetSar() {
+      sarStep = 0; sarBits = [0, 0, 0, 0]; sarLog = [];
+      renderSar();
+    }
+    function stepSar() {
+      if (sarStep >= 4) return;
+      const vin = parseFloat(document.getElementById("sarVin").value || 0);
+      const bitIdx = 3 - sarStep;
+      sarBits[bitIdx] = 1;
+      const trialVal = sarBits[3]*8 + sarBits[2]*4 + sarBits[1]*2 + sarBits[0];
+      if (trialVal > vin) {
+        sarBits[bitIdx] = 0;
+        sarLog.push(`Step ${sarStep+1}: Try D${bitIdx}=1 (V_DAC=${trialVal}V > Vin=${vin}V) → Reset D${bitIdx}=0`);
+      } else {
+        sarLog.push(`Step ${sarStep+1}: Try D${bitIdx}=1 (V_DAC=${trialVal}V ≤ Vin=${vin}V) → Keep D${bitIdx}=1`);
+      }
+      sarStep++;
+      renderSar();
+    }
+    function renderSar() {
+      const vin = parseFloat(document.getElementById("sarVin").value || 0);
+      const out = sarBits[3]*8 + sarBits[2]*4 + sarBits[1]*2 + sarBits[0];
+      const bin = `${sarBits[3]}${sarBits[2]}${sarBits[1]}${sarBits[0]}`;
+      document.getElementById("sarExplain").innerHTML = sarLog.length === 0
+        ? `Ready for <strong>Vin = ${vin} V</strong> (1 V/step). Click <strong>Next Bit Step &rarr;</strong> to run binary search.`
+        : `<strong>Current SAR Register: <code>${bin}</code> (${out} V)</strong>${sarStep === 4 ? " — <strong>EOC (Done!)</strong>" : ""}<br/>${sarLog.join("<br/>")}`;
+    }
+    renderSar();
+  </script>
+</body>
+</html>

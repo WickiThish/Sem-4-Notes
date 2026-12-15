@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE2207 — Module 2: MSI Logic Circuits</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --svg-bg: #ffffff;
+      --wire-off: #94a3b8;
+      --wire-on: #16a34a;
+      --wire-high: #0284c7;
+      --wire-warn: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --accent: #38bdf8;
+        --accent-soft: #0c4a6e;
+        --teal: #2dd4bf;
+        --teal-soft: #134e4a;
+        --amber: #fbbf24;
+        --amber-soft: #451a03;
+        --red: #f87171;
+        --red-soft: #450a0a;
+        --indigo: #818cf8;
+        --indigo-soft: #1e1b4b;
+        --green: #4ade80;
+        --green-soft: #052e16;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        --svg-bg: #0f172a;
+        --wire-off: #64748b;
+        --wire-on: #4ade80;
+        --wire-high: #38bdf8;
+        --wire-warn: #f87171;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-soft: #0c4a6e;
+      --teal: #2dd4bf;
+      --teal-soft: #134e4a;
+      --amber: #fbbf24;
+      --amber-soft: #451a03;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --indigo: #818cf8;
+      --indigo-soft: #1e1b4b;
+      --green: #4ade80;
+      --green-soft: #052e16;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --svg-bg: #0f172a;
+      --wire-off: #64748b;
+      --wire-on: #4ade80;
+      --wire-high: #38bdf8;
+      --wire-warn: #f87171;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.78;
+    }
+
+    p { margin: 0 0 1.05rem; }
+    ul, ol { margin: 0 0 1.15rem; padding-left: 1.35rem; }
+    li { margin-bottom: 0.55rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      max-width: 1340px;
+      margin: 0 auto;
+      gap: 2rem;
+      padding: 1.5rem;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 1.25rem;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 2.5rem);
+      overflow-y: auto;
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+    .sidebar h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .toc-list { list-style: none; padding: 0; margin: 0; }
+    .toc-list li { margin: 0.25rem 0; }
+    .toc-list a {
+      display: block;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .toc-list a:hover, .toc-list a:focus-visible {
+      background: var(--surface-alt);
+      color: var(--accent);
+    }
+
+    .theme-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    main { min-width: 0; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height: 1.2; }
+    .subtitle { color: var(--text-muted); margin: 0; font-size: 1rem; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 2.3rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 1.25rem;
+    }
+    section.card h2 {
+      margin-top: 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-alt);
+      font-size: 1.5rem;
+    }
+    section.card h3 {
+      margin-top: 2.1rem;
+      margin-bottom: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border);
+      font-size: 1.18rem;
+      color: var(--accent);
+    }
+    section.card h2 + h3 {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 1.1rem;
+    }
+    section.card h4 { margin-top: 1.1rem; margin-bottom: 0.4rem; font-size: 1.02rem; }
+    code {
+      font-family: inherit;
+      font-weight: 600;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.93rem;
+      margin: 0.9rem 0 1.1rem;
+      overflow-x: auto;
+    }
+
+    .callout {
+      border-left: 4px solid;
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.2rem;
+      margin: 1.25rem 0;
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+    .callout-why { background: var(--teal-soft); border-color: var(--teal); }
+    .callout-why .callout-title { color: var(--teal); }
+    .callout-trap { background: var(--amber-soft); border-color: var(--amber); }
+    .callout-trap .callout-title { color: var(--amber); }
+    .callout-example { background: var(--indigo-soft); border-color: var(--indigo); }
+    .callout-example .callout-title { color: var(--indigo); }
+
+    .interactive-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin: 1.35rem 0;
+    }
+    .interactive-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .interactive-title { font-weight: 700; font-size: 1rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .ctrl-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .svg-frame {
+      background: var(--svg-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .svg-frame svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .status-strip {
+      margin-top: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(520px, 80vh);
+      container-type: inline-size;
+      margin: 1.15rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.91rem; }
+    th, td {
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    thead th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); font-weight: 600; white-space: nowrap; }
+    tr.row-highlight td, tr.row-highlight th { background: var(--accent-soft); }
+
+    @container (width < 560px) {
+      .responsive-stack table, .responsive-stack thead, .responsive-stack tbody,
+      .responsive-stack tr, .responsive-stack th, .responsive-stack td { display: block; }
+      .responsive-stack thead { display: none; }
+      .responsive-stack tr { margin-block-end: 0.9rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      .responsive-stack tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-alt); border-right: none; }
+      .responsive-stack td { border-right: none; display: flex; justify-content: space-between; gap: 0.75rem; }
+      .responsive-stack td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--text-muted); }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .mini-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+    .mini-card h4 { margin: 0 0 0.45rem; font-size: 1rem; }
+
+    details.quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1.05rem;
+      margin: 0.75rem 0;
+      background: var(--surface-alt);
+    }
+    details.quiz-item summary { cursor: pointer; font-weight: 600; }
+    details.quiz-item[open] summary { margin-bottom: 0.5rem; color: var(--accent); }
+
+    .mod-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .mod-nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+    .mod-nav a:hover { border-color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; padding: 1rem; }
+      .sidebar { position: static; max-height: none; }
+      section.card { padding: 1.3rem; }
+    }
+    @media print {
+      .sidebar, .theme-btn, .btn-group, .mod-nav { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card, .hero { box-shadow: none; break-inside: avoid-page; border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <h2>Module 2 Notes</h2>
+        <button class="theme-btn" id="themeToggle" type="button">Dark / Light</button>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#intro">0. What Are MSI Circuits? (Slide 4)</a></li>
+        <li><a href="#adders">1. Adders, Subtractors &amp; BCD (Slides 5–7)</a></li>
+        <li><a href="#mult-comp">2. Multipliers &amp; Comparators (Slides 8–18)</a></li>
+        <li><a href="#mux-demux">3. MUX &amp; DEMUX (Slides 19–24)</a></li>
+        <li><a href="#decoders">4. Decoders &amp; 7-Segment (Slides 25–36)</a></li>
+        <li><a href="#encoders">5. Encoders &amp; Converters (Slides 37–46)</a></li>
+        <li><a href="#self-check">6. Formulas &amp; Self-Check</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge">EE2207 Digital Electronics</span>
+          <span class="badge">Module 2 of 5</span>
+          <span class="badge">Slides 1–46</span>
+        </div>
+        <h1>MSI Logic Circuits — Comprehensive Study Notes</h1>
+        <p class="subtitle">Standard combinational building blocks—Adders, Multipliers, Comparators, Multiplexers, Decoders, Display Drivers, Encoders, and Code Converters—and why they are designed the way they are.</p>
+      </header>
+
+      <!-- SECTION 0 -->
+      <section class="card" id="intro">
+        <h2>0. What Are MSI Logic Circuits? (Slide 4)</h2>
+        <p><strong>What is MSI?</strong> <em>Medium-Scale Integration (MSI)</em> chips contain roughly 12 to 99 logic gates on a single IC, packaged as ready-made <strong>combinational building blocks</strong> (circuits whose outputs depend purely on current inputs, with no memory). Instead of wiring dozens of individual AND/OR/NOT gates every time you need to add numbers or route data, you drop in a single MSI chip.</p>
+        <p>This module covers the seven core MSI blocks: <strong>Adders/Subtractors</strong>, <strong>Binary Multipliers</strong>, <strong>Magnitude Comparators</strong>, <strong>Multiplexers (MUX)</strong>, <strong>Demultiplexers (DEMUX)</strong>, <strong>Decoders &amp; Display Drivers</strong>, and <strong>Encoders &amp; Code Converters</strong>.</p>
+
+        <details class="quiz-item">
+          <summary>Quick Glossary of Key Terms (Click to expand)</summary>
+          <ul style="margin:0.5rem 0 0;">
+            <li><strong>Combinational Circuit:</strong> A logic circuit whose output depends only on the present inputs (no clock or flip-flops).</li>
+            <li><strong>Minterm (<code>m_i</code>):</strong> A single product (AND) term containing every input variable (true or complemented) that equals 1 for exactly one row of the truth table.</li>
+            <li><strong>BCD (Binary Coded Decimal):</strong> Representing each decimal digit (0–9) separately with a 4-bit binary code (<code>0000</code> to <code>1001</code>).</li>
+            <li><strong>Active-LOW / Active-HIGH:</strong> Active-HIGH means the signal does its job at logic <code>1</code>; Active-LOW means it triggers at logic <code>0</code> (often marked with a bubble or <code>_b</code>).</li>
+            <li><strong>2's Complement:</strong> Standard binary method for negative numbers: invert all bits (1's complement) and add 1.</li>
+            <li><strong>Don't-Care (<code>X</code>):</strong> An input or output value that does not affect the circuit's decision (used to simplify logic).</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="card" id="adders">
+        <h2>1. Binary Adders, Subtractors &amp; BCD Adder (Slides 5–7)</h2>
+
+        <h3>1.1 Binary Adder &amp; Subtractor (Slide 5)</h3>
+        <p>A <strong>Half Adder (HA)</strong> adds two 1-bit inputs (<code>A, B</code>) and produces Sum and Carry. A <strong>Full Adder (FA)</strong> adds three 1-bit inputs (<code>A, B, Cin</code>) and produces Sum and Carry-out (<code>Cout</code>).</p>
+        <ul>
+          <li><strong>Serial Adder:</strong> Uses only <strong>1 Full Adder</strong> circuit and processes two numbers one bit at a time (saves hardware, slower).</li>
+          <li><strong>Parallel Adder:</strong> Connects <strong><code>n</code> Full Adders</strong> in cascade so all <code>n</code> bits are added simultaneously (much faster).</li>
+          <li><strong>Binary Subtractor:</strong> Computes <code>A − B</code> using <strong>2's complement</strong>: <code>A + (B' + 1)</code>. You simply invert every bit of <code>B</code> (using XOR gates controlled by a Mode bit <code>M = 1</code>) and set the initial carry-in <code>Cin = 1</code>!</li>
+        </ul>
+
+        <h3>1.2 What Is a BCD Adder &amp; Why the "+6 (0110)" Correction? (Slides 6–7)</h3>
+        <p><strong>What is a BCD Adder?</strong> A circuit that adds two 4-bit <strong>Binary Coded Decimal (BCD)</strong> digits (<code>0–9</code>) plus a carry-in, and outputs a valid 4-bit BCD digit (<code>0–9</code>) plus a decimal carry-out <code>K</code>.</p>
+        <p><strong>Why can't we just use a normal 4-bit binary adder?</strong> A 4-bit binary adder counts from <code>0</code> to <code>15</code> (<code>0000</code> to <code>1111</code>), plus carry up to <code>19</code>. In BCD, codes <code>1010</code> (10) through <code>1111</code> (15) are <strong>invalid</strong>—they are 6 unused states!</p>
+
+        <div class="callout callout-why">
+          <div class="callout-title">Why It Happens — The Magic of Adding 6 (<code>0110</code>)</div>
+          <p style="margin:0;">Whenever the raw 4-bit binary sum <code>Z8 Z4 Z2 Z1</code> is <strong>greater than 9</strong> (i.e., 10 to 19), we must skip over the 6 invalid BCD states (<code>1010–1111</code>) to wrap back into <code>0000–1001</code> and generate a decimal carry <code>K = 1</code>. Adding <strong><code>6 (0110)</code></strong> jumps over those exact 6 states! For example, <code>12 (1100) + 6 (0110) = 18 = 1 0010</code> → carry <code>1</code> and BCD digit <code>2</code>!</p>
+        </div>
+
+        <p>When does the raw sum exceed 9? Either the first 4-bit adder already overflowed (<code>Cout = 1</code>, meaning sum is 16–19), OR the sum is 10–15 (which always has <code>Z8 = 1</code> AND either <code>Z4 = 1</code> or <code>Z2 = 1</code>). That gives the exact correction condition:</p>
+        <div class="formula-box">
+          Correction Trigger &amp; Decimal Carry: K = Cout + Z8·Z4 + Z8·Z2<br/>
+          If K = 1 → Add 0110 (6) using a second 4-bit binary adder. If K = 0 → Add 0000 (0).
+        </div>
+
+        <!-- INTERACTIVE SVG 1: BCD ADDER -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 1: 4-Bit BCD Adder Explorer (Slides 6–7)</span>
+            <div class="btn-group">
+              <label style="font-weight:600;font-size:0.9rem;">A (0–9): <input id="bcdA" type="number" min="0" max="9" value="7" style="width:52px;padding:0.25rem;" oninput="updateBcd()"></label>
+              <label style="font-weight:600;font-size:0.9rem;">B (0–9): <input id="bcdB" type="number" min="0" max="9" value="8" style="width:52px;padding:0.25rem;" oninput="updateBcd()"></label>
+              <button class="ctrl-btn" id="bcdCinBtn" type="button" onclick="toggleBcdCin()">Cin = 0</button>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 640 200" width="640" height="200" role="img" aria-label="BCD Adder Two-Stage Diagram">
+              <rect x="20" y="30" width="170" height="75" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2" />
+              <text x="105" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">4-Bit Binary Adder 1</text>
+              <text id="bcdStage1" x="105" y="76" text-anchor="middle" font-size="12" fill="var(--accent)">7 + 8 + 0 = 15</text>
+              <text id="bcdZ" x="105" y="94" text-anchor="middle" font-size="11" fill="var(--text-muted)">Cout=0, Z=1111</text>
+
+              <rect x="230" y="30" width="165" height="75" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2" />
+              <text x="312" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--teal)">Correction Logic</text>
+              <text x="312" y="72" text-anchor="middle" font-size="11" fill="var(--text)">K = Cout + Z8·Z4 + Z8·Z2</text>
+              <text id="bcdK" x="312" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--red)">K = 1 (Add 0110!)</text>
+
+              <line x1="190" y1="67" x2="230" y2="67" stroke="var(--text)" stroke-width="2" />
+              <line x1="395" y1="67" x2="435" y2="67" stroke="var(--text)" stroke-width="2" />
+
+              <rect x="435" y="30" width="185" height="75" rx="8" fill="var(--indigo-soft)" stroke="var(--indigo)" stroke-width="2" />
+              <text x="527" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--indigo)">4-Bit Binary Adder 2</text>
+              <text id="bcdStage2" x="527" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">1111 + 0110 = 0101</text>
+              <text id="bcdOut" x="527" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--green)">BCD: 1 0101 (15)</text>
+
+              <text x="320" y="150" text-anchor="middle" font-size="12" fill="var(--text-muted)" id="bcdNote"></text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 1 — BCD Addition: <code>7 + 8</code></div>
+          <ol style="margin:0;">
+            <li>Binary Adder 1 computes <code>0111 + 1000 = 1111</code> (15) with <code>Cout = 0</code>.</li>
+            <li>Check correction: <code>Z8 = 1</code> and <code>Z4 = 1</code> → <code>K = 0 + (1·1) + (1·1) = 1</code>.</li>
+            <li>Binary Adder 2 adds <code>0110</code>: <code>1111 + 0110 = (1) 0101</code> → Carry <code>K = 1</code>, BCD digit <code>5</code> → <strong>15</strong>!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="card" id="mult-comp">
+        <h2>2. Binary Multipliers &amp; Magnitude Comparators (Slides 8–18)</h2>
+
+        <h3>2.1 Binary Multiplier (Slides 8–11)</h3>
+        <p><strong>How does hardware multiply two binary numbers?</strong> Just like long multiplication by hand! Each bit of the <strong>Multiplier</strong> (<code>A</code>) multiplies the entire <strong>Multiplicand</strong> (<code>B</code>) using simple <strong>AND gates</strong> (since <code>1 × B = B</code> and <code>0 × B = 0</code>) to create shifted <em>partial products</em>, which are then summed by binary adders.</p>
+        <p>For a <code>4-bit × 3-bit</code> multiplier (<code>B3B2B1B0 × A2A1A0</code>, Slides 10–11), you need <code>4 × 3 = 12</code> AND gates and <code>2</code> 4-bit binary adders, producing a <code>7-bit</code> product (<code>C6..C0</code>).</p>
+
+        <h3>2.2 Magnitude Comparator (Slides 12–18)</h3>
+        <p><strong>What is a Magnitude Comparator?</strong> A combinational MSI circuit that compares two <code>n</code>-bit binary numbers <code>A</code> and <code>B</code> and outputs three signals: <code>A &gt; B</code>, <code>A = B</code>, or <code>A &lt; B</code>.</p>
+        <p><strong>Why don't we use a truth table?</strong> Comparing two <code>n</code>-bit numbers requires <code>2^(2n)</code> rows (for 4-bit numbers, <code>2⁸ = 256</code> rows!). Instead, we exploit the natural human way of comparing numbers from <strong>MSB (leftmost bit) down to LSB</strong>.</p>
+        <p>First, define a bit-equality signal using an <strong>XNOR gate</strong>: <code>xi = Ai·Bi + Ai'·Bi'</code>, which equals <code>1</code> if and only if bit <code>Ai</code> equals bit <code>Bi</code>.</p>
+        <div class="formula-box">
+          (A = B) = x3 · x2 · x1 · x0<br/>
+          (A &gt; B) = A3·B3' + x3·A2·B2' + x3·x2·A1·B1' + x3·x2·x1·A0·B0'<br/>
+          (A &lt; B) = A3'·B3 + x3·A2'·B2 + x3·x2·A1'·B1 + x3·x2·x1·A0'·B0
+        </div>
+        <p>Read the <code>A &gt; B</code> equation in plain English: "Either <code>A3=1, B3=0</code>; OR bit 3 is equal (<code>x3=1</code>) and <code>A2=1, B2=0</code>; OR bits 3 &amp; 2 are equal and <code>A1=1, B1=0</code>; and so on."</p>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="card" id="mux-demux">
+        <h2>3. Multiplexers (MUX) &amp; Demultiplexers (DEMUX) (Slides 19–24)</h2>
+
+        <h3>3.1 What Is a Multiplexer (MUX)? (Slides 19–22)</h3>
+        <p>A <strong>Multiplexer (MUX)</strong>, or <em>Data Selector</em>, has <code>2ⁿ</code> data inputs (<code>I0, I1, …</code>), <code>n</code> <strong>select (address) lines</strong> (<code>S0, S1, …</code>), and 1 output (<code>Y</code>). The binary code on the select lines acts like a rotary switch, choosing which single data input passes through to <code>Y</code>.</p>
+        <ul>
+          <li><strong>2-to-1 MUX:</strong> <code>Y = S'·I0 + S·I1</code></li>
+          <li><strong>4-to-1 MUX:</strong> <code>Y = S1'·S0'·I0 + S1'·S0·I1 + S1·S0'·I2 + S1·S0·I3</code></li>
+          <li><strong>Applications:</strong> Data routing, parallel-to-serial conversion, operation sequencing, and <strong>implementing Boolean functions</strong>.</li>
+        </ul>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 2 — Implementing <code>F(x, y, z) = Σ(1, 2, 4, 7)</code> With a 4-to-1 MUX</div>
+          <p style="margin:0 0 0.4rem;">Connect the first two variables <code>x, y</code> to select lines <code>S1, S0</code>. Then inspect the third variable <code>z</code> for each pair of rows:</p>
+          <ul style="margin:0;">
+            <li><code>xy = 00</code> (minterms 0, 1): <code>F = 1</code> only when <code>z = 1</code> → connect <code>I0 = z</code></li>
+            <li><code>xy = 01</code> (minterms 2, 3): <code>F = 1</code> only when <code>z = 0</code> → connect <code>I1 = z'</code></li>
+            <li><code>xy = 10</code> (minterms 4, 5): <code>F = 1</code> only when <code>z = 0</code> → connect <code>I2 = z'</code></li>
+            <li><code>xy = 11</code> (minterms 6, 7): <code>F = 1</code> only when <code>z = 1</code> → connect <code>I3 = z</code></li>
+          </ul>
+        </div>
+
+        <h3>3.2 What Is a Demultiplexer (DEMUX)? (Slides 23–24)</h3>
+        <p>A <strong>Demultiplexer (DEMUX)</strong> does the exact opposite of a MUX: it takes <strong>1 data input</strong> and uses <code>n</code> select lines to route that signal to <strong>1 of <code>2ⁿ</code> output channels</strong> (used in synchronous data transmission and distribution).</p>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="card" id="decoders">
+        <h2>4. Decoders &amp; 7-Segment Display Drivers (Slides 25–36)</h2>
+
+        <h3>4.1 What Is a Decoder? (Slides 25–31)</h3>
+        <p>A <strong>Decoder</strong> accepts an <code>n</code>-bit binary input code and activates <strong>exactly one</strong> of its <code>M ≤ 2ⁿ</code> output lines corresponding to that number, leaving all other outputs inactive.</p>
+        <ul>
+          <li><strong>3-to-8 Line Decoder (Slide 26):</strong> Converts 3 binary inputs into 8 outputs (<code>D0–D7</code>), each representing one of the 8 <strong>minterms</strong> (used for binary-to-octal conversion).</li>
+          <li><strong>BCD-to-Decimal Decoder (7442, Slide 27):</strong> Accepts a 4-bit BCD code (<code>0000–1001</code>) and activates 1 of 10 active-LOW outputs (invalid codes 10–15 leave all outputs HIGH).</li>
+          <li><strong>NAND 2-to-4 Decoder with Enable (Slides 28–29):</strong> Built with NAND gates so outputs are <strong>active-LOW</strong> (complemented minterms). When Enable <code>E = 1</code> (disabled), all outputs stay <code>1</code>. <em>Bonus trick:</em> Feeding data into <code>E</code> and address into <code>A, B</code> turns a decoder into a <strong>DEMUX</strong>!</li>
+          <li><strong>Building a 4-to-16 Decoder from Two 3-to-8 Decoders (Slide 30):</strong> Connect the 3 lower bits (<code>x, y, z</code>) to both decoders; connect the MSB (<code>w</code>) to <code>E</code> of the upper decoder and <code>w'</code> to <code>E</code> of the lower decoder.</li>
+          <li><strong>Combinational Logic with a Decoder (Slide 31):</strong> Because a <code>3-to-8</code> decoder generates all 8 minterms, you can implement <em>any</em> 3-variable Boolean function just by OR-ing its minterm outputs (e.g., Full Adder Sum <code>S = Σ(1, 2, 4, 7)</code> and Carry <code>C = Σ(3, 5, 6, 7)</code>).</li>
+        </ul>
+
+        <!-- INTERACTIVE SVG 2: 3-TO-8 DECODER FULL ADDER -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 2: 3-to-8 Decoder Implementing a Full Adder (Slide 31)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn" id="decX" type="button" onclick="toggleDec('x')">x = 0</button>
+              <button class="ctrl-btn" id="decY" type="button" onclick="toggleDec('y')">y = 0</button>
+              <button class="ctrl-btn" id="decZ" type="button" onclick="toggleDec('z')">z = 0</button>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg id="decSvg" viewBox="0 0 640 210" width="640" height="210" role="img" aria-label="3-to-8 Decoder Full Adder"></svg>
+          </div>
+          <div class="status-strip" id="decExplain"></div>
+        </div>
+
+        <h3>4.2 BCD-to-7-Segment Display Drivers: LED vs. LCD (Slides 32–36)</h3>
+        <p>A <strong>7-segment display</strong> uses 7 bar segments (<code>a–g</code>) to show digits <code>0–9</code>. A BCD-to-7-segment decoder/driver takes a 4-bit BCD digit and turns on the required combination of segments.</p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>LED Displays (TTL 7446 / 7447)</h4>
+            <p style="margin:0;">Common-anode LEDs turn ON when the driver pulls their cathode LOW (anode ~2 V above cathode). Thus, the <code>7446/7447</code> has <strong>active-LOW outputs</strong> (and even displays special patterns for non-BCD codes 10–15).</p>
+          </div>
+          <div class="mini-card">
+            <h4>LCD Displays (CMOS 74HC4511 / 74HC4543)</h4>
+            <p style="margin:0;">An LCD segment turns ON only when an <strong>AC voltage</strong> exists between the segment and the backplane (DC voltage would damage the liquid crystal). An XOR gate compares the segment CONTROL bit with a <code>40 Hz</code> square wave: <code>CONTROL = 0</code> → in-phase (0 V difference, OFF); <code>CONTROL = 1</code> → inverted (AC difference, ON). CMOS is used because it draws tiny battery power and its LOW state is truly <code>0 V</code> (unlike TTL's <code>0.4 V</code>).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="card" id="encoders">
+        <h2>5. Encoders, Priority Encoders &amp; Code Converters (Slides 37–46)</h2>
+
+        <h3>5.1 Standard Encoder &amp; Its Two Limitations (Slides 37–38)</h3>
+        <p>An <strong>Encoder</strong> performs the inverse of a decoder: it has <code>2ⁿ</code> (or fewer) input lines, and when <strong>one</strong> input is active, it outputs the corresponding <code>n</code>-bit binary code (e.g., an <code>8-to-3</code> octal-to-binary encoder built from 3 OR gates).</p>
+        <div class="callout callout-trap">
+          <div class="callout-title">Two Fatal Limitations of a Simple Encoder</div>
+          <ol style="margin:0;">
+            <li>If <strong>two or more inputs</strong> are <code>1</code> at the same time, the OR gates mix them into a garbage code (solved by adding <strong>priority</strong>).</li>
+            <li>When <strong>all inputs are 0</strong>, the output is <code>000</code>—which is indistinguishable from <code>D0 = 1</code> (solved by adding a <strong>Valid bit <code>V</code></strong>).</li>
+          </ol>
+        </div>
+
+        <h3>5.2 Priority Encoder (Slides 39–41)</h3>
+        <p>A <strong>Priority Encoder</strong> assigns a rank to every input (e.g., <code>D3</code> highest, down to <code>D0</code> lowest). If multiple inputs are HIGH simultaneously, the highest-priority input wins and lower inputs are treated as don't-cares (<code>X</code>). Output <code>V = 1</code> whenever at least one input is active.</p>
+
+        <!-- INTERACTIVE SVG 3: PRIORITY ENCODER -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 3: 4-Input Priority Encoder Explorer (Slides 39–41)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn" id="peD3" type="button" onclick="togglePe(3)">D3 (Highest) = 0</button>
+              <button class="ctrl-btn" id="peD2" type="button" onclick="togglePe(2)">D2 = 0</button>
+              <button class="ctrl-btn" id="peD1" type="button" onclick="togglePe(1)">D1 = 0</button>
+              <button class="ctrl-btn" id="peD0" type="button" onclick="togglePe(0)">D0 (Lowest) = 0</button>
+            </div>
+          </div>
+          <div class="status-strip" id="peExplain" style="margin-top:0;margin-bottom:0.85rem;"></div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="4-Input Priority Encoder Truth Table">
+            <table>
+              <thead><tr><th>D3</th><th>D2</th><th>D1</th><th>D0</th><th>x</th><th>y</th><th>V (Valid)</th></tr></thead>
+              <tbody id="peTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>5.3 Code Converters (Slides 42–46)</h3>
+        <p>A <strong>Code Converter</strong> translates data from one binary coding scheme to another (e.g., 2-digit BCD to pure Binary).</p>
+        <p><strong>2-Digit BCD to Binary (Slides 42–45):</strong> The largest 2-digit decimal is <code>99₁₀ = 1001 1001_BCD = 1100011₂</code> (which needs only 7 bits instead of 8). Because the tens digit has weight <code>10 = 8 + 2</code> (<code>2³ + 2¹</code>), you can convert any 2-digit BCD number to 7-bit binary by shifting the tens digit by ×8 and ×2 and summing them with the units digit using <strong>2 binary adders</strong>!</p>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="card" id="self-check">
+        <h2>6. Formula Sheet &amp; Rapid Self-Check</h2>
+        <div class="formula-box">
+          BCD Correction Trigger: K = Cout + Z8·Z4 + Z8·Z2 (add 0110 when K = 1)<br/>
+          4-Bit Comparator: xi = Ai·Bi + Ai'·Bi' &nbsp;|&nbsp; (A=B) = x3·x2·x1·x0<br/>
+          Priority Encoder (4-to-2): x = D2 + D3 &nbsp;|&nbsp; y = D3 + D1·D2' &nbsp;|&nbsp; V = D0 + D1 + D2 + D3
+        </div>
+
+        <details class="quiz-item">
+          <summary>1. Why does a BCD adder add 0110 (6) whenever the raw sum exceeds 9?</summary>
+          <p style="margin:0;">There are 6 invalid 4-bit codes (1010–1111) between 9 and 16. Adding 6 skips those 6 states, wrapping the lower 4 bits back into 0000–1001 and generating the decimal carry-out K = 1.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>2. How can a 2-to-4 decoder with an active-LOW Enable (E) work as a 1-to-4 DEMUX?</summary>
+          <p style="margin:0;">Feed the serial data signal into the Enable pin E, and connect the 2-bit destination address to inputs A and B. Only the selected output line will follow the data on E.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>3. Why do LCD 7-segment drivers use CMOS instead of TTL?</summary>
+          <p style="margin:0;">CMOS consumes vastly less power (ideal for battery devices) and produces a true 0 V LOW state, preventing unwanted DC voltage across the LCD segment.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>4. Why does a priority encoder need the Valid (V) output bit?</summary>
+          <p style="margin:0;">Without V, having all inputs equal to 0 produces xy = 00—the exact same output as when D0 = 1. V = 0 tells downstream circuits that no input is active.</p>
+        </details>
+      </section>
+
+      <nav class="mod-nav" aria-label="Module Navigation">
+        <a href="01_Logic_Families.html">&larr; Previous: Module 1 — Logic Families</a>
+        <a href="03_Registers_and_Counters.html">Next: Module 3 — Registers &amp; Counters &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = root.getAttribute("data-theme") === "dark" ||
+        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+    });
+
+    // 1. BCD Adder
+    let bcdCin = 0;
+    function toggleBcdCin() {
+      bcdCin = bcdCin ? 0 : 1;
+      const b = document.getElementById("bcdCinBtn");
+      b.textContent = "Cin = " + bcdCin;
+      b.classList.toggle("active", bcdCin === 1);
+      updateBcd();
+    }
+    function updateBcd() {
+      let a = Math.max(0, Math.min(9, parseInt(document.getElementById("bcdA").value || 0, 10)));
+      let b = Math.max(0, Math.min(9, parseInt(document.getElementById("bcdB").value || 0, 10)));
+      const raw = a + b + bcdCin;
+      const z4 = (raw & 15).toString(2).padStart(4, "0");
+      const cout = raw > 15 ? 1 : 0;
+      const k = raw > 9 ? 1 : 0;
+      const finalRaw = raw + (k ? 6 : 0);
+      const bcdDigit = (finalRaw & 15).toString(2).padStart(4, "0");
+
+      document.getElementById("bcdStage1").textContent = `${a} + ${b} + ${bcdCin} = ${raw}`;
+      document.getElementById("bcdZ").textContent = `Cout=${cout}, Z=${z4}`;
+      const kEl = document.getElementById("bcdK");
+      kEl.textContent = k ? "K = 1 (Add 0110!)" : "K = 0 (Add 0000)";
+      kEl.setAttribute("fill", k ? "var(--red)" : "var(--green)");
+      document.getElementById("bcdStage2").textContent = `${z4} + ${k ? "0110" : "0000"} = ${bcdDigit}`;
+      document.getElementById("bcdOut").textContent = `BCD: ${k} ${bcdDigit} (${raw})`;
+      document.getElementById("bcdNote").textContent = k
+        ? `Raw sum ${raw} > 9, so +6 correction skips the 6 invalid codes and sets Carry K = 1.`
+        : `Raw sum ${raw} ≤ 9, so no correction is needed (K = 0).`;
+    }
+    updateBcd();
+
+    // 2. 3-to-8 Decoder Full Adder
+    const dec = { x: 0, y: 0, z: 0 };
+    function toggleDec(k) {
+      dec[k] = dec[k] ? 0 : 1;
+      const b = document.getElementById("dec" + k.toUpperCase());
+      b.textContent = `${k} = ${dec[k]}`;
+      b.classList.toggle("active", dec[k] === 1);
+      renderDec();
+    }
+    function renderDec() {
+      const m = dec.x * 4 + dec.y * 2 + dec.z;
+      const sSet = [1, 2, 4, 7], cSet = [3, 5, 6, 7];
+      const sOut = sSet.includes(m) ? 1 : 0;
+      const cOut = cSet.includes(m) ? 1 : 0;
+      let html = `<rect x="40" y="15" width="130" height="180" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2"/>
+                  <text x="105" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">3-to-8</text>
+                  <text x="105" y="118" text-anchor="middle" font-size="12" fill="var(--text-muted)">Decoder</text>`;
+      for (let i = 0; i < 8; i++) {
+        const y = 26 + i * 22;
+        const active = (i === m);
+        const col = active ? "var(--wire-on)" : "var(--wire-off)";
+        html += `<line x1="170" y1="${y}" x2="360" y2="${y}" stroke="${col}" stroke-width="${active ? 3 : 1.5}"/>
+                 <text x="180" y="${y-4}" font-size="10" font-weight="700" fill="${col}">m${i}${active ? " (=1)" : ""}</text>`;
+      }
+      html += `<rect x="380" y="30" width="130" height="55" rx="8" fill="${sOut ? "var(--green-soft)" : "var(--surface-alt)"}" stroke="${sOut ? "var(--green)" : "var(--border)"}" stroke-width="2"/>
+               <text x="445" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">OR (1,2,4,7)</text>
+               <text x="445" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="${sOut ? "var(--green)" : "var(--text-muted)"}">Sum S = ${sOut}</text>
+               <rect x="380" y="115" width="130" height="55" rx="8" fill="${cOut ? "var(--accent-soft)" : "var(--surface-alt)"}" stroke="${cOut ? "var(--accent)" : "var(--border)"}" stroke-width="2"/>
+               <text x="445" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">OR (3,5,6,7)</text>
+               <text x="445" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="${cOut ? "var(--accent)" : "var(--text-muted)"}">Carry C = ${cOut}</text>`;
+      document.getElementById("decSvg").innerHTML = html;
+      document.getElementById("decExplain").innerHTML =
+        `Input <strong>${dec.x}${dec.y}${dec.z}</strong> activates minterm <strong>m${m}</strong> → Full Adder outputs <strong>Sum = ${sOut}</strong>, <strong>Carry = ${cOut}</strong>.`;
+    }
+    renderDec();
+
+    // 3. Priority Encoder
+    const pe = [0, 0, 0, 0]; // D0..D3
+    function togglePe(i) {
+      pe[i] = pe[i] ? 0 : 1;
+      const b = document.getElementById("peD" + i);
+      b.textContent = `D${i}${i === 3 ? " (Highest)" : i === 0 ? " (Lowest)" : ""} = ${pe[i]}`;
+      b.classList.toggle("active", pe[i] === 1);
+      renderPe();
+    }
+    function renderPe() {
+      const rows = [
+        { d: ["0","0","0","0"], x: "X", y: "X", v: "0", match: !pe[0]&&!pe[1]&&!pe[2]&&!pe[3], label: "No active inputs (V=0)" },
+        { d: ["0","0","0","1"], x: "0", y: "0", v: "1", match: !pe[3]&&!pe[2]&&!pe[1]&&pe[0], label: "D0 wins → 00" },
+        { d: ["0","0","1","X"], x: "0", y: "1", v: "1", match: !pe[3]&&!pe[2]&&pe[1], label: "D1 wins (D0 ignored) → 01" },
+        { d: ["0","1","X","X"], x: "1", y: "0", v: "1", match: !pe[3]&&pe[2], label: "D2 wins (D1,D0 ignored) → 10" },
+        { d: ["1","X","X","X"], x: "1", y: "1", v: "1", match: !!pe[3], label: "D3 wins (highest priority) → 11" }
+      ];
+      let html = "", activeDesc = "";
+      rows.forEach(r => {
+        if (r.match) activeDesc = `<strong>${r.label}</strong> | Output: <code>x=${r.x}, y=${r.y}, V=${r.v}</code>`;
+        html += `<tr class="${r.match ? "row-highlight" : ""}"><td>${r.d[0]}</td><td>${r.d[1]}</td><td>${r.d[2]}</td><td>${r.d[3]}</td><td>${r.x}</td><td>${r.y}</td><td>${r.v}</td></tr>`;
+      });
+      document.getElementById("peTbody").innerHTML = html;
+      document.getElementById("peExplain").innerHTML = activeDesc;
+    }
+    renderPe();
+  </script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE2207 — Module 3: Registers &amp; Counters</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --text-muted: #475569; --border: #cbd5e1;
+      --accent: #0284c7; --accent-soft: #e0f2fe;
+      --teal: #0d9488; --teal-soft: #ccfbf1;
+      --amber: #d97706; --amber-soft: #fef3c7;
+      --red: #dc2626; --red-soft: #fee2e2;
+      --indigo: #4f46e5; --indigo-soft: #e0e7ff;
+      --green: #16a34a; --green-soft: #dcfce7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --svg-bg: #ffffff; --wire-off: #94a3b8; --wire-on: #16a34a; --wire-high: #0284c7; --wire-warn: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+        --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+        --accent: #38bdf8; --accent-soft: #0c4a6e;
+        --teal: #2dd4bf; --teal-soft: #134e4a;
+        --amber: #fbbf24; --amber-soft: #451a03;
+        --red: #f87171; --red-soft: #450a0a;
+        --indigo: #818cf8; --indigo-soft: #1e1b4b;
+        --green: #4ade80; --green-soft: #052e16;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        --svg-bg: #0f172a; --wire-off: #64748b; --wire-on: #4ade80; --wire-high: #38bdf8; --wire-warn: #f87171;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --accent-soft: #0c4a6e;
+      --teal: #2dd4bf; --teal-soft: #134e4a;
+      --amber: #fbbf24; --amber-soft: #451a03;
+      --red: #f87171; --red-soft: #450a0a;
+      --indigo: #818cf8; --indigo-soft: #1e1b4b;
+      --green: #4ade80; --green-soft: #052e16;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --svg-bg: #0f172a; --wire-off: #64748b; --wire-on: #4ade80; --wire-high: #38bdf8; --wire-warn: #f87171;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.78; }
+    p { margin: 0 0 1.05rem; }
+    ul, ol { margin: 0 0 1.15rem; padding-left: 1.35rem; }
+    li { margin-bottom: 0.55rem; }
+    .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1340px; margin: 0 auto; gap: 2rem; padding: 1.5rem; }
+    .sidebar { position: sticky; top: 1.25rem; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow); max-height: calc(100vh - 2.5rem); overflow-y: auto; }
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; }
+    .sidebar h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0; }
+    .toc-list { list-style: none; padding: 0; margin: 0; }
+    .toc-list li { margin: 0.25rem 0; }
+    .toc-list a { display: block; padding: 0.35rem 0.6rem; border-radius: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.88rem; }
+    .toc-list a:hover, .toc-list a:focus-visible { background: var(--surface-alt); color: var(--accent); }
+    .theme-btn { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.65rem; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+    .theme-btn:hover { border-color: var(--accent); }
+    main { min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .badge { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height: 1.2; }
+    .subtitle { color: var(--text-muted); margin: 0; font-size: 1rem; }
+    section.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem 2.3rem; margin-bottom: 2.25rem; box-shadow: var(--shadow); scroll-margin-top: 1.25rem; }
+    section.card h2 { margin-top: 0; padding-bottom: 0.5rem; border-bottom: 2px solid var(--surface-alt); font-size: 1.5rem; }
+    section.card h3 { margin-top: 2.1rem; margin-bottom: 0.75rem; padding-top: 0.85rem; border-top: 1px dashed var(--border); font-size: 1.18rem; color: var(--accent); }
+    section.card h2 + h3 { border-top: none; padding-top: 0; margin-top: 1.1rem; }
+    code { font-family: inherit; font-weight: 600; background: transparent; padding: 0; border-radius: 0; font-size: inherit; }
+    .formula-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.93rem; margin: 0.9rem 0 1.1rem; overflow-x: auto; }
+    .callout { border-left: 4px solid; border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin: 1.25rem 0; }
+    .callout-title { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.4rem; }
+    .callout-why { background: var(--teal-soft); border-color: var(--teal); }
+    .callout-why .callout-title { color: var(--teal); }
+    .callout-trap { background: var(--amber-soft); border-color: var(--amber); }
+    .callout-trap .callout-title { color: var(--amber); }
+    .callout-example { background: var(--indigo-soft); border-color: var(--indigo); }
+    .callout-example .callout-title { color: var(--indigo); }
+    .interactive-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin: 1.35rem 0; }
+    .interactive-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+    .interactive-title { font-weight: 700; font-size: 1rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .ctrl-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.8rem; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .svg-frame { background: var(--svg-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; overflow-x: auto; }
+    .svg-frame svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .status-strip { margin-top: 0.85rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 0.92rem; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(520px, 80vh); container-type: inline-size; margin: 1.15rem 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.91rem; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    thead th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); font-weight: 600; white-space: nowrap; }
+    @container (width < 560px) {
+      .responsive-stack table, .responsive-stack thead, .responsive-stack tbody,
+      .responsive-stack tr, .responsive-stack th, .responsive-stack td { display: block; }
+      .responsive-stack thead { display: none; }
+      .responsive-stack tr { margin-block-end: 0.9rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      .responsive-stack tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-alt); border-right: none; }
+      .responsive-stack td { border-right: none; display: flex; justify-content: space-between; gap: 0.75rem; }
+      .responsive-stack td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--text-muted); }
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .mini-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.15rem; }
+    .mini-card h4 { margin: 0 0 0.45rem; font-size: 1rem; }
+    details.quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1.05rem; margin: 0.75rem 0; background: var(--surface-alt); }
+    details.quiz-item summary { cursor: pointer; font-weight: 600; }
+    details.quiz-item[open] summary { margin-bottom: 0.5rem; color: var(--accent); }
+    .mod-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: 1.1rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+    .mod-nav a { color: var(--accent); text-decoration: none; font-weight: 700; padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); }
+    .mod-nav a:hover { border-color: var(--accent); }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .sidebar { position: static; max-height: none; } section.card { padding: 1.3rem; } }
+    @media print { .sidebar, .theme-btn, .btn-group, .mod-nav { display: none !important; } .layout { display: block; padding: 0; } section.card, .hero { box-shadow: none; break-inside: avoid-page; border-color: #999; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <h2>Module 3 Notes</h2>
+        <button class="theme-btn" id="themeToggle" type="button">Dark / Light</button>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#intro">0. Registers vs. Counters (Slides 2–3)</a></li>
+        <li><a href="#simple-reg">1. Simple &amp; Parallel-Load Registers (Slides 4–7)</a></li>
+        <li><a href="#shift-reg">2. Shift Registers &amp; Serial Adder (Slides 8–19)</a></li>
+        <li><a href="#ripple">3. Ripple Counters (Slides 20–30)</a></li>
+        <li><a href="#sync">4. Synchronous &amp; BCD Counters (Slides 31–43)</a></li>
+        <li><a href="#self-check">5. Formulas &amp; Self-Check</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge">EE2207 Digital Electronics</span>
+          <span class="badge">Module 3 of 5</span>
+          <span class="badge">Slides 1–43</span>
+        </div>
+        <h1>Registers &amp; Counters — Comprehensive Study Notes</h1>
+        <p class="subtitle">Sequential circuits built from flip-flops: how data is stored, shifted, added serially, and counted asynchronously or synchronously.</p>
+      </header>
+
+      <!-- SECTION 0 -->
+      <section class="card" id="intro">
+        <h2>0. Registers vs. Counters &amp; Key Concepts (Slides 2–3)</h2>
+        <p>Unlike combinational circuits (Module 2), <strong>sequential circuits</strong> have memory—their outputs depend on both current inputs and <em>past stored states</em> held inside <strong>flip-flops</strong>.</p>
+        <ul>
+          <li><strong>What is a Register?</strong> A group of <code>n</code> flip-flops sharing a common clock, capable of storing <code>n</code> bits of binary information (plus optional combinational logic for loading or shifting).</li>
+          <li><strong>What is a Counter?</strong> A special type of register whose flip-flops are wired through logic gates to cycle through a <em>predetermined sequence of binary states</em> on incoming clock pulses.</li>
+        </ul>
+
+        <details class="quiz-item">
+          <summary>Quick Glossary of Key Terms (Click to expand)</summary>
+          <ul style="margin:0.5rem 0 0;">
+            <li><strong>Flip-Flop (D, JK, T):</strong> A 1-bit edge-triggered memory element. <code>D</code> copies its input on the clock edge; <code>T=1</code> (or <code>J=K=1</code>) toggles/complements its state.</li>
+            <li><strong>Rising / Falling Clock Edge:</strong> Rising (positive) edge = <code>0 → 1</code> transition; Falling (negative) edge = <code>1 → 0</code> transition.</li>
+            <li><strong>Synchronous vs. Asynchronous:</strong> Synchronous = all flip-flops trigger together on a single master clock; Asynchronous = one flip-flop's output triggers the next, or Clear acts immediately without waiting for the clock.</li>
+            <li><strong>Clock Skew:</strong> Timing mismatch when the clock signal arrives at different flip-flops at slightly different times.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="card" id="simple-reg">
+        <h2>1. Simple Registers, Parallel Load &amp; Holding Contents (Slides 4–7)</h2>
+
+        <h3>1.1 Simple 4-Bit Register &amp; Parallel Loading (Slides 4–5)</h3>
+        <p>A <strong>simple register</strong> uses 4 D flip-flops sharing a common clock. On each positive clock edge, whatever 4-bit data sits on inputs <code>I3..I0</code> is latched simultaneously into outputs <code>A3..A0</code> (called <strong>parallel loading</strong>). An asynchronous active-LOW reset (<code>Clear_b = 0</code>) clears all flip-flops to <code>0000</code> immediately.</p>
+
+        <h3>1.2 How to Leave Contents Unchanged: Why Clock Gating Is Ill-Advised (Slides 6–7)</h3>
+        <p>In a simple register, every clock edge overwrites the stored data. If you want to <em>hold</em> the current value while the data bus carries traffic for other chips, you have two choices—one bad, one good:</p>
+        <div class="callout callout-trap">
+          <div class="callout-title">Why You Must Avoid Clock Gating (Slides 6–7)</div>
+          <p style="margin:0;">Putting an AND gate in front of the clock pin (<em>clock gating</em>) is <strong>ill-advised</strong> because logic gates add uneven propagation delays (<strong>clock skew</strong>) between the master clock and the flip-flops, breaking synchronization.</p>
+        </div>
+        <div class="callout callout-why">
+          <div class="callout-title">The Right Way — MUX Feedback on the D Inputs</div>
+          <p style="margin:0;">Keep the master clock wired directly to every flip-flop so all trigger simultaneously. Place a <strong>2-to-1 MUX</strong> before each <code>D</code> input controlled by <code>Load</code>: when <code>Load = 1</code>, <code>D</code> receives new input <code>Ii</code>; when <code>Load = 0</code>, <code>D</code> receives the flip-flop's own output <code>Ai</code> (recirculating its value unchanged!).</p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="card" id="shift-reg">
+        <h2>2. Shift Registers, Serial Adder &amp; Universal Shift Register (Slides 8–19)</h2>
+
+        <h3>2.1 Shift Registers &amp; Serial Transfer (Slides 8–11)</h3>
+        <p>A <strong>Shift Register</strong> is a cascade chain of flip-flops where the output of one connects to the <code>D</code> input of the next. On each clock edge, every bit shifts one position toward the neighbor (e.g., left-to-right). To control when shifting happens without gating the clock, use the same <strong>2-to-1 MUX recirculation</strong> trick (Slide 9).</p>
+        <p>In <strong>Serial Transfer</strong> (Slides 10–11), data moves 1 bit per clock edge from Register A to Register B while a <em>Shift Control</em> signal enables shifting for exactly <code>n</code> clock cycles (changing right after the negative clock edge so setup times are clean).</p>
+
+        <h3>2.2 Serial Adder vs. Parallel Adder (Slides 12–18)</h3>
+        <p>While parallel adders are faster, a <strong>Serial Adder</strong> uses only <strong>one Full Adder (FA)</strong> and <strong>one flip-flop</strong> to add two <code>n</code>-bit numbers stored in shift registers—saving massive silicon area in VLSI.</p>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 1 — Sequential Design of the Serial Adder (Slides 14–18)</div>
+          <p style="margin:0 0 0.4rem;">Inputs: <code>x, y</code> (LSB bits shifted out of Registers A and B). Present State <code>Q</code>: stores the carry from the previous bit. Output: Sum <code>S</code> (shifted into result register).</p>
+          <ol style="margin:0;">
+            <li><strong>Sum equation:</strong> <code>S = x ⊕ y ⊕ Q</code> (standard Full Adder sum).</li>
+            <li><strong>Next carry state <code>Q(t+1)</code>:</strong> <code>1</code> whenever at least two of <code>(x, y, Q)</code> are <code>1</code>.</li>
+            <li><strong>JK Flip-Flop excitation (via K-map):</strong> <code>JQ = x·y</code> (sets carry to 1 when both bits are 1) and <code>KQ = x'·y' = (x + y)'</code> (clears carry to 0 when both bits are 0; otherwise <code>Q</code> holds!).</li>
+          </ol>
+        </div>
+
+        <h3>2.3 Universal Shift Register (Slide 19)</h3>
+        <p>A <strong>Universal Shift Register</strong> supports bidirectional shifting, parallel loading, and holding—all controlled by two mode-select lines <code>s1 s0</code> feeding a 4-to-1 MUX at each flip-flop:</p>
+        <ul>
+          <li><code>s1 s0 = 00</code> → <strong>No change (Hold)</strong></li>
+          <li><code>s1 s0 = 01</code> → <strong>Shift Right</strong> (MSB receives Serial-In Right)</li>
+          <li><code>s1 s0 = 10</code> → <strong>Shift Left</strong> (LSB receives Serial-In Left)</li>
+          <li><code>s1 s0 = 11</code> → <strong>Parallel Load</strong> (loads <code>I3 I2 I1 I0</code>)</li>
+        </ul>
+
+        <!-- INTERACTIVE SVG 1: UNIVERSAL SHIFT REGISTER -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 1: 4-Bit Universal Shift Register Simulator (Slide 19)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" type="button" onclick="setUsrMode('00',this)">00: Hold</button>
+              <button class="ctrl-btn" type="button" onclick="setUsrMode('01',this)">01: Shift Right</button>
+              <button class="ctrl-btn" type="button" onclick="setUsrMode('10',this)">10: Shift Left</button>
+              <button class="ctrl-btn" type="button" onclick="setUsrMode('11',this)">11: Parallel Load</button>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-bottom:0.85rem;">
+            <button class="ctrl-btn" id="usrSinBtn" type="button" onclick="toggleUsrSin()">Serial In = 1</button>
+            <button class="ctrl-btn" type="button" onclick="stepUsr()" style="background:var(--green-soft);border-color:var(--green);color:var(--green);">Clock Pulse &rarr;</button>
+            <button class="ctrl-btn" type="button" onclick="resetUsr()">Reset (1010)</button>
+          </div>
+          <div class="svg-frame">
+            <svg id="usrSvg" viewBox="0 0 600 120" width="600" height="120" role="img" aria-label="4-Bit Universal Shift Register State"></svg>
+          </div>
+          <div class="status-strip" id="usrExplain"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="card" id="ripple">
+        <h2>3. Ripple (Asynchronous) Counters (Slides 20–30)</h2>
+        <p>A <strong>Ripple Counter</strong> is an <em>asynchronous</em> circuit: only the LSB flip-flop (<code>A0</code>) receives the external count clock. Every other flip-flop's clock input is driven by the output of the preceding flip-flop! All flip-flops are wired to <strong>complement (toggle)</strong> on every active clock edge (<code>J = K = 1</code>, <code>T = 1</code>, or <code>D = Q'</code>).</p>
+
+        <h3>3.1 Binary Ripple Up-Counter &amp; Countdown Counter (Slides 23–27)</h3>
+        <ul>
+          <li><strong>Binary Up-Counter:</strong> Uses <strong>negative-edge (1 → 0)</strong> triggering. <code>A0</code> toggles every pulse; whenever <code>A0</code> drops <code>1 → 0</code>, it toggles <code>A1</code>; whenever <code>A1</code> drops <code>1 → 0</code>, it toggles <code>A2</code>, and so on.</li>
+          <li><strong>Why it's called a "Ripple" (Slide 26):</strong> During the transition from <code>0011</code> (3) to <code>0100</code> (4), the bits do <em>not</em> change at once! They ripple sequentially: <code>0011 → 0010 → 0000 → 0100</code> as each flip-flop's delay triggers the next.</li>
+          <li><strong>Binary Countdown Counter (Slide 27):</strong> Uses <strong>positive-edge (0 → 1)</strong> triggering instead—whenever a lower bit rises from <code>0 → 1</code>, it toggles the next higher bit, counting backward (<code>1111 → 1110 → …</code>).</li>
+        </ul>
+
+        <h3>3.2 BCD Ripple (Decade) Counter (Slides 28–30)</h3>
+        <p>A <strong>Decade Counter</strong> counts from <code>0000</code> (0) to <code>1001</code> (9) and resets to <code>0000</code>. In the BCD ripple counter (Slides 28–29): <code>Q1</code> toggles every clock pulse and clocks both <code>Q2</code> and <code>Q8</code>; <code>Q2</code> clocks <code>Q4</code>; and gating on <code>J/K</code> prevents <code>Q2</code> from turning ON once <code>Q8 = 1</code>, while clearing <code>Q8</code> after <code>1001</code>. Cascading 2 or 3 BCD counters creates 2-decade (<code>0–99</code>) or 3-decade (<code>0–999</code>) counters.</p>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="card" id="sync">
+        <h2>4. Synchronous Counters &amp; Parallel-Load Counters (Slides 31–43)</h2>
+        <p>In a <strong>Synchronous Counter</strong>, <em>every</em> flip-flop receives the <strong>common master clock</strong> simultaneously. Instead of waiting for ripples, combinational gates look at the current state and decide which flip-flops should toggle on the very next clock edge. Clock polarity is no longer critical, and cumulative ripple delay disappears!</p>
+
+        <h3>4.1 Synchronous Binary Up, Countdown &amp; Up-Down Counters (Slides 32–35)</h3>
+        <ul>
+          <li><strong>Synchronous Binary Up-Counter:</strong> <code>A0</code> toggles whenever <code>Count_enable = 1</code>. Any higher bit toggles (<code>J = K = 1</code>) if and only if <code>Count_enable = 1</code> AND <strong>all lower-order bits are 1</strong>.</li>
+          <li><strong>Synchronous Countdown Counter:</strong> Same structure, except the AND gates take the <strong>complemented outputs (<code>Q'</code>)</strong>—a higher bit toggles when all lower bits are <code>0</code>.</li>
+          <li><strong>Synchronous Up-Down Counter (Slide 35):</strong> Has two control lines: <code>Up=1, Down=0</code> counts up; <code>Up=0, Down=1</code> counts down; <code>Up=Down=0</code> holds; <code>Up=Down=1</code> counts up (Up takes priority).</li>
+        </ul>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 2 — Synchronous BCD Counter Design (Slides 36–39)</div>
+          <p style="margin:0 0 0.4rem;">Using the sequential design procedure with <code>T</code> flip-flops (state table <code>0000</code> through <code>1001</code>, states <code>1010–1111</code> don't-care):</p>
+          <div class="formula-box" style="margin-bottom:0;">
+            TQ1 = 1 &nbsp;|&nbsp; TQ2 = Q8'·Q1 &nbsp;|&nbsp; TQ4 = Q2·Q1 &nbsp;|&nbsp; TQ8 = Q8·Q1 + Q4·Q2·Q1 &nbsp;|&nbsp; Cascade Carry y = Q8·Q1
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG 2: COUNTER SIMULATOR -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 2: 4-Bit Counter Simulator</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" type="button" onclick="setCntMode('UP',this)">Binary Up (0–15)</button>
+              <button class="ctrl-btn" type="button" onclick="setCntMode('DOWN',this)">Binary Down (15–0)</button>
+              <button class="ctrl-btn" type="button" onclick="setCntMode('BCD',this)">Sync BCD (0–9)</button>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-bottom:0.85rem;">
+            <button class="ctrl-btn" type="button" onclick="stepCnt()" style="background:var(--green-soft);border-color:var(--green);color:var(--green);">Clock Pulse &rarr;</button>
+            <button class="ctrl-btn" type="button" onclick="resetCnt()">Reset (0000)</button>
+          </div>
+          <div class="svg-frame">
+            <svg id="cntSvg" viewBox="0 0 600 115" width="600" height="115" role="img" aria-label="4-Bit Counter State"></svg>
+          </div>
+          <div class="status-strip" id="cntExplain"></div>
+        </div>
+
+        <h3>4.2 Building a BCD Counter Using a Parallel-Load Binary Counter (Slides 40–43)</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Method 1: Synchronous Load at <code>1001</code> (Clean, Glitch-Free)</h4>
+            <p style="margin:0;">Wire an AND gate to detect <code>1001</code> (9) and drive the synchronous <code>Load</code> input (with parallel data inputs wired to <code>0000</code>). On the next clock edge, instead of counting to 10, the counter cleanly loads <code>0000</code>.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Method 2: Asynchronous Clear at <code>1010</code> (Causes Glitch!)</h4>
+            <p style="margin:0;">Wire a NAND gate to detect <code>1010</code> (10) and trigger the asynchronous <code>Clear</code>. The counter briefly enters <code>1010</code> before immediately clearing to <code>0000</code>, creating a <strong>momentary spike (glitch)</strong> on <code>A0</code>/<code>A1</code> (unless a synchronous clear is used at <code>1001</code>).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="card" id="self-check">
+        <h2>5. Formula Sheet &amp; Rapid Self-Check</h2>
+        <div class="formula-box">
+          Serial Adder (JK FF): JQ = x·y &nbsp;|&nbsp; KQ = (x + y)' &nbsp;|&nbsp; S = x ⊕ y ⊕ Q<br/>
+          Sync BCD Counter (T FFs): TQ1 = 1, TQ2 = Q8'·Q1, TQ4 = Q2·Q1, TQ8 = Q8·Q1 + Q4·Q2·Q1, y = Q8·Q1
+        </div>
+
+        <details class="quiz-item">
+          <summary>1. Why is MUX feedback preferred over clock gating for holding a register's data?</summary>
+          <p style="margin:0;">Clock gating introduces uneven gate delays (clock skew) into the clock line, breaking synchronization. MUX feedback keeps the master clock connected directly to every flip-flop.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>2. Why does a ripple counter produce transient states like 0011 → 0010 → 0000 → 0100?</summary>
+          <p style="margin:0;">Because each flip-flop is clocked by the previous flip-flop's output rather than a common clock, changes propagate sequentially one flip-flop delay at a time.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>3. Which method for making a BCD counter from a 4-bit parallel-load counter avoids glitches?</summary>
+          <p style="margin:0;">Method 1: Detecting 1001 and asserting synchronous Load (with inputs = 0000), so the counter transitions cleanly from 1001 straight to 0000 on the next clock edge without ever entering 1010.</p>
+        </details>
+      </section>
+
+      <nav class="mod-nav" aria-label="Module Navigation">
+        <a href="02_MSI_Logic_Circuits.html">&larr; Previous: Module 2 — MSI Logic Circuits</a>
+        <a href="04_Programmable_Logic_Devices.html">Next: Module 4 — Programmable Logic Devices &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = root.getAttribute("data-theme") === "dark" ||
+        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+    });
+
+    // 1. Universal Shift Register
+    let usrBits = [1, 0, 1, 0], usrMode = "00", usrSin = 1;
+    function setUsrMode(m, btn) {
+      usrMode = m;
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderUsr();
+    }
+    function toggleUsrSin() {
+      usrSin = usrSin ? 0 : 1;
+      document.getElementById("usrSinBtn").textContent = "Serial In = " + usrSin;
+      renderUsr();
+    }
+    function stepUsr() {
+      if (usrMode === "01") usrBits = [usrSin, usrBits[0], usrBits[1], usrBits[2]];
+      else if (usrMode === "10") usrBits = [usrBits[1], usrBits[2], usrBits[3], usrSin];
+      else if (usrMode === "11") usrBits = [1, 1, 0, 1];
+      renderUsr();
+    }
+    function resetUsr() { usrBits = [1, 0, 1, 0]; renderUsr(); }
+    function renderUsr() {
+      let html = "";
+      for (let i = 0; i < 4; i++) {
+        const x = 90 + i * 115, v = usrBits[i];
+        html += `<rect x="${x}" y="25" width="80" height="60" rx="8" fill="${v ? "var(--accent-soft)" : "var(--surface-alt)"}" stroke="${v ? "var(--accent)" : "var(--border)"}" stroke-width="2"/>
+                 <text x="${x+40}" y="48" text-anchor="middle" font-size="11" fill="var(--text-muted)">A${3-i}</text>
+                 <text x="${x+40}" y="72" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${v}</text>`;
+      }
+      document.getElementById("usrSvg").innerHTML = html;
+      const names = { "00": "Hold (No Change)", "01": `Shift Right (Serial-In=${usrSin} enters A3)`, "10": `Shift Left (Serial-In=${usrSin} enters A0)`, "11": "Parallel Load (1101)" };
+      document.getElementById("usrExplain").innerHTML = `<strong>Mode ${usrMode}:</strong> ${names[usrMode]} &nbsp;|&nbsp; Current Register: <code>${usrBits.join("")}</code>`;
+    }
+    renderUsr();
+
+    // 2. Counter Simulator
+    let cntVal = 0, cntMode = "UP";
+    function setCntMode(m, btn) {
+      cntMode = m; cntVal = 0;
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCnt();
+    }
+    function stepCnt() {
+      if (cntMode === "UP") cntVal = (cntVal + 1) & 15;
+      else if (cntMode === "DOWN") cntVal = (cntVal - 1 + 16) & 15;
+      else cntVal = (cntVal >= 9) ? 0 : cntVal + 1;
+      renderCnt();
+    }
+    function resetCnt() { cntVal = 0; renderCnt(); }
+    function renderCnt() {
+      const bits = cntVal.toString(2).padStart(4, "0");
+      let html = "";
+      for (let i = 0; i < 4; i++) {
+        const x = 90 + i * 115, v = parseInt(bits[i], 10);
+        html += `<rect x="${x}" y="22" width="80" height="60" rx="8" fill="${v ? "var(--green-soft)" : "var(--surface-alt)"}" stroke="${v ? "var(--green)" : "var(--border)"}" stroke-width="2"/>
+                 <text x="${x+40}" y="45" text-anchor="middle" font-size="11" fill="var(--text-muted)">Q${3-i}</text>
+                 <text x="${x+40}" y="69" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${v}</text>`;
+      }
+      document.getElementById("cntSvg").innerHTML = html;
+      document.getElementById("cntExplain").innerHTML = `<strong>Mode:</strong> ${cntMode} &nbsp;|&nbsp; Binary: <code>${bits}</code> &nbsp;|&nbsp; Decimal: <strong>${cntVal}</strong>${cntMode === "BCD" && cntVal === 9 ? " (Next pulse resets to 0000 and asserts carry y=1!)" : ""}`;
+    }
+    renderCnt();
+  </script>
+</body>
+</html>

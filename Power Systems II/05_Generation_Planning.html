@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ee2202-color-scheme')??'light dark';}catch(e){}</script>
+  <title>Module 05: Generation Planning — EE2202 Power Systems II</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study-common.css">
+  <script defer src="study-common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="00_EE2202_Study_Hub.html">
+      <span class="brand-tag">EE2202</span>
+      <span>Power Systems II</span>
+    </a>
+    <nav class="nav-links" aria-label="Module Navigation">
+      <a href="00_EE2202_Study_Hub.html">Hub</a>
+      <a href="01_Fault_Analysis.html">01 Faults</a>
+      <a href="02_Load_Flow_Analysis.html">02 Load Flow</a>
+      <a href="03_Power_Systems_Controls.html">03 Controls</a>
+      <a href="04_HVDC_Transmission.html">04 HVDC</a>
+      <a href="05_Generation_Planning.html" class="active">05 Planning</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        <span class="icon-moon">&#9790; Dark</span>
+        <span class="icon-sun">&#9728; Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="sidebar-title">Module 05 Contents</p>
+      <ul class="toc-list">
+        <li><a href="#why-planning">1. Why Plant Mix &amp; Lead Times?</a></li>
+        <li><a href="#components">2. Three Core Components</a></li>
+        <li><a href="#forecasting">3. Load Curves &amp; Horizons</a></li>
+        <li><a href="#reliability">4. Methods &amp; Reserve Margin</a></li>
+        <li><a href="#ltgep">5. Sri Lankan Context (LTGEP)</a></li>
+        <li><a href="#past-answers">6. Past Paper Model Answers</a></li>
+        <li><a href="#quiz">7. Self-Check Quiz</a></li>
+      </ul>
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary" data-toggle-all aria-expanded="false">
+          <span class="label-expand">Expand All Solutions</span>
+          <span class="label-collapse">Collapse All Solutions</span>
+        </button>
+        <a class="btn" href="00_EE2202_Study_Hub.html">&larr; Back to Hub</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="offline-notice">Offline mode detected: KaTeX math rendering requires internet, but all SVG diagrams, solutions, and quizzes work offline.</div>
+
+      <section class="hero">
+        <div class="hero-meta">
+          <span class="pill pill-accent">Module 05 &bull; Visual Textbook</span>
+          <span class="pill">Exam Weight: 3&ndash;4 Marks (Q2d)</span>
+          <span class="pill">4 Visual Diagrams &bull; CEB LTGEP Context</span>
+        </div>
+        <h1>Generation Planning &amp; Load Forecasting</h1>
+        <p>Understand the economics of base-load vs. peaking plants, load duration curves, forecasting horizons, outage reliability, and Sri Lanka's CEB LTGEP—with ready-to-write past paper answers.</p>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section id="why-planning">
+        <h2>1. Why Generation Planning Matters (Capital vs. Fuel Economics)</h2>
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Grids Need a Mix of Plants Instead of One "Cheapest" Type</div>
+          <p>Why not build 100% coal/hydro or 100% gas turbines? Because electricity demand swings wildly between 03:00 AM and the 07:30 PM evening peak:</p>
+          <ul style="margin:0;">
+            <li><strong>Base-Load Plants (Hydro, Coal, Nuclear):</strong> High upfront capital cost, very low fuel cost. Economical only when running 24/7.</li>
+            <li><strong>Peaking Plants (Gas Turbines, Diesel):</strong> Cheap to build, expensive fuel. Economical when running only 2&ndash;4 peak hours a day!</li>
+            <li><strong>Multi-Year Lead Times:</strong> A major plant takes 3&ndash;7 years (feasibility, EIA, procurement, construction). Failing to forecast 10&ndash;20 years ahead guarantees capacity shortfalls and <strong>load shedding</strong>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="components">
+        <h2>2. Three Core Components of Generation Planning <span class="badge-past">2025 Q2d</span></h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Load Demand Forecasting</h3>
+            <p style="margin:0;">Projects future annual energy (kWh) and peak demand (MW), which directly dictate required installed capacity.</p>
+          </div>
+          <div class="card">
+            <h3>2. Reliability Evaluation</h3>
+            <p style="margin:0;">Accounts for scheduled maintenance and random forced outages to guarantee adequate reserve margin.</p>
+          </div>
+          <div class="card">
+            <h3>3. Optimal Capacity Expansion</h3>
+            <p style="margin:0;">Selects the least-cost mix of candidate plants (base, intermediate, peak, NCRE) to fill the supply-demand gap.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="forecasting">
+        <h2>3. Load Curves, Duration Curves &amp; Forecasting Horizons <span class="badge-past">2024 Q2d</span></h2>
+
+        <div class="diagram-grid">
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 175" role="img" aria-label="Daily Load Curve showing Base, Intermediate, and Peak Load">
+              <text x="180" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Daily Load Curve (Chronological)</text>
+              <line x1="40" y1="145" x2="335" y2="145" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="40" y1="30" x2="40" y2="145" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <path d="M 40 112 C 95 118, 130 96, 175 78 C 215 62, 245 40, 275 42 C 300 45, 315 95, 335 110" fill="none" stroke="var(--svg-accent)" stroke-width="2.5"/>
+              <line x1="40" y1="112" x2="335" y2="112" stroke="var(--success)" stroke-dasharray="4,3"/>
+              <line x1="40" y1="72" x2="335" y2="72" stroke="var(--warn)" stroke-dasharray="4,3"/>
+              <text x="50" y="132" font-size="9" font-weight="700" fill="var(--success)">Base Load</text>
+              <text x="50" y="92" font-size="9" font-weight="700" fill="var(--warn)">Intermediate</text>
+              <text x="260" y="34" font-size="9" font-weight="700" fill="var(--danger)">Peak</text>
+              <text x="185" y="164" text-anchor="middle" font-size="9" fill="var(--text-muted)">00:00 &rarr; 24:00</text>
+            </svg>
+            <div class="diagram-caption">SVG 5.1: Daily Load Curve.</div>
+          </div>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 175" role="img" aria-label="Load Duration Curve mapping hours to Base, Intermediate, and Peak capacity">
+              <text x="180" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Load Duration Curve (Sorted High &rarr; Low)</text>
+              <line x1="40" y1="145" x2="335" y2="145" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="40" y1="30" x2="40" y2="145" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <path d="M 40 38 Q 110 85, 200 102 L 335 114" fill="none" stroke="var(--success)" stroke-width="2.5"/>
+              <line x1="40" y1="112" x2="335" y2="112" stroke="var(--success)" stroke-dasharray="4,3"/>
+              <line x1="40" y1="72" x2="335" y2="72" stroke="var(--warn)" stroke-dasharray="4,3"/>
+              <text x="185" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="var(--success)">Base Plants (Run 8760 hrs/yr)</text>
+              <text x="185" y="92" text-anchor="middle" font-size="9" font-weight="700" fill="var(--warn)">Intermediate Plants</text>
+              <text x="115" y="52" font-size="9" font-weight="700" fill="var(--danger)">Peaking (Few hrs/yr)</text>
+              <text x="185" y="164" text-anchor="middle" font-size="9" fill="var(--text-muted)">Duration (0 &rarr; 8760 hrs/yr)</text>
+            </svg>
+            <div class="diagram-caption">SVG 5.2: Load Duration Curve directly sizes Base vs. Peaking plants.</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature</th><th>Short-Term Forecasting</th><th>Long-Term Forecasting</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Horizon</strong></td><td>Day or days ahead (hourly)</td><td>10&ndash;20 years</td></tr>
+              <tr><td><strong>Objective / Purpose</strong></td><td><strong>Generation dispatch planning</strong> by System Control Centre</td><td><strong>Capacity expansion planning</strong> (new plant builds)</td></tr>
+              <tr><td><strong>Outputs</strong></td><td>Hourly dispatch (MW)</td><td>Annual energy (kWh) &amp; peak demand (kW/MW)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="reliability">
+        <h2>4. Forecasting Methods &amp; Reliability Reserve Margin</h2>
+        <div class="diagram-grid">
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 155" role="img" aria-label="Forecasting Methods Taxonomy">
+              <text x="180" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Forecasting Methods Taxonomy</text>
+              <rect x="15" y="38" width="155" height="100" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)"/>
+              <text x="92" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="var(--svg-accent)">Time-Series</text>
+              <text x="92" y="76" text-anchor="middle" font-size="9" fill="var(--text)">ARMA, Exp. Smoothing</text>
+              <text x="92" y="92" text-anchor="middle" font-size="9" fill="var(--text)">Trend / Growth Curve</text>
+              <text x="92" y="108" text-anchor="middle" font-size="9" fill="var(--text)">Box-Jenkins / Extrapolation</text>
+
+              <rect x="190" y="38" width="155" height="100" rx="6" fill="var(--surface-alt)" stroke="var(--success)"/>
+              <text x="267" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success)">Causal</text>
+              <text x="267" y="76" text-anchor="middle" font-size="9" fill="var(--text)">Linear Regression</text>
+              <text x="267" y="92" text-anchor="middle" font-size="9" fill="var(--text)">Non-Linear Regression</text>
+              <text x="267" y="108" text-anchor="middle" font-size="9" fill="var(--text)">Econometrics (GDP, etc.)</text>
+            </svg>
+            <div class="diagram-caption">SVG 5.3: Time-Series vs. Causal forecasting methods.</div>
+          </div>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 155" role="img" aria-label="Generation Capacity Reserve Margin Bar">
+              <text x="180" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Required Installed Capacity</text>
+              <rect x="30" y="52" width="175" height="45" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="117" y="79" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Peak Demand</text>
+              <rect x="205" y="52" width="65" height="45" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+              <text x="237" y="72" text-anchor="middle" font-size="9" font-weight="700" fill="var(--warn)">Sched.</text>
+              <text x="237" y="85" text-anchor="middle" font-size="9" fill="var(--warn)">(Determ.)</text>
+              <rect x="270" y="52" width="65" height="45" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>
+              <text x="302" y="72" text-anchor="middle" font-size="9" font-weight="700" fill="var(--danger)">Forced</text>
+              <text x="302" y="85" text-anchor="middle" font-size="9" fill="var(--danger)">(Prob.)</text>
+              <text x="180" y="128" text-anchor="middle" font-size="10" fill="var(--text-muted)">Scheduled = deterministic | Forced = probabilistic</text>
+            </svg>
+            <div class="diagram-caption">SVG 5.4: Peak Demand + Scheduled &amp; Forced Outage Reserves = Installed Capacity.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="ltgep">
+        <h2>5. Sri Lankan Context: CEB LTGEP</h2>
+        <div class="callout intuition">
+          <div class="callout-title">Long Term Generation Expansion Plan (LTGEP)</div>
+          <ul style="margin:0;">
+            <li>Prepared every <strong>2 years</strong> for a <strong>20-year horizon</strong> by CEB's Transmission &amp; Generation Planning Branch.</li>
+            <li>Reviewed by the regulator (<strong>PUCSL</strong>) with public stakeholder consultation; serves as the first least-cost check before competitive procurement and integrates <strong>NCRE</strong> (latest: <strong>LTGEP 2025&ndash;2044</strong>, approved May 2025).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 6: PAST ANSWERS -->
+      <section id="past-answers">
+        <h2>6. Past Paper Model Answers</h2>
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Model Answers: 2024 Q2d &amp; 2025 Q2d</span>
+            <span><span class="badge-past">2024 Q2d</span><span class="badge-past">2025 Q2d</span></span>
+          </div>
+          <details class="solution">
+            <summary><span>Show Full-Mark Exam Answers for 2024 Q2d (3m) &amp; 2025 Q2d (4m)</span></summary>
+            <div class="solution-body">
+              <p><strong>Jan 2024 Q2d (3 marks):</strong> <em>Short-term forecasting</em> (day/days ahead) guides hourly generation dispatch by the System Control Centre, whereas <em>Long-term forecasting</em> (10&ndash;20 years) predicts annual energy (kWh) and peak demand (kW) to plan least-cost capacity expansion ahead of multi-year plant construction lead times.</p>
+              <p><strong>Feb 2025 Q2d (4 marks):</strong> Two key aspects: (1) <em>Load Demand Forecasting</em> (annual energy &amp; peak demand), and (2) <em>Reliability Evaluation</em> (accounting for deterministic scheduled maintenance and probabilistic forced outages to maintain reserve margin).</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 7: QUIZ -->
+      <section id="quiz">
+        <h2>7. Interactive Self-Check Quiz</h2>
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <strong style="font-size:1.05rem;">Test Your Generation Planning Mastery</strong>
+            <div style="display:flex;gap:0.6rem;align-items:center;">
+              <span class="quiz-score">Score: 0 / 4</span>
+              <button type="button" class="btn quiz-reset-btn">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">1. What is the primary purpose of long-term load forecasting (10&ndash;20 years)?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Hourly unit commitment by the System Control Centre</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Capacity expansion planning (annual energy &amp; peak demand)</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Setting under-frequency relay thresholds</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> Long-term forecasting drives capacity expansion decisions to cover multi-year plant construction lead times.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">2. How are forced outages modeled in generation reliability planning?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Random events described by probability</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Deterministic events scheduled in off-peak months</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Ignored in least-cost planning</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> Scheduled outages are deterministic; forced outages are random and modeled probabilistically.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="C">
+            <div class="quiz-prompt">3. How often and for what horizon does CEB prepare Sri Lanka's LTGEP?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Every year for a 5-year horizon</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Every 5 years for a 10-year horizon</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Every 2 years for a 20-year horizon (reviewed by PUCSL)</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (C):</strong> CEB prepares the LTGEP every 2 years for a 20-year horizon, reviewed by PUCSL.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">4. Why are peaking plants (like gas turbines) used only for short evening peaks instead of 24/7 base load?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Low capital cost but high fuel/operating cost per kWh</button>
+              <button type="button" class="quiz-option" data-choice="B">B. High capital cost and zero fuel cost</button>
+              <button type="button" class="quiz-option" data-choice="C">C. They cannot run at 50 Hz</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> Peaking units are cheap to build for occasional use, whereas base-load units are expensive to build but cheap per kWh when run continuously.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a class="btn" href="04_HVDC_Transmission.html">&larr; Module 04: HVDC Transmission</a>
+        <a class="btn btn-primary" href="00_EE2202_Study_Hub.html">Back to Study Hub &rarr;</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

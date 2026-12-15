@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE2207 — Module 4: Memory &amp; Programmable Logic Devices</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --text-muted: #475569; --border: #cbd5e1;
+      --accent: #0284c7; --accent-soft: #e0f2fe;
+      --teal: #0d9488; --teal-soft: #ccfbf1;
+      --amber: #d97706; --amber-soft: #fef3c7;
+      --red: #dc2626; --red-soft: #fee2e2;
+      --indigo: #4f46e5; --indigo-soft: #e0e7ff;
+      --green: #16a34a; --green-soft: #dcfce7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --svg-bg: #ffffff; --wire-off: #94a3b8; --wire-on: #16a34a; --wire-high: #0284c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+        --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+        --accent: #38bdf8; --accent-soft: #0c4a6e;
+        --teal: #2dd4bf; --teal-soft: #134e4a;
+        --amber: #fbbf24; --amber-soft: #451a03;
+        --red: #f87171; --red-soft: #450a0a;
+        --indigo: #818cf8; --indigo-soft: #1e1b4b;
+        --green: #4ade80; --green-soft: #052e16;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        --svg-bg: #0f172a; --wire-off: #64748b; --wire-on: #4ade80; --wire-high: #38bdf8;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --accent-soft: #0c4a6e;
+      --teal: #2dd4bf; --teal-soft: #134e4a;
+      --amber: #fbbf24; --amber-soft: #451a03;
+      --red: #f87171; --red-soft: #450a0a;
+      --indigo: #818cf8; --indigo-soft: #1e1b4b;
+      --green: #4ade80; --green-soft: #052e16;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --svg-bg: #0f172a; --wire-off: #64748b; --wire-on: #4ade80; --wire-high: #38bdf8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.78; }
+    p { margin: 0 0 1.05rem; }
+    ul, ol { margin: 0 0 1.15rem; padding-left: 1.35rem; }
+    li { margin-bottom: 0.55rem; }
+    .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1340px; margin: 0 auto; gap: 2rem; padding: 1.5rem; }
+    .sidebar { position: sticky; top: 1.25rem; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow); max-height: calc(100vh - 2.5rem); overflow-y: auto; }
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; }
+    .sidebar h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0; }
+    .toc-list { list-style: none; padding: 0; margin: 0; }
+    .toc-list li { margin: 0.25rem 0; }
+    .toc-list a { display: block; padding: 0.35rem 0.6rem; border-radius: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.88rem; }
+    .toc-list a:hover, .toc-list a:focus-visible { background: var(--surface-alt); color: var(--accent); }
+    .theme-btn { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.65rem; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+    .theme-btn:hover { border-color: var(--accent); }
+    main { min-width: 0; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .badge { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height: 1.2; }
+    .subtitle { color: var(--text-muted); margin: 0; font-size: 1rem; }
+    section.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem 2.3rem; margin-bottom: 2.25rem; box-shadow: var(--shadow); scroll-margin-top: 1.25rem; }
+    section.card h2 { margin-top: 0; padding-bottom: 0.5rem; border-bottom: 2px solid var(--surface-alt); font-size: 1.5rem; }
+    section.card h3 { margin-top: 2.1rem; margin-bottom: 0.75rem; padding-top: 0.85rem; border-top: 1px dashed var(--border); font-size: 1.18rem; color: var(--accent); }
+    section.card h2 + h3 { border-top: none; padding-top: 0; margin-top: 1.1rem; }
+    code { font-family: inherit; font-weight: 600; background: transparent; padding: 0; border-radius: 0; font-size: inherit; }
+    .formula-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.93rem; margin: 0.9rem 0 1.1rem; overflow-x: auto; }
+    .callout { border-left: 4px solid; border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin: 1.25rem 0; }
+    .callout-title { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.4rem; }
+    .callout-why { background: var(--teal-soft); border-color: var(--teal); }
+    .callout-why .callout-title { color: var(--teal); }
+    .callout-trap { background: var(--amber-soft); border-color: var(--amber); }
+    .callout-trap .callout-title { color: var(--amber); }
+    .callout-example { background: var(--indigo-soft); border-color: var(--indigo); }
+    .callout-example .callout-title { color: var(--indigo); }
+    .interactive-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin: 1.35rem 0; }
+    .interactive-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+    .interactive-title { font-weight: 700; font-size: 1rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .ctrl-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.8rem; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .svg-frame { background: var(--svg-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; overflow-x: auto; }
+    .svg-frame svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .status-strip { margin-top: 0.85rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 0.92rem; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(520px, 80vh); container-type: inline-size; margin: 1.15rem 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.91rem; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    thead th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); font-weight: 600; white-space: nowrap; }
+    @container (width < 560px) {
+      .responsive-stack table, .responsive-stack thead, .responsive-stack tbody,
+      .responsive-stack tr, .responsive-stack th, .responsive-stack td { display: block; }
+      .responsive-stack thead { display: none; }
+      .responsive-stack tr { margin-block-end: 0.9rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      .responsive-stack tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-alt); border-right: none; }
+      .responsive-stack td { border-right: none; display: flex; justify-content: space-between; gap: 0.75rem; }
+      .responsive-stack td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--text-muted); }
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .mini-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.15rem; }
+    .mini-card h4 { margin: 0 0 0.45rem; font-size: 1rem; }
+    details.quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1.05rem; margin: 0.75rem 0; background: var(--surface-alt); }
+    details.quiz-item summary { cursor: pointer; font-weight: 600; }
+    details.quiz-item[open] summary { margin-bottom: 0.5rem; color: var(--accent); }
+    .mod-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: 1.1rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+    .mod-nav a { color: var(--accent); text-decoration: none; font-weight: 700; padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); }
+    .mod-nav a:hover { border-color: var(--accent); }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .sidebar { position: static; max-height: none; } section.card { padding: 1.3rem; } }
+    @media print { .sidebar, .theme-btn, .btn-group, .mod-nav { display: none !important; } .layout { display: block; padding: 0; } section.card, .hero { box-shadow: none; break-inside: avoid-page; border-color: #999; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <h2>Module 4 Notes</h2>
+        <button class="theme-btn" id="themeToggle" type="button">Dark / Light</button>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#intro">0. Memory &amp; PLD Concepts (Slides 2–3)</a></li>
+        <li><a href="#ram">1. RAM &amp; Coincident Decoding (Slides 4–7)</a></li>
+        <li><a href="#rom">2. ROM &amp; Types of ROM (Slides 8–14)</a></li>
+        <li><a href="#pla-pal">3. PLA &amp; PAL Design (Slides 15–25)</a></li>
+        <li><a href="#self-check">4. Comparison &amp; Self-Check</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge">EE2207 Digital Electronics</span>
+          <span class="badge">Module 4 of 5</span>
+          <span class="badge">Slides 1–25</span>
+        </div>
+        <h1>Memory &amp; Programmable Logic Devices (PLDs)</h1>
+        <p class="subtitle">How binary information is stored in RAM/ROM, and how PROM, PLA, and PAL implement complex Boolean functions using programmable AND–OR arrays.</p>
+      </header>
+
+      <!-- SECTION 0 -->
+      <section class="card" id="intro">
+        <h2>0. Memory &amp; PLD Fundamentals (Slides 2–3)</h2>
+        <p><strong>What is Digital Memory?</strong> A hardware array that stores binary words (groups of bits) and lets a system retrieve them later. Storing new data is a <strong>Write</strong> operation; retrieving stored data is a <strong>Read</strong> operation.</p>
+        <p><strong>What is a Programmable Logic Device (PLD)?</strong> An IC containing internal AND and OR gate arrays linked by electronic paths that behave like <strong>fuses</strong>. Initially, all fuses are intact; <em>programming</em> selectively blows (or opens) fuses to wire up custom Boolean functions without soldering separate chips.</p>
+
+        <details class="quiz-item">
+          <summary>Quick Glossary of Key Terms (Click to expand)</summary>
+          <ul style="margin:0.5rem 0 0;">
+            <li><strong>Volatile vs. Non-Volatile:</strong> Volatile memory (RAM) loses its data when power turns off; Non-volatile memory (ROM) keeps its data permanently.</li>
+            <li><strong>Word &amp; Address:</strong> A <em>word</em> is a fixed-size group of bits (e.g., 8 bits = 1 byte) stored at a unique numeric <em>address</em>.</li>
+            <li><strong>Product Term:</strong> An AND combination of input variables (e.g., <code>A·B'</code>).</li>
+            <li><strong>Sum-of-Products (SOP):</strong> OR-ing multiple product terms together (which is why PLDs use an AND array followed by an OR array!).</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="card" id="ram">
+        <h2>1. RAM &amp; Memory Decoding (Slides 4–7)</h2>
+        <p><strong>Random Access Memory (RAM)</strong> supports both Read and Write operations. "Random access" means it takes the <em>exact same amount of time</em> to reach any memory location regardless of its physical address. A RAM with <code>k</code> address lines stores <code>2^k</code> words of <code>n</code> bits each.</p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>SRAM (Static RAM)</h4>
+            <p style="margin:0;">Stores each bit in a flip-flop/latch cell. Easier to use and has shorter read/write cycles (faster), used in CPU caches.</p>
+          </div>
+          <div class="mini-card">
+            <h4>DRAM (Dynamic RAM)</h4>
+            <p style="margin:0;">Stores each bit as electric charge on a tiny capacitor. Needs periodic refreshing, but offers much larger capacity and lower power (used in main PC memory).</p>
+          </div>
+        </div>
+
+        <h3>Coincident (2D) Decoding (Slide 7)</h3>
+        <div class="callout callout-why">
+          <div class="callout-title">Why It Happens — Shrinking Giant Decoders</div>
+          <p style="margin:0;">A <code>1024 × 1</code> RAM needs a <code>10 × 1024</code> decoder—that's 1,024 10-input AND gates! Instead, <strong>coincident decoding</strong> splits the 10-bit address into two 5-bit halves: a <strong>Row (X)</strong> <code>5 × 32</code> decoder and a <strong>Column (Y)</strong> <code>5 × 32</code> decoder. Each cell is selected where its row and column intersect (<code>32 + 32 = 64</code> gates instead of <code>1,024</code>!).</p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="card" id="rom">
+        <h2>2. Read-Only Memory (ROM) &amp; Combinational Design (Slides 8–14)</h2>
+        <p><strong>Read-Only Memory (ROM)</strong> stores permanent, non-volatile binary data. Internally, a <code>2^k × n</code> ROM consists of a <strong>fixed <code>k × 2^k</code> decoder</strong> (which generates every possible minterm) followed by <strong><code>n</code> programmable OR gates</strong> (whose fuses are blown to match the truth table).</p>
+        <p>For example, a <code>32 × 8 ROM</code> (Slide 9) has a <code>5 × 32</code> decoder and <code>8</code> OR gates with 32 inputs each, giving <code>32 × 8 = 256</code> programmable intersections.</p>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 1 — 3-Bit Squaring Circuit Using a ROM (Slide 13)</div>
+          <p style="margin:0;">To compute <code>B = A²</code> for a 3-bit input <code>A2 A1 A0</code> (0–7), the maximum output is <code>7² = 49 = 110001₂</code> (6 bits: <code>B5..B0</code>). Looking at the truth table, <code>B0</code> is always equal to <code>A0</code> and <code>B1</code> is always <code>0</code>! So you only need a <code>8 × 4 ROM</code> for <code>B5..B2</code>.</p>
+        </div>
+
+        <!-- INTERACTIVE SVG 1: ROM SQUARING -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 1: 3-Bit ROM Squaring Circuit Explorer (Slide 13)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn" id="romA2" type="button" onclick="toggleRom(2)">A2 = 0</button>
+              <button class="ctrl-btn" id="romA1" type="button" onclick="toggleRom(1)">A1 = 0</button>
+              <button class="ctrl-btn" id="romA0" type="button" onclick="toggleRom(0)">A0 = 0</button>
+            </div>
+          </div>
+          <div class="status-strip" id="romExplain" style="margin-top:0;"></div>
+        </div>
+
+        <h3>Four Types of ROM (Slide 14)</h3>
+        <ul>
+          <li><strong>Mask ROM:</strong> Programmed permanently by the factory during chip fabrication (costly setup, cheap in huge volumes).</li>
+          <li><strong>PROM (Programmable ROM):</strong> Programmable <strong>once</strong> by the user using a PROM programmer to blow internal fuses (creating 0s).</li>
+          <li><strong>EPROM (Erasable PROM):</strong> Can be erased back to its initial state by exposing its quartz window to <strong>ultraviolet (UV) light</strong>, which discharges internal floating gates.</li>
+          <li><strong>EEPROM (Electrically Erasable PROM):</strong> Programmed and erased purely with an <strong>electrical signal</strong> (no UV light needed).</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="card" id="pla-pal">
+        <h2>3. PLA &amp; PAL Architectures (Slides 15–25)</h2>
+        <p>A ROM generates <em>all</em> <code>2^k</code> minterms even if your function only uses a few. <strong>PLA</strong> and <strong>PAL</strong> solve this waste by replacing the fixed decoder with a <strong>programmable AND array</strong> that generates only the specific product terms you need.</p>
+
+        <!-- INTERACTIVE SVG 2: PROM vs PLA vs PAL -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 2: PROM vs. PLA vs. PAL Architecture Comparator</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" type="button" onclick="setPldMode('PROM',this)">PROM</button>
+              <button class="ctrl-btn" type="button" onclick="setPldMode('PLA',this)">PLA</button>
+              <button class="ctrl-btn" type="button" onclick="setPldMode('PAL',this)">PAL</button>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg id="pldSvg" viewBox="0 0 600 130" width="600" height="130" role="img" aria-label="PLD Architecture Diagram"></svg>
+          </div>
+          <div class="status-strip" id="pldExplain"></div>
+        </div>
+
+        <h3>3.1 Programmable Logic Array (PLA) (Slides 16–21)</h3>
+        <p>A <strong>PLA</strong> has both a <strong>programmable AND array</strong> and a <strong>programmable OR array</strong>, plus programmable XOR inverters at the outputs (allowing either true <code>T</code> or complemented <code>C</code> output). Because a PLA has a finite number of AND gates, your goal is to minimize the <strong>total number of distinct shared product terms</strong> across all functions.</p>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 2 — Lecture PLA Design (Slides 19–21)</div>
+          <p style="margin:0 0 0.5rem;">Implement <code>F1(A, B, C) = Σ(0, 1, 2, 4)</code> and <code>F2(A, B, C) = Σ(0, 5, 6, 7)</code> with minimum product terms:</p>
+          <p style="margin:0 0 0.5rem;">Using K-maps for both true and complemented forms, we pick <code>F1' = AB + AC + BC</code> (complemented, <code>C</code>) and <code>F2 = AB + AC + A'B'C'</code> (true, <code>T</code>). Notice they <strong>share</strong> <code>AB</code> and <code>AC</code>—so we only need <strong>4 AND gates total</strong>!</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="PLA Programming Table">
+            <table>
+              <thead>
+                <tr><th>Product Term</th><th>Inputs: A</th><th>B</th><th>C</th><th>Outputs: F1 (C)</th><th>F2 (T)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>1: AB</th><td>1</td><td>1</td><td>-</td><td>1</td><td>1</td></tr>
+                <tr><th>2: AC</th><td>1</td><td>-</td><td>1</td><td>1</td><td>1</td></tr>
+                <tr><th>3: BC</th><td>-</td><td>1</td><td>1</td><td>1</td><td>-</td></tr>
+                <tr><th>4: A'B'C'</th><td>0</td><td>0</td><td>0</td><td>-</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>3.2 Programmable Array Logic (PAL) (Slides 22–25)</h3>
+        <p>A <strong>PAL</strong> has a <strong>programmable AND array</strong> and a <strong>fixed OR array</strong> (each OR gate is permanently wired to a fixed group of AND gates). Because the OR array is fixed, <strong>product terms cannot be shared</strong> across different OR gates—making PAL easier and cheaper to manufacture/program than PLA, at the cost of less flexibility. Each function is simplified independently to fit its section's AND-gate limit.</p>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="card" id="self-check">
+        <h2>4. Summary Comparison &amp; Rapid Self-Check</h2>
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-pld">
+          <table>
+            <caption id="cap-pld" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">PROM vs. PLA vs. PAL Comparison</caption>
+            <thead>
+              <tr><th>Device</th><th>AND Array</th><th>OR Array</th><th>Product Term Sharing?</th><th>Key Advantage</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>PROM</th><td data-label="AND Array">Fixed (Decoder)</td><td data-label="OR Array">Programmable</td><td data-label="Sharing">Generates all minterms</td><td data-label="Advantage">No Boolean minimization needed</td></tr>
+              <tr><th>PLA</th><td data-label="AND Array">Programmable</td><td data-label="OR Array">Programmable</td><td data-label="Sharing">Yes (across OR gates)</td><td data-label="Advantage">Maximum flexibility</td></tr>
+              <tr><th>PAL</th><td data-label="AND Array">Programmable</td><td data-label="OR Array">Fixed</td><td data-label="Sharing">No (dedicated per OR)</td><td data-label="Advantage">Cheaper, faster, easier to program</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="quiz-item">
+          <summary>1. How does coincident decoding reduce hardware in a large RAM?</summary>
+          <p style="margin:0;">It splits the address into Row (X) and Column (Y) decoders. A 1024-word RAM uses two 5×32 decoders (64 gates) instead of one 10×1024 decoder (1024 gates).</p>
+        </details>
+        <details class="quiz-item">
+          <summary>2. Why do we check both true (F) and complemented (F') K-maps when designing for a PLA?</summary>
+          <p style="margin:0;">Because a PLA has output XOR inverters, implementing F' instead of F might share more product terms with other outputs, reducing the total AND gates needed.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>3. Why can't you share product terms in a PAL?</summary>
+          <p style="margin:0;">In a PAL, the OR array is fixed—each OR gate receives inputs from its own dedicated set of AND gates.</p>
+        </details>
+      </section>
+
+      <nav class="mod-nav" aria-label="Module Navigation">
+        <a href="03_Registers_and_Counters.html">&larr; Previous: Module 3 — Registers &amp; Counters</a>
+        <a href="05_DACs_and_ADCs.html">Next: Module 5 — DACs &amp; ADCs &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = root.getAttribute("data-theme") === "dark" ||
+        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+    });
+
+    // 1. ROM Squaring Explorer
+    const romA = [0, 0, 0];
+    function toggleRom(bit) {
+      romA[bit] = romA[bit] ? 0 : 1;
+      const b = document.getElementById("romA" + bit);
+      b.textContent = `A${bit} = ${romA[bit]}`;
+      b.classList.toggle("active", romA[bit] === 1);
+      renderRom();
+    }
+    function renderRom() {
+      const decIn = romA[2] * 4 + romA[1] * 2 + romA[0];
+      const sq = decIn * decIn;
+      const binOut = sq.toString(2).padStart(6, "0");
+      document.getElementById("romExplain").innerHTML =
+        `Address: <code>${romA[2]}${romA[1]}${romA[0]}</code> (${decIn}) &rarr; Word line <strong>m${decIn}</strong> selected &rarr; 6-bit Square: <code>${binOut}</code> (<strong>${sq}</strong>). Notice B0 = A0 (${binOut[5]}) and B1 = 0!`;
+    }
+    renderRom();
+
+    // 2. PLD Architecture Comparator
+    function setPldMode(mode, btn) {
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const cfg = {
+        PROM: { andFix: true, orFix: false, msg: "<strong>PROM:</strong> Fixed AND array (full decoder) + Programmable OR array. Generates all 2^k minterms." },
+        PLA:  { andFix: false, orFix: false, msg: "<strong>PLA:</strong> Programmable AND array + Programmable OR array. Maximum flexibility; product terms can be shared." },
+        PAL:  { andFix: false, orFix: true, msg: "<strong>PAL:</strong> Programmable AND array + Fixed OR array. Easier/cheaper to program, but no sharing across OR gates." }
+      }[mode];
+      document.getElementById("pldSvg").innerHTML = `
+        <text x="45" y="70" font-size="12" font-weight="700" fill="var(--text)">Inputs</text>
+        <line x1="88" y1="66" x2="145" y2="66" stroke="var(--text)" stroke-width="2"/>
+        <rect x="145" y="30" width="145" height="72" rx="8" fill="${cfg.andFix ? "var(--surface-alt)" : "var(--accent-soft)"}" stroke="${cfg.andFix ? "var(--border)" : "var(--accent)"}" stroke-width="2"/>
+        <text x="217" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">AND Array</text>
+        <text x="217" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="${cfg.andFix ? "var(--text-muted)" : "var(--accent)"}">${cfg.andFix ? "FIXED (Decoder)" : "PROGRAMMABLE"}</text>
+        <line x1="290" y1="66" x2="345" y2="66" stroke="var(--text)" stroke-width="2"/>
+        <rect x="345" y="30" width="145" height="72" rx="8" fill="${cfg.orFix ? "var(--surface-alt)" : "var(--teal-soft)"}" stroke="${cfg.orFix ? "var(--border)" : "var(--teal)"}" stroke-width="2"/>
+        <text x="417" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">OR Array</text>
+        <text x="417" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="${cfg.orFix ? "var(--text-muted)" : "var(--teal)"}">${cfg.orFix ? "FIXED" : "PROGRAMMABLE"}</text>
+        <line x1="490" y1="66" x2="535" y2="66" stroke="var(--text)" stroke-width="2"/>
+        <text x="542" y="70" font-size="12" font-weight="700" fill="var(--text)">Outputs</text>`;
+      document.getElementById("pldExplain").innerHTML = cfg.msg;
+    }
+    setPldMode("PROM", document.querySelector(".interactive-box .ctrl-btn"));
+  </script>
+</body>
+</html>

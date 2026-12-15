@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ee2202-color-scheme')??'light dark';}catch(e){}</script>
+  <title>EE2202 Power Systems II — Master Study Hub</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study-common.css">
+  <script defer src="study-common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="00_EE2202_Study_Hub.html">
+      <span class="brand-tag">EE2202</span>
+      <span>Power Systems II</span>
+    </a>
+    <nav class="nav-links" aria-label="Module Navigation">
+      <a href="00_EE2202_Study_Hub.html" class="active">Hub</a>
+      <a href="01_Fault_Analysis.html">01 Faults</a>
+      <a href="02_Load_Flow_Analysis.html">02 Load Flow</a>
+      <a href="03_Power_Systems_Controls.html">03 Controls</a>
+      <a href="04_HVDC_Transmission.html">04 HVDC</a>
+      <a href="05_Generation_Planning.html">05 Planning</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        <span class="icon-moon">&#9790; Dark</span>
+        <span class="icon-sun">&#9728; Light</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout-single">
+    <div class="offline-notice">Offline mode detected: KaTeX math rendering requires an internet connection, but all diagrams, explanations, and quizzes work offline.</div>
+
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="pill pill-accent">USJ Faculty of Engineering &bull; Sem IV</span>
+        <span class="pill">Closed-Book Exam: 2 Hours &bull; 4 Compulsory Questions = 100 Marks</span>
+        <span class="pill">Aligned with 2024, 2025 &amp; 2026 Past Papers</span>
+      </div>
+      <h1>EE2202 Power Systems II — Visual Textbook &amp; Study Hub</h1>
+      <p>100% self-contained visual textbooks covering all 5 modules—with first-principles physical <strong>"Why Does This Happen?"</strong> intuition, <strong>40+ inline diagrams</strong> (including setups &amp; solution reductions for every worked example), and complete solutions for Jan 2024, Feb 2025, and Mar 2026 past papers.</p>
+      <div class="callout exam-tip">
+        <div class="callout-title">Time-Saver Alert: Skip Duplicate Load Flow PDFs</div>
+        <p style="margin:0;">Your folder has 3 Load Flow PDFs. Only study <strong>FINAL_EE2202 Power Systems II - Load Flow Analysis.pdf</strong> (77 pages). The other two are earlier drafts. Everything you need from it is already distilled into <a href="02_Load_Flow_Analysis.html">Module 02: Load Flow Analysis</a>.</p>
+      </div>
+    </section>
+
+    <section id="big-picture">
+      <h2>1. How All 5 Modules Connect (Big Picture)</h2>
+      <div class="diagram-box">
+        <svg viewBox="0 0 880 350" role="img" aria-label="Architecture diagram connecting all 5 modules of EE2202 Power Systems II">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
+            </marker>
+          </defs>
+          <!-- Module 5: Generation Planning -->
+          <rect x="20" y="30" width="185" height="96" rx="10" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+          <text x="112" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">05. GENERATION PLANNING</text>
+          <text x="112" y="75" text-anchor="middle" font-size="11" fill="var(--text)">10&ndash;20 Year Horizon (LTGEP)</text>
+          <text x="112" y="92" text-anchor="middle" font-size="11" fill="var(--text-muted)">Forecasting &bull; Reliability</text>
+          <text x="112" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Exam: 3&ndash;4 Marks (Q2d)</text>
+
+          <!-- Module 2: Load Flow -->
+          <rect x="255" y="30" width="195" height="96" rx="10" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+          <text x="352" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">02. LOAD FLOW ANALYSIS</text>
+          <text x="352" y="75" text-anchor="middle" font-size="11" fill="var(--text)">Normal Steady-State (V, &delta;, P, Q)</text>
+          <text x="352" y="92" text-anchor="middle" font-size="11" fill="var(--text-muted)">Ybus &bull; GS &bull; NR &bull; FDLF &bull; DCLF</text>
+          <text x="352" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Exam: 30 Marks (Q4)</text>
+
+          <!-- Module 3: Controls -->
+          <rect x="500" y="30" width="185" height="96" rx="10" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+          <text x="592" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">03. POWER CONTROLS</text>
+          <text x="592" y="75" text-anchor="middle" font-size="11" fill="var(--text)">Real-Time Frequency Balance</text>
+          <text x="592" y="92" text-anchor="middle" font-size="11" fill="var(--text-muted)">Droop &bull; LFC &bull; AGC &bull; UFLS</text>
+          <text x="592" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Exam: 20 Marks (Q3)</text>
+
+          <!-- Module 4: HVDC -->
+          <rect x="715" y="30" width="145" height="96" rx="10" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+          <text x="787" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">04. HVDC</text>
+          <text x="787" y="75" text-anchor="middle" font-size="11" fill="var(--text)">Long-Distance &amp; Async</text>
+          <text x="787" y="92" text-anchor="middle" font-size="11" fill="var(--text-muted)">6/12-Pulse &bull; Harmonics</text>
+          <text x="787" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Exam: 16&ndash;17 Marks (Q2)</text>
+
+          <!-- Arrows top row -->
+          <line x1="205" y1="78" x2="251" y2="78" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="450" y1="78" x2="496" y2="78" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="685" y1="78" x2="711" y2="78" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Module 1: Fault Analysis -->
+          <rect x="255" y="175" width="370" height="90" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>
+          <text x="440" y="200" text-anchor="middle" font-size="14" font-weight="800" fill="var(--danger)">01. FAULT ANALYSIS (ABNORMAL OPERATION)</text>
+          <text x="440" y="222" text-anchor="middle" font-size="12" fill="var(--text)">Symmetrical (3&phi;) &amp; Unsymmetrical (L-G, L-L, L-L-G) Short Circuits</text>
+          <text x="440" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Exam: 30 Marks (Q1) &bull; Protects Equipment &amp; Sets Relay/Breaker Ratings</text>
+
+          <line x1="352" y1="126" x2="352" y2="171" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="592" y1="126" x2="550" y2="171" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Foundation Bar: Per-Unit System -->
+          <rect x="20" y="290" width="840" height="42" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="440" y="316" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">SHARED NUMERICAL FOUNDATION: THE PER-UNIT (p.u.) SYSTEM (Normalizes V, S, I, Z across Transformers)</text>
+        </svg>
+        <div class="diagram-caption">Figure: Planning builds the grid &rarr; Load Flow checks normal steady-state &rarr; Controls maintain real-time frequency &rarr; HVDC links distant/async grids &rarr; Fault Analysis sizes protection against short circuits.</div>
+      </div>
+    </section>
+
+    <section id="study-plan">
+      <h2>2. 10&ndash;12 Hour Interactive Study Checklist</h2>
+      <p>Follow this exact order. Progress is saved automatically in your browser: <strong id="study-progress-summary">0 / 6 blocks completed</strong></p>
+
+      <div class="checklist-item">
+        <input type="checkbox" id="chk-1" data-check-id="mod1" data-hours="3.5">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <label for="chk-1" style="font-weight:800;cursor:pointer;">Block 1: Fault Analysis &amp; Per-Unit Systems (3.5 hrs)</label>
+            <a class="btn btn-primary" href="01_Fault_Analysis.html">Open Module 01 &rarr;</a>
+          </div>
+          <p style="margin:0.35rem 0 0;font-size:0.9rem;color:var(--text-muted);">Per-unit base conversions &rarr; Symmetrical 3&phi; faults ($\Delta$-Y reduction) &rarr; Symmetrical components ($a$ operator) &rarr; Transformer zero-sequence rules &rarr; L-G, L-L, L-L-G faults. <strong>(30 Exam Marks)</strong></p>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <input type="checkbox" id="chk-2" data-check-id="mod2" data-hours="3.5">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <label for="chk-2" style="font-weight:800;cursor:pointer;">Block 2: Load Flow Analysis (3.5 hrs)</label>
+            <a class="btn btn-primary" href="02_Load_Flow_Analysis.html">Open Module 02 &rarr;</a>
+          </div>
+          <p style="margin:0.35rem 0 0;font-size:0.9rem;color:var(--text-muted);">$Y_{\text{bus}}$ by inspection &rarr; Bus classification (Slack/PV/PQ) &rarr; Gauss-Seidel (3 iterations on 3-bus &amp; 1 on 5-bus) &rarr; Newton-Raphson Jacobian &rarr; FDLF &amp; DC Load Flow. <strong>(30 Exam Marks)</strong></p>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <input type="checkbox" id="chk-3" data-check-id="mod3" data-hours="2.0">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <label for="chk-3" style="font-weight:800;cursor:pointer;">Block 3: Power Systems Operation &amp; Controls (2.0 hrs)</label>
+            <a class="btn btn-primary" href="03_Power_Systems_Controls.html">Open Module 03 &rarr;</a>
+          </div>
+          <p style="margin:0.35rem 0 0;font-size:0.9rem;color:var(--text-muted);">Generator-load-prime mover-governor blocks &rarr; Isochronous vs. Droop &rarr; Single-area LFC &amp; AGC ($K/s$) &rarr; Two-area tie-line derivation ($\Delta P_{L2}$) &amp; ACE &rarr; UFLS. <strong>(20 Exam Marks)</strong></p>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <input type="checkbox" id="chk-4" data-check-id="mod4" data-hours="1.5">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <label for="chk-4" style="font-weight:800;cursor:pointer;">Block 4: HVDC Transmission (1.5 hrs)</label>
+            <a class="btn btn-primary" href="04_HVDC_Transmission.html">Open Module 04 &rarr;</a>
+          </div>
+          <p style="margin:0.35rem 0 0;font-size:0.9rem;color:var(--text-muted);">HVAC vs. HVDC &rarr; Insulation ratio derivation ($K \approx 1.2$) &rarr; 6-pulse &amp; 12-pulse converters ($30^\circ$ shift) &rarr; Station diagram &rarr; Harmonics ($np \pm 1$). <strong>(16&ndash;17 Exam Marks)</strong></p>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <input type="checkbox" id="chk-5" data-check-id="mod5" data-hours="0.5">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <label for="chk-5" style="font-weight:800;cursor:pointer;">Block 5: Generation Planning (0.5 hrs)</label>
+            <a class="btn btn-primary" href="05_Generation_Planning.html">Open Module 05 &rarr;</a>
+          </div>
+          <p style="margin:0.35rem 0 0;font-size:0.9rem;color:var(--text-muted);">3 components of planning &rarr; Short-term vs. Long-term forecasting &rarr; Time-series vs. Causal &rarr; Scheduled vs. Forced outages &rarr; CEB LTGEP. <strong>(3&ndash;4 Exam Marks)</strong></p>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <input type="checkbox" id="chk-6" data-check-id="drill" data-hours="1.0">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <label for="chk-6" style="font-weight:800;cursor:pointer;">Block 6: Active Recall &amp; Timed Drill (1.0 hr)</label>
+            <a class="btn" href="#master-formulas">Jump to Master Formulas &darr;</a>
+          </div>
+          <p style="margin:0.35rem 0 0;font-size:0.9rem;color:var(--text-muted);">Write all key equations on a blank sheet from memory, then take the interactive self-check quiz at the bottom of each module.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="past-paper-matrix">
+      <h2>3. Three-Year Past Paper Blueprint (2024, 2025, 2026)</h2>
+      <p>Notice how consistent the USJ EE2202 exam structure is—<strong>every single paper has 4 compulsory questions</strong> with identical mark weights:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Marks</th>
+              <th>Jan 2024 (2023/24)</th>
+              <th>Feb 2025 (2024/25)</th>
+              <th>Mar 2026 (2025/26)</th>
+              <th>Study Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Q1: Fault Analysis</strong></td>
+              <td><strong>30</strong></td>
+              <td>p.u. theory (3m); 3-Gen+2-Reactor 3&phi; fault at Bus 1 (5m); Unsymmetrical fault diagrams (6m); 25 MVA LLG fault in Ohms (8m); 20 MVA L-G fault (8m).</td>
+              <td>Fault importance (3m); 3-Gen+2-Reactor 3&phi; fault at Bus 2 (5m); Symm. components (3m) + Unsymm. diagrams (3m); 25 MVA L-L fault in Ohms (8m); 20 MVA L-G fault (8m).</td>
+              <td>p.u. need (1m) + Xfmr base conversion (2m); Fault diff (2m) + 3-Gen+3-Xfmr $F_1, F_2$ faults (6m); Unsymm. types (3m) + Symm. comp. (6m) + Assumptions (4m) + 20 MVA L-G (6m).</td>
+              <td><a href="01_Fault_Analysis.html">Module 01</a></td>
+            </tr>
+            <tr>
+              <td><strong>Q2: HVDC + Planning</strong></td>
+              <td><strong>20</strong></td>
+              <td>HVAC drawbacks &amp; HVDC disadvantages (6m); Insulation ratio $K$ calc (3m); 12-pulse op (4m) + Max HVDC distance (4m); <strong>Short vs Long-term forecasting (3m)</strong>.</td>
+              <td>HVDC merits (3m) + Network schematic (3m); Insulation ratio derivation (4m); 6-pulse waveforms (4m) + AC/DC matching (2m); <strong>2 aspects of Gen Planning (4m)</strong>.</td>
+              <td>HVAC demerits &amp; HVDC disadvantages (6m); Insulation ratio calc (3m); 12-pulse arrangement &amp; waveforms (5m); 12-pulse converter station diagram &amp; functions (6m).</td>
+              <td><a href="04_HVDC_Transmission.html">Module 04</a> &amp; <a href="05_Generation_Planning.html">05</a></td>
+            </tr>
+            <tr>
+              <td><strong>Q3: Power Controls</strong></td>
+              <td><strong>20</strong></td>
+              <td>Single-area block diagram (5m); Extend to two-area (5m); Synchronous governor (5m); Derive $\Delta f$ for $\Delta P_{L2}$ in Area 2 (5m).</td>
+              <td>Single-area block diagram w/ TFs (5m); Isochronous governor (5m); Extend to two-area (5m); Derive $\Delta P_{\text{tie}}$ for $\Delta P_{L2}$ in Area 2 (5m).</td>
+              <td>Control principle (2m); Single-area block (3m) + TF $\Delta\omega/\Delta P_L$ (3m); Isochronous vs Synchronous curves (3m); Primary/Secondary/AGC (3m); Two-area + design factors (6m).</td>
+              <td><a href="03_Power_Systems_Controls.html">Module 03</a></td>
+            </tr>
+            <tr>
+              <td><strong>Q4: Load Flow</strong></td>
+              <td><strong>30</strong></td>
+              <td>3-bus classify (3m); GS 3 iterations for $V_2$ (10m); Compare GS vs NR (8m); DCLF assumptions &amp; solve (9m).</td>
+              <td>5-bus $Y_{\text{bus}}$ (5m); Classify buses 1&ndash;5 (5m); GS 1st iteration (10m); NR 1st iteration Jacobian (10m).</td>
+              <td>Compare GS vs NR (3m) + GS &amp; NR $P,Q$ equations (8m); 3-bus classify (3m) + NR 1 iteration for $V_2$ (8m); FDLF assumptions &amp; equations (5m); DCLF (3m).</td>
+              <td><a href="02_Load_Flow_Analysis.html">Module 02</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="master-formulas">
+      <h2>4. Master 1-Page Formula Cheat Sheet</h2>
+      <div class="grid-2">
+        <div class="callout formula">
+          <div class="callout-title">Module 01: Fault Analysis</div>
+          <p style="margin-bottom:0.4rem;">$$I_{\text{base}} = \frac{S_{\text{base}}}{\sqrt{3}V_{\text{base}}}, \quad Z_{\text{base}} = \frac{V_{\text{base}}^2}{S_{\text{base}}}$$</p>
+          <p style="margin-bottom:0.4rem;">$$Z_{\text{pu,new}} = Z_{\text{pu,old}}\left(\frac{S_{\text{new}}}{S_{\text{old}}}\right)\left(\frac{V_{\text{old}}}{V_{\text{new}}}\right)^2$$</p>
+          <p style="margin-bottom:0.4rem;"><strong>L-G:</strong> $I_{a1}=I_{a2}=I_{a0}=\frac{E_a}{Z_1+Z_2+Z_0+3Z_n+3Z_F}$, $I_F = 3I_{a0}$</p>
+          <p style="margin-bottom:0.4rem;"><strong>L-L:</strong> $I_{a1}=\frac{E_a}{Z_1+Z_2+Z_F}$, $I_b = -I_c = -j\sqrt{3}I_{a1}$</p>
+          <p style="margin:0;"><strong>L-L-G:</strong> $Z_{\text{eq}} = Z_1 + [Z_2 \parallel (Z_0+3Z_n+3Z_F)]$, $I_F = 3I_{a0}$</p>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">Module 02: Load Flow</div>
+          <p style="margin-bottom:0.4rem;">$$V_i^{(k+1)} = \frac{1}{Y_{ii}}\left[\frac{P_i - jQ_i}{(V_i^{(k)})^*} - \sum_{j<i}Y_{ij}V_j^{(k+1)} - \sum_{j>i}Y_{ij}V_j^{(k)}\right]$$</p>
+          <p style="margin-bottom:0.4rem;">$$P_i = \sum_{j=1}^n |V_i||V_j||Y_{ij}|\cos(\theta_{ij}-\delta_i+\delta_j)$$</p>
+          <p style="margin-bottom:0.4rem;">$$Q_i = -\sum_{j=1}^n |V_i||V_j||Y_{ij}|\sin(\theta_{ij}-\delta_i+\delta_j)$$</p>
+          <p style="margin:0;"><strong>Jacobian size:</strong> $(2N - 2 - m) \times (2N - 2 - m)$ &nbsp;|&nbsp; <strong>DCLF:</strong> $\mathbf{P} = \mathbf{B}'\boldsymbol{\delta}$</p>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">Module 03: Power Controls</div>
+          <p style="margin-bottom:0.4rem;">$$\Delta\omega_{\text{ss}} = \frac{-\Delta P_L}{\sum \frac{1}{R_i} + D}, \quad R = \frac{\Delta\omega}{\Delta P}, \quad T_G = \frac{1}{K_G R}$$</p>
+          <p style="margin-bottom:0.4rem;"><strong>Two-Area ($\Delta P_{L2}$):</strong> $\Delta\omega = \frac{-\Delta P_{L2}}{\frac{1}{R_1}+\frac{1}{R_2}+D_1+D_2}$, $\Delta P_{\text{tie}} = \frac{+\Delta P_{L2}(\frac{1}{R_1}+D_1)}{\frac{1}{R_1}+\frac{1}{R_2}+D_1+D_2}$</p>
+          <p style="margin:0;"><strong>ACE:</strong> $\text{ACE}_i = -\Delta P_{\text{net int},i} - B_i\Delta\omega$, $B_i = \frac{1}{R_i} + D_i$</p>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">Module 04 &amp; 05: HVDC &amp; Planning</div>
+          <p style="margin-bottom:0.4rem;">$$K = k\frac{k_1}{k_2}\frac{E_p}{V_d} = k\frac{k_1}{k_2}\sqrt{\frac{2}{3}}\frac{1}{\cos\phi} \approx 1.20 \quad (k=1, k_1=2.5, k_2=1.7)$$</p>
+          <p style="margin-bottom:0.4rem;">$$V_{dc} = \frac{2V_m}{\pi}\cos\alpha \quad (\alpha < 90^\circ\text{ rect.}, \; \alpha > 90^\circ\text{ inv.})$$</p>
+          <p style="margin-bottom:0.4rem;"><strong>Harmonics:</strong> AC $h = np \pm 1$ (12-pulse: 11, 13, 23, 25); DC $h = np$</p>
+          <p style="margin:0;"><strong>Planning:</strong> Demand Forecast + Reliability + Least-Cost Expansion (LTGEP: 20-yr horizon)</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span style="color:var(--text-muted);font-size:0.88rem;">EE2202 Power Systems II &bull; Study Hub</span>
+      <a class="btn btn-primary" href="01_Fault_Analysis.html">Start Block 1: Fault Analysis &rarr;</a>
+    </footer>
+  </main>
+</body>
+</html>

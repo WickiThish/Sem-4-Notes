@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ee2202-color-scheme')??'light dark';}catch(e){}</script>
+  <title>Module 03: Power Systems Controls — EE2202 Power Systems II</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study-common.css">
+  <script defer src="study-common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="00_EE2202_Study_Hub.html">
+      <span class="brand-tag">EE2202</span>
+      <span>Power Systems II</span>
+    </a>
+    <nav class="nav-links" aria-label="Module Navigation">
+      <a href="00_EE2202_Study_Hub.html">Hub</a>
+      <a href="01_Fault_Analysis.html">01 Faults</a>
+      <a href="02_Load_Flow_Analysis.html">02 Load Flow</a>
+      <a href="03_Power_Systems_Controls.html" class="active">03 Controls</a>
+      <a href="04_HVDC_Transmission.html">04 HVDC</a>
+      <a href="05_Generation_Planning.html">05 Planning</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        <span class="icon-moon">&#9790; Dark</span>
+        <span class="icon-sun">&#9728; Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="sidebar-title">Module 03 Contents</p>
+      <ul class="toc-list">
+        <li><a href="#principle">1. Why Power Controls Frequency</a></li>
+        <li><a href="#models">2. Dynamic Component Models</a></li>
+        <li><a href="#governors">3. Isochronous vs. Synchronous</a></li>
+        <li><a href="#single-area">4. Single-Area LFC &amp; Steady-State</a></li>
+        <li><a href="#hierarchy">5. Primary, Secondary &amp; AGC</a></li>
+        <li><a href="#two-area">6. Two-Area Control &amp; ACE</a></li>
+        <li><a href="#ufls">7. Under-Frequency Load Shedding</a></li>
+        <li><a href="#worked">8. Past Paper Derivations</a></li>
+        <li><a href="#quiz">9. Self-Check Quiz</a></li>
+      </ul>
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary" data-toggle-all aria-expanded="false">
+          <span class="label-expand">Expand All Solutions</span>
+          <span class="label-collapse">Collapse All Solutions</span>
+        </button>
+        <a class="btn" href="00_EE2202_Study_Hub.html">&larr; Back to Hub</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="offline-notice">Offline mode detected: KaTeX math rendering requires internet, but all SVG diagrams, solutions, and quizzes work offline.</div>
+
+      <section class="hero">
+        <div class="hero-meta">
+          <span class="pill pill-accent">Module 03 &bull; Visual Textbook</span>
+          <span class="pill">Exam Weight: 20 Marks (Q3)</span>
+          <span class="pill">10 Visual Diagrams &bull; Wood &amp; Wollenberg Ch. 10</span>
+        </div>
+        <h1>Power Systems Operation &amp; Controls</h1>
+        <p>First-principles physical understanding of frequency dynamics, governor droop, LFC, AGC, two-area tie-line bias control (ACE), and UFLS—plus full visual derivations for 2024, 2025, and 2026 Q3.</p>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section id="principle">
+        <h2>1. Why Active Power Governs Frequency <span class="badge-past">2026 Q3a</span></h2>
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; The Spinning Flywheel Analogy</div>
+          <p>Imagine riding a bicycle uphill at constant speed: your legs supply mechanical power ($P_{\text{mech}}$), and gravity/drag consume electrical load ($P_{\text{elec}}$). If the hill suddenly gets steeper ($\Delta P_L > 0$) before your legs push harder, the bike slows down because extra energy is pulled from its <strong>kinetic energy</strong> ($\frac{1}{2}I\omega^2$).</p>
+          <p style="margin:0;">On an AC grid, every synchronous generator is locked to grid frequency ($f \propto \omega$). When consumers switch on extra load, steam valves take seconds to open—so the missing power comes straight from the spinning rotors, causing <strong>frequency $f$ to drop</strong>! Restoring $P_{\text{mech}} = P_{\text{elec}}$ is the core job of generation control.</p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="models">
+        <h2>2. Dynamic Component Models <span class="badge-past">2024 Q3a</span><span class="badge-past">2025 Q3a</span><span class="badge-past">2026 Q3b</span></h2>
+        <ul>
+          <li><strong>Generator Swing Model:</strong> $I\alpha = T_{\text{net}}$ and $M = \omega_0 I$ (angular momentum):
+          $$\Delta P_{\text{mech}} - \Delta P_{\text{elec}} = M\frac{d(\Delta\omega)}{dt} \xrightarrow{\text{Laplace}} Ms\,\Delta\omega \implies G_{\text{gen}}(s) = \frac{1}{Ms}$$</li>
+          <li><strong>Load Damping ($D$):</strong> Why does load naturally help stabilize frequency? Because motors spin slower when $f$ drops, drawing less power ($\Delta P_{L(\text{freq})} = D\Delta\omega$, typically $1\text{–}2\%$). Moving $D\Delta\omega$ into feedback around $\frac{1}{Ms}$ turns the plant block into $\mathbf{\frac{1}{Ms + D}}$.</li>
+          <li><strong>Prime Mover (Turbine) Lag ($T_{CH}$):</strong> Opening the steam valve doesn't instantaneously boost shaft torque—the steam chest must pressurize first, creating a first-order lag: $\mathbf{\frac{\Delta P_{\text{mech}}}{\Delta P_{\text{valve}}} = \frac{1}{1 + sT_{CH}}}$.</li>
+        </ul>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 120" role="img" aria-label="Step-by-step buildup of Prime Mover, Generator, and Load Damping blocks">
+            <rect x="10" y="25" width="150" height="65" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="85" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">1. Prime Mover</text>
+            <text x="85" y="68" text-anchor="middle" font-size="11" fill="var(--text)">1 / (1 + sTCH)</text>
+
+            <text x="175" y="62" font-size="16" font-weight="800" fill="var(--text)">&rarr;</text>
+
+            <circle cx="215" cy="57" r="12" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="215" y1="98" x2="215" y2="71" stroke="var(--danger)" stroke-width="2"/>
+            <text x="235" y="96" font-size="10" font-weight="700" fill="var(--danger)">&Delta;PL (&minus;)</text>
+
+            <text x="242" y="62" font-size="16" font-weight="800" fill="var(--text)">&rarr;</text>
+
+            <rect x="268" y="25" width="160" height="65" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="348" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">2. Rotor Inertia</text>
+            <text x="348" y="68" text-anchor="middle" font-size="11" fill="var(--text)">1 / Ms</text>
+
+            <text x="445" y="62" font-size="16" font-weight="800" fill="var(--text)">+</text>
+
+            <rect x="468" y="25" width="120" height="65" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+            <text x="528" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">3. Damping D</text>
+            <text x="528" y="68" text-anchor="middle" font-size="10" fill="var(--text)">D&Delta;&omega; feedback</text>
+
+            <text x="602" y="62" font-size="16" font-weight="800" fill="var(--svg-accent)">&rArr;</text>
+
+            <rect x="625" y="25" width="105" height="65" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <text x="677" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">Combined</text>
+            <text x="677" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1 / (Ms + D)</text>
+          </svg>
+          <div class="diagram-caption">SVG 3.1: Physical buildup of the Prime Mover &amp; Rotating Mass-Load blocks.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="governors">
+        <h2>3. Isochronous vs. Synchronous (Droop) Governor <span class="badge-past">2024 Q3c</span><span class="badge-past">2025 Q3b</span><span class="badge-past">2026 Q3d</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Parallel Generators MUST Have Droop</div>
+          <p style="margin:0;">An <strong>isochronous</strong> governor integrates speed error ($K_G/s$) until $\Delta\omega = 0$—great for one isolated generator, fatal for two! If Unit 1 thinks $50.001\text{ Hz}$ is nominal and Unit 2 thinks $49.999\text{ Hz}$ is nominal, Unit 1 opens its valve wide to push frequency up while Unit 2 closes its valve to pull it down—causing violent <strong>generator hunting</strong>. Adding a <strong>droop feedback loop $R$</strong> gives:
+          $$\frac{\Delta P_{\text{valve}}}{-\Delta\omega} = \frac{K_G/s}{1 + R(K_G/s)} = \frac{1/R}{1 + sT_G}, \quad T_G = \frac{1}{K_G R}$$
+          Now each unit has a sloped $f\text{–}P$ line, so at any grid frequency $f'$, every generator settles at one unique, peaceful output ($\Delta P_i \propto 1/R_i$).</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 160" role="img" aria-label="Block diagrams of Isochronous vs Synchronous Droop governor">
+            <rect x="10" y="10" width="345" height="140" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="182" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">Isochronous Governor (Slide p.17)</text>
+            <text x="50" y="75" font-size="10" font-weight="700" fill="var(--text)">&omega;ref &minus; &omega;</text>
+            <line x1="95" y1="71" x2="135" y2="71" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="135" y="55" width="75" height="32" rx="4" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>
+            <text x="172" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">KG / s</text>
+            <line x1="210" y1="71" x2="265" y2="71" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="305" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">&Delta;Pvalve</text>
+            <text x="182" y="125" text-anchor="middle" font-size="10" fill="var(--text-muted)">No R feedback &rarr; flat f0 line (hunting in parallel)</text>
+
+            <rect x="385" y="10" width="345" height="140" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="557" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Synchronous / Droop Governor (Slide p.19)</text>
+            <text x="415" y="65" font-size="10" font-weight="700" fill="var(--text)">&minus;&Delta;&omega;</text>
+            <line x1="440" y1="61" x2="470" y2="61" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="480" cy="61" r="10" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="490" y1="61" x2="520" y2="61" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="520" y="45" width="70" height="32" rx="4" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="555" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">KG / s</text>
+            <line x1="590" y1="61" x2="665" y2="61" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="695" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">&Delta;Pvalve</text>
+            <polyline points="630,61 630,110 575,110" fill="none" stroke="var(--warn)" stroke-width="1.5"/>
+            <rect x="525" y="96" width="50" height="26" rx="4" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.5"/>
+            <text x="550" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">R</text>
+            <polyline points="525,110 480,110 480,71" fill="none" stroke="var(--warn)" stroke-width="1.5"/>
+            <text x="455" y="135" text-anchor="middle" font-size="10" fill="var(--text-muted)">+ Lref into R loop shifts droop line</text>
+          </svg>
+          <div class="diagram-caption">SVG 3.2: Isochronous vs. Synchronous (Droop) governor block diagrams.</div>
+        </div>
+
+        <div class="diagram-grid">
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 175" role="img" aria-label="Isochronous hunting vs Synchronous parallel droop curves">
+              <text x="180" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Parallel Droop Sharing (&Delta;P1/&Delta;P2 = R2/R1)</text>
+              <line x1="40" y1="140" x2="320" y2="140" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="180" y1="32" x2="180" y2="145" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="180" y1="45" x2="60" y2="122" stroke="var(--svg-accent)" stroke-width="2.5"/>
+              <line x1="180" y1="45" x2="300" y2="122" stroke="var(--svg-accent)" stroke-width="2.5"/>
+              <line x1="70" y1="80" x2="290" y2="80" stroke="var(--border)" stroke-dasharray="4,3"/>
+              <line x1="55" y1="102" x2="305" y2="102" stroke="var(--success)" stroke-dasharray="4,3"/>
+              <text x="42" y="83" font-size="10" font-weight="700" fill="var(--text)">f0</text>
+              <text x="42" y="105" font-size="10" font-weight="700" fill="var(--success)">f'</text>
+              <text x="80" y="156" font-size="10" fill="var(--text)">PG1'</text>
+              <text x="270" y="156" font-size="10" fill="var(--text)">PG2'</text>
+            </svg>
+            <div class="diagram-caption">SVG 3.3: Two droop units sharing load stably at $f'$.</div>
+          </div>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 175" role="img" aria-label="Load reference set point parallel shift restoring f0">
+              <text x="180" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">L_ref Shift (Secondary Control)</text>
+              <line x1="50" y1="140" x2="310" y2="140" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="50" y1="32" x2="50" y2="140" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="80" y1="48" x2="285" y2="118" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="80" y1="75" x2="285" y2="145" stroke="var(--svg-accent)" stroke-width="2.5"/>
+              <line x1="50" y1="90" x2="295" y2="90" stroke="var(--border)" stroke-dasharray="4,3"/>
+              <text x="34" y="94" font-size="10" font-weight="700" fill="var(--text)">f0</text>
+              <circle cx="203" cy="90" r="3.5" fill="var(--text)"/>
+              <circle cx="124" cy="90" r="3.5" fill="var(--svg-accent)"/>
+              <text x="205" y="82" font-size="9" fill="var(--text)">P1</text>
+              <text x="120" y="82" font-size="9" font-weight="700" fill="var(--svg-accent)">P12 at f0</text>
+              <text x="180" y="162" text-anchor="middle" font-size="10" fill="var(--text-muted)">Changing L_ref shifts droop line parallel</text>
+            </svg>
+            <div class="diagram-caption">SVG 3.4: Adjusting $L_{\text{ref}}$ restores $f_0$ at new output $P_{12}$.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="single-area">
+        <h2>4. Complete Single-Area LFC &amp; Steady-State Response <span class="badge-past">2024 Q3a</span><span class="badge-past">2025 Q3a</span><span class="badge-past">2026 Q3b-c</span></h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 780 215" role="img" aria-label="Complete Single-Area LFC Block Diagram">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 1 L10 5 L0 9 z" fill="var(--svg-stroke)"/>
+              </marker>
+            </defs>
+            <line x1="20" y1="110" x2="90" y2="110" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="52" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">&Delta;L_ref</text>
+            <text x="80" y="103" font-size="11" font-weight="700" fill="var(--success)">+</text>
+            <circle cx="105" cy="110" r="13" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="118" y1="110" x2="165" y2="110" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <rect x="167" y="85" width="105" height="50" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="219" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Governor</text>
+            <text x="219" y="124" text-anchor="middle" font-size="11" fill="var(--svg-accent)">1 / (1 + sTG)</text>
+            <line x1="272" y1="110" x2="325" y2="110" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="298" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">&Delta;Pvalve</text>
+            <rect x="327" y="85" width="110" height="50" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="382" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Prime Mover</text>
+            <text x="382" y="124" text-anchor="middle" font-size="11" fill="var(--svg-accent)">1 / (1 + sTCH)</text>
+            <line x1="437" y1="110" x2="495" y2="110" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="466" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">&Delta;Pmech</text>
+            <text x="485" y="103" font-size="11" font-weight="700" fill="var(--success)">+</text>
+            <circle cx="510" cy="110" r="13" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="510" y1="170" x2="510" y2="125" stroke="var(--danger)" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="510" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">&Delta;PL</text>
+            <text x="498" y="135" font-size="13" font-weight="700" fill="var(--danger)">&minus;</text>
+            <line x1="523" y1="110" x2="565" y2="110" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <rect x="567" y="85" width="120" height="50" rx="6" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="627" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Gen &amp; Load</text>
+            <text x="627" y="124" text-anchor="middle" font-size="11" fill="var(--svg-accent)">1 / (Ms + D)</text>
+            <line x1="687" y1="110" x2="755" y2="110" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="735" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">&Delta;&omega;</text>
+            <polyline points="715,110 715,35 420,35" fill="none" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <rect x="355" y="18" width="63" height="34" rx="6" fill="var(--surface-alt)" stroke="var(--warn)" stroke-width="2"/>
+            <text x="386" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warn)">1 / R</text>
+            <polyline points="355,35 105,35 105,95" fill="none" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="115" y="88" font-size="13" font-weight="700" fill="var(--danger)">&minus;</text>
+          </svg>
+          <div class="diagram-caption">SVG 3.5: Complete Single-Area LFC Block Diagram.</div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">Transfer Function &amp; Steady-State Frequency Deviation <span class="badge-past">2026 Q3c</span></div>
+          <p>$$\frac{\Delta\omega(s)}{\Delta P_L(s)} = \frac{-\frac{1}{Ms + D}}{1 + \frac{1}{R}\left(\frac{1}{1+sT_G}\right)\left(\frac{1}{1+sT_{CH}}\right)\left(\frac{1}{Ms + D}\right)} \xrightarrow{\text{Final Value } s\to 0} \Delta\omega_{\text{ss}} = \frac{-\Delta P_L}{\frac{1}{R} + D}$$</p>
+          <p style="margin:0;">For $n$ parallel generators: $\;\Delta\omega_{\text{ss}} = \frac{-\Delta P_L}{\sum_{i=1}^n \frac{1}{R_i} + D}$.</p>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="hierarchy">
+        <h2>5. Primary, Secondary &amp; Automatic Generation Control (AGC) <span class="badge-past">2026 Q3e</span></h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 165" role="img" aria-label="Single-area AGC with K/s integral loop and time-domain frequency recovery">
+            <rect x="10" y="10" width="350" height="145" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="185" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Single-Area AGC (Slide p.29)</text>
+            <rect x="55" y="48" width="55" height="28" rx="4" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="82" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">K / s</text>
+            <line x1="110" y1="62" x2="145" y2="62" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <rect x="145" y="48" width="165" height="28" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="227" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Gov + Turb + 1/(Ms+D)</text>
+            <polyline points="310,62 330,62 330,115 200,115" fill="none" stroke="var(--warn)" stroke-width="1.5"/>
+            <text x="240" y="108" font-size="9" font-weight="700" fill="var(--warn)">Primary 1/R loop (fast)</text>
+            <polyline points="330,115 330,135 30,135 30,62 55,62" fill="none" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="180" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="var(--success)">Supplementary K/s loop (integrates &Delta;f &rarr; 0)</text>
+
+            <rect x="380" y="10" width="350" height="145" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="555" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Frequency Recovery Timeline</text>
+            <line x1="415" y1="55" x2="705" y2="55" stroke="var(--border)" stroke-dasharray="4,3"/>
+            <text x="398" y="59" font-size="10" font-weight="700" fill="var(--text)">f0</text>
+            <path d="M 415 55 L 440 55 C 460 120, 480 125, 515 100 L 560 100 C 595 98, 635 58, 700 55" fill="none" stroke="var(--svg-accent)" stroke-width="2.5"/>
+            <text x="480" y="135" font-size="9" font-weight="700" fill="var(--danger)">1. Inertia drop</text>
+            <text x="545" y="116" font-size="9" font-weight="700" fill="var(--warn)">2. Primary (fss)</text>
+            <text x="645" y="46" font-size="9" font-weight="700" fill="var(--success)">3. AGC (&Delta;f=0)</text>
+          </svg>
+          <div class="diagram-caption">SVG 3.6: Primary droop arrests frequency at $f_{\text{ss}}$; Supplementary AGC ($K/s$) restores $f_0$.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="two-area">
+        <h2>6. Two-Area Control, Tie-Line Power Flow &amp; ACE <span class="badge-past">2024 Q3b,d</span><span class="badge-past">2025 Q3c,d</span><span class="badge-past">2026 Q3f</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; How Tie-Line Bias ($B = 1/R + D$) Prevents Areas from Fighting</div>
+          <p style="margin:0;">When Area 2 gets a sudden load increase, frequency drops in <em>both</em> areas and Area 1 immediately sends emergency power across the tie line ($\Delta P_{\text{tie}} > 0$). Wait—should Area 1's AGC also ramp up permanently? <strong>No!</strong> Area 2 should handle its own load! By setting Area 1's Area Control Error to $\text{ACE}_1 = -\Delta P_{\text{tie}} - B_1\Delta\omega$ with $B_1 = \frac{1}{R_1}+D_1$, the negative $-\Delta P_{\text{tie}}$ term and the positive $-B_1\Delta\omega$ term <strong>cancel to exactly zero</strong>! Only Area 2 has non-zero ACE, so only Area 2 adjusts its $L_{\text{ref}}$.</p>
+        </div>
+
+        <p>$$\Delta P_{\text{tie}} = \frac{1}{X_{\text{tie}}}(\Delta\delta_1 - \Delta\delta_2) = \frac{T}{s}(\Delta\omega_1 - \Delta\omega_2), \qquad \text{ACE}_i = -\Delta P_{\text{net int}_i} - B_i\Delta\omega, \qquad B_i = \frac{1}{R_i} + D_i$$</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 780 300" role="img" aria-label="Two-Area Power System Block Diagram with Tie Line">
+            <defs>
+              <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 1 L10 5 L0 9 z" fill="var(--svg-stroke)"/>
+              </marker>
+            </defs>
+            <text x="25" y="24" font-size="12" font-weight="800" fill="var(--svg-accent)">AREA 1</text>
+            <circle cx="95" cy="70" r="12" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="107" y1="70" x2="150" y2="70" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="152" y="50" width="90" height="40" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="197" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Gov 1</text>
+            <line x1="242" y1="70" x2="275" y2="70" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="277" y="50" width="90" height="40" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="322" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Turb 1</text>
+            <line x1="367" y1="70" x2="425" y2="70" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <circle cx="440" cy="70" r="12" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="440" y1="25" x2="440" y2="56" stroke="var(--danger)" stroke-width="2" marker-end="url(#arrT)"/>
+            <text x="450" y="34" font-size="10" font-weight="700" fill="var(--danger)">&Delta;PL1 (&minus;)</text>
+            <line x1="452" y1="70" x2="500" y2="70" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="502" y="50" width="110" height="40" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="557" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1/(M1s+D1)</text>
+            <line x1="612" y1="70" x2="705" y2="70" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <text x="720" y="74" font-size="12" font-weight="800" fill="var(--text)">&Delta;&omega;1</text>
+            <polyline points="670,70 670,22 390,22" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arrT)"/>
+            <rect x="330" y="10" width="58" height="24" rx="4" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.5"/>
+            <text x="359" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">1/R1</text>
+            <polyline points="330,22 95,22 95,56" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arrT)"/>
+
+            <line x1="670" y1="70" x2="670" y2="136" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arrT)"/>
+            <line x1="670" y1="230" x2="670" y2="164" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arrT)"/>
+            <circle cx="670" cy="150" r="12" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="685" y="138" font-size="11" font-weight="700" fill="var(--success)">+</text>
+            <text x="685" y="168" font-size="12" font-weight="700" fill="var(--danger)">&minus;</text>
+            <line x1="658" y1="150" x2="585" y2="150" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="520" y="134" width="63" height="32" rx="5" fill="var(--surface-alt)" stroke="var(--success)" stroke-width="2"/>
+            <text x="551" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">T / s</text>
+            <line x1="520" y1="150" x2="440" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="478" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">&Delta;Ptie</text>
+            <line x1="440" y1="150" x2="440" y2="84" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <text x="424" y="96" font-size="12" font-weight="700" fill="var(--danger)">&minus;</text>
+            <line x1="440" y1="150" x2="440" y2="216" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <text x="424" y="212" font-size="11" font-weight="700" fill="var(--success)">+</text>
+
+            <text x="25" y="200" font-size="12" font-weight="800" fill="var(--svg-accent)">AREA 2</text>
+            <circle cx="95" cy="230" r="12" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="107" y1="230" x2="150" y2="230" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="152" y="210" width="90" height="40" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="197" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Gov 2</text>
+            <line x1="242" y1="230" x2="275" y2="230" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="277" y="210" width="90" height="40" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="322" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Turb 2</text>
+            <line x1="367" y1="230" x2="425" y2="230" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <circle cx="440" cy="230" r="12" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="440" y1="276" x2="440" y2="244" stroke="var(--danger)" stroke-width="2" marker-end="url(#arrT)"/>
+            <text x="452" y="274" font-size="10" font-weight="700" fill="var(--danger)">&Delta;PL2 (&minus;)</text>
+            <line x1="452" y1="230" x2="500" y2="230" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <rect x="502" y="210" width="110" height="40" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="557" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1/(M2s+D2)</text>
+            <line x1="612" y1="230" x2="705" y2="230" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arrT)"/>
+            <text x="720" y="234" font-size="12" font-weight="800" fill="var(--text)">&Delta;&omega;2</text>
+            <polyline points="670,230 670,282 390,282" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arrT)"/>
+            <rect x="330" y="270" width="58" height="24" rx="4" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.5"/>
+            <text x="359" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">1/R2</text>
+            <polyline points="330,282 95,282 95,244" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arrT)"/>
+          </svg>
+          <div class="diagram-caption">SVG 3.7: Two-area primary LFC block diagram ($\Delta P_{\text{tie}}$ flows Area 1 &rarr; Area 2).</div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 120" role="img" aria-label="Full Two-Area AGC Tie-Line Bias Control with B1, B2, ACE, and K/s">
+            <rect x="10" y="15" width="350" height="90" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="185" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">Area 1 AGC Loop (Slide p.38)</text>
+            <text x="185" y="58" text-anchor="middle" font-size="11" fill="var(--text)">ACE1 = &minus;&Delta;Ptie &minus; B1&Delta;&omega;1  &rarr;  [K/s]  &rarr;  L_ref1</text>
+            <text x="185" y="82" text-anchor="middle" font-size="10" fill="var(--text-muted)">B1 = 1/R1 + D1 (Zero when disturbance is in Area 2)</text>
+
+            <rect x="380" y="15" width="350" height="90" rx="6" fill="var(--success-soft)" stroke="var(--success)"/>
+            <text x="555" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Area 2 AGC Loop (Slide p.38)</text>
+            <text x="555" y="58" text-anchor="middle" font-size="11" fill="var(--text)">ACE2 = +&Delta;Ptie &minus; B2&Delta;&omega;2  &rarr;  [K/s]  &rarr;  L_ref2</text>
+            <text x="555" y="82" text-anchor="middle" font-size="10" fill="var(--text-muted)">B2 = 1/R2 + D2 (Restores f0 &amp; tie schedule)</text>
+          </svg>
+          <div class="diagram-caption">SVG 3.8: Adding $B_i$ and $K/s$ outer loops turns Two-Area LFC into Two-Area AGC.</div>
+        </div>
+
+        <p><strong>Design Factors for Two-Area Control Strategy <span class="badge-past">2026 Q3f(ii)</span>:</strong> Frequency bias ($B_i = 1/R_i + D_i$), tie-line stiffness $T$ &amp; thermal limits, governor droop &amp; spinning reserve, integral gain $K$ (avoiding oscillations), and telemetry/economic dispatch coordination.</p>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="ufls">
+        <h2>7. Under-Frequency Load Shedding (UFLS)</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 145" role="img" aria-label="Frequency collapse vs Staged UFLS recovery timeline">
+            <line x1="60" y1="35" x2="660" y2="35" stroke="var(--border)" stroke-dasharray="4,3"/>
+            <text x="35" y="39" font-size="10" font-weight="700" fill="var(--text)">50 Hz</text>
+            <line x1="60" y1="75" x2="660" y2="75" stroke="var(--warn)" stroke-dasharray="4,3"/>
+            <text x="32" y="79" font-size="9" font-weight="700" fill="var(--warn)">Stage 1</text>
+            <line x1="60" y1="100" x2="660" y2="100" stroke="var(--danger)" stroke-dasharray="4,3"/>
+            <text x="32" y="104" font-size="9" font-weight="700" fill="var(--danger)">Stage 2</text>
+            <path d="M 60 35 L 110 35 C 160 65, 220 95, 320 135" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="330" y="138" font-size="10" font-weight="700" fill="var(--danger)">Blackout without UFLS</text>
+            <path d="M 110 35 C 160 65, 200 95, 250 100 C 310 102, 420 55, 620 42" fill="none" stroke="var(--success)" stroke-width="3"/>
+            <text x="480" y="62" font-size="10" font-weight="800" fill="var(--success)">Staged UFLS arrests drop &amp; recovers!</text>
+          </svg>
+          <div class="diagram-caption">SVG 3.9: When lost generation exceeds spinning reserve, staged UFLS disconnects non-essential feeders to prevent blackout (CEB uses a static UFLS scheme).</div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: WORKED DERIVATIONS -->
+      <section id="worked">
+        <h2>8. Past Paper Derivations &amp; Numerical Example</h2>
+
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 1 (Jan 2024 Q3d &amp; Feb 2025 Q3d): Load Change $\Delta P_{L2}$ in Area 2</span>
+            <span><span class="badge-past">2024 Q3d</span><span class="badge-past">2025 Q3d</span></span>
+          </div>
+          <p>Assuming a small step load increase $\Delta P_{L2}$ occurs in <strong>Area 2</strong> ($\Delta P_{L1} = 0$), derive the steady-state expressions for <strong>(a) $\Delta\omega$ (2024 Q3d)</strong> and <strong>(b) $\Delta P_{\text{tie}}$ from Area 1 to Area 2 (2025 Q3d)</strong>.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 600 95" role="img" aria-label="Physical two-area power flow when load step occurs in Area 2">
+              <rect x="25" y="20" width="175" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="112" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Area 1 (&Delta;PL1 = 0)</text>
+              <text x="112" y="62" text-anchor="middle" font-size="10" fill="var(--text)">Picks up &minus;&Delta;&omega;/R1</text>
+              <line x1="200" y1="47" x2="385" y2="47" stroke="var(--success)" stroke-width="3"/>
+              <text x="292" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">&Delta;Ptie &gt; 0 &rarr;</text>
+              <rect x="385" y="20" width="190" height="55" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>
+              <text x="480" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">Area 2 (+&Delta;PL2)</text>
+              <text x="480" y="62" text-anchor="middle" font-size="10" fill="var(--text)">Receives &Delta;Ptie help</text>
+            </svg>
+            <div class="diagram-caption">SVG 3.10: Physical power balance—Area 1 sends extra tie-line power ($\Delta P_{\text{tie}} > 0$) into Area 2.</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Complete Step-by-Step Derivation</span></summary>
+            <div class="solution-body">
+              <p><strong>Why each simplification holds in Steady State:</strong></p>
+              <ul>
+                <li><strong>Why $s \to 0$:</strong> In steady state, all transient changes have settled (time derivatives $\frac{d}{dt} \to 0$, so $M_i s \to 0$, $\frac{1}{1+sT_G} \to 1$, $\frac{1}{1+sT_{CH}} \to 1$).</li>
+                <li><strong>Why $\Delta\omega_1 = \Delta\omega_2 = \Delta\omega$:</strong> Both areas are locked synchronously through the tie line; if their frequencies differed in steady state, $\Delta P_{\text{tie}} = \frac{T}{s}(\Delta\omega_1 - \Delta\omega_2)$ would grow infinitely!</li>
+                <li><strong>Why $\Delta P_{\text{mech},i} = -\frac{\Delta\omega}{R_i}$:</strong> With $\Delta L_{\text{ref}}=0$ and governor/turbine gains $= 1$ at $s=0$, the droop feedback loop gives $\Delta P_{\text{mech},i} = -\Delta\omega/R_i$.</li>
+              </ul>
+              <p><strong>1. Power Balance in Each Area:</strong> Note the tie-line sign! Because $\Delta P_{\text{tie}}$ flows <em>out</em> of Area 1 and <em>into</em> Area 2 (with $\Delta P_{L1}=0$):
+              $$\text{Area 1:} \quad \Delta P_{\text{mech},1} - \Delta P_{\text{tie}} = D_1 \Delta\omega \implies -\frac{\Delta\omega}{R_1} - \Delta P_{\text{tie}} = D_1\Delta\omega \implies -\Delta P_{\text{tie}} = \Delta\omega\left(\frac{1}{R_1} + D_1\right) \quad \text{(1)}$$
+              $$\text{Area 2:} \quad \Delta P_{\text{mech},2} + \Delta P_{\text{tie}} - \Delta P_{L2} = D_2 \Delta\omega \implies -\frac{\Delta\omega}{R_2} + \Delta P_{\text{tie}} - \Delta P_{L2} = D_2\Delta\omega \implies +\Delta P_{\text{tie}} - \Delta P_{L2} = \Delta\omega\left(\frac{1}{R_2} + D_2\right) \quad \text{(2)}$$</p>
+              <p><strong>2. Add Eq. (1) + Eq. (2) to Eliminate $\Delta P_{\text{tie}}$ (2024 Q3d):</strong>
+              $$-\Delta P_{L2} = \Delta\omega\left(\frac{1}{R_1} + \frac{1}{R_2} + D_1 + D_2\right) \implies \mathbf{\Delta\omega = \frac{-\Delta P_{L2}}{\frac{1}{R_1} + \frac{1}{R_2} + D_1 + D_2}}$$</p>
+              <p><strong>3. Substitute $\Delta\omega$ back into Eq. (1) to Find $\Delta P_{\text{tie}}$ (2025 Q3d):</strong>
+              $$\Delta P_{\text{tie}} = -\Delta\omega\left(\frac{1}{R_1} + D_1\right) = -\left(\frac{-\Delta P_{L2}}{\frac{1}{R_1} + \frac{1}{R_2} + D_1 + D_2}\right)\left(\frac{1}{R_1} + D_1\right) \implies \mathbf{\Delta P_{\text{tie}} = \frac{+\Delta P_{L2}\left(\frac{1}{R_1} + D_1\right)}{\frac{1}{R_1} + \frac{1}{R_2} + D_1 + D_2}}$$</p>
+              <p><em>Compare with Area 1 disturbance ($\Delta P_{L1}$):</em> $\Delta\omega$ has the exact same denominator, while $\Delta P_{\text{tie}}$ flips sign to negative ($-\Delta P_{L1}(1/R_2+D_2)/\dots$) because power flows the other way!</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 2 (Practice): Two-Area Numerical Calculation</span>
+            <span class="pill">1000 MVA Base, 50 Hz</span>
+          </div>
+          <p>Area 1: $R_1 = 0.05\text{ pu}, D_1 = 1.0\text{ pu}$; Area 2: $R_2 = 0.04\text{ pu}, D_2 = 1.5\text{ pu}$ (1000 MVA, 50 Hz base). A $+100\text{ MW}$ ($\Delta P_{L2} = +0.10\text{ pu}$) load step occurs in Area 2. Find $\Delta f_{\text{ss}}$, $\Delta P_{\text{tie}}$ (MW), and verify $\text{ACE}_1, \text{ACE}_2$.</p>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Numerical Solution</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Convert Load Step to p.u. &amp; Compute Area Bias Factors ($B_i = \frac{1}{R_i} + D_i$):</strong> Because $R$ and $D$ are in p.u. on a $1000\text{ MVA}$ base, convert $+100\text{ MW}$ to $\Delta P_{L2} = 100 / 1000 = +0.10\text{ pu}$.
+              $$\frac{1}{R_1} = \frac{1}{0.05} = 20\text{ pu}, \quad B_1 = 20 + 1.0 = 21.0\text{ pu}; \qquad \frac{1}{R_2} = \frac{1}{0.04} = 25\text{ pu}, \quad B_2 = 25 + 1.5 = 26.5\text{ pu}$$
+              Total system stiffness $= B_1 + B_2 = 21.0 + 26.5 = 47.5\text{ pu}$.</p>
+              <ul>
+                <li><strong>Step 2 &mdash; Steady-State Frequency Drop:</strong> $\Delta\omega_{\text{pu}} = \frac{-\Delta P_{L2}}{B_1 + B_2} = \frac{-0.10}{47.5} = -0.002105\text{ pu}$. Multiply by nominal $50\text{ Hz}$: $\; \Delta f_{\text{ss}} = -0.002105 \times 50 = \mathbf{-0.105\text{ Hz}}$ ($f_{\text{new}} = 49.895\text{ Hz}$).</li>
+                <li><strong>Step 3 &mdash; Tie-Line Power Flow:</strong> $\Delta P_{\text{tie}} = \frac{+\Delta P_{L2} B_1}{B_1 + B_2} = \frac{+0.10 \times 21.0}{47.5} = +0.04421\text{ pu}$. Multiply by $1000\text{ MVA}$: $\mathbf{+44.21\text{ MW}}$ (flowing Area 1 &rarr; Area 2).</li>
+                <li><strong>Step 4 &mdash; Verify ACE Signs:</strong> Area 1 <em>exports</em> $+0.04421\text{ pu}$ ($\Delta P_{\text{net int}_1} = +0.04421$), so $\text{ACE}_1 = -(+0.04421) - 21(-0.002105) = \mathbf{0}$ (Area 1 stays idle). Area 2 <em>imports</em> $0.04421\text{ pu}$, so its net <em>export</em> is $\Delta P_{\text{net int}_2} = -0.04421$: $\text{ACE}_2 = -(-0.04421) - 26.5(-0.002105) = +0.04421 + 0.05579 = \mathbf{+0.10\text{ pu} = +100\text{ MW}}$!</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 9: QUIZ -->
+      <section id="quiz">
+        <h2>9. Interactive Self-Check Quiz</h2>
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <strong style="font-size:1.05rem;">Test Your Controls Mastery</strong>
+            <div style="display:flex;gap:0.6rem;align-items:center;">
+              <span class="quiz-score">Score: 0 / 4</span>
+              <button type="button" class="btn quiz-reset-btn">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">1. Why cannot two parallel generators both use isochronous governors?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Isochronous governors are too slow</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Outputs are undefined and the units fight each other (hunting)</button>
+              <button type="button" class="quiz-option" data-choice="C">C. They cause over-voltage</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> Both flat characteristics try to pull frequency to slightly different references, causing severe load hunting.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">2. In a single-area system with $R = 0.05\text{ pu}$ and $D = 1.0\text{ pu}$, what is the steady-state $\Delta\omega$ for $\Delta P_L = +0.21\text{ pu}$?</div>
+            <div class="quiz-diagram">
+              <svg viewBox="0 0 320 55" role="img" aria-label="Single-area steady-state block">
+                <rect x="20" y="12" width="280" height="32" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)"/>
+                <text x="160" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">&Delta;PL = +0.21 pu | R = 0.05 | D = 1.0</text>
+              </svg>
+            </div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. $-0.01\text{ pu}$</button>
+              <button type="button" class="quiz-option" data-choice="B">B. $+0.01\text{ pu}$</button>
+              <button type="button" class="quiz-option" data-choice="C">C. $-0.02\text{ pu}$</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> $\Delta\omega = -0.21 / (1/0.05 + 1.0) = -0.21 / 21 = -0.01\text{ pu}$.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="C">
+            <div class="quiz-prompt">3. For tie-line bias control, what should the frequency bias factor $B_i$ be set equal to?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. $R_i + D_i$</button>
+              <button type="button" class="quiz-option" data-choice="B">B. $M_i s + D_i$</button>
+              <button type="button" class="quiz-option" data-choice="C">C. $\frac{1}{R_i} + D_i$</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (C):</strong> Setting $B_i = \frac{1}{R_i} + D_i$ makes the remote area's ACE identically zero during primary response.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">4. When does Under-Frequency Load Shedding (UFLS) operate?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. When lost generation exceeds available spinning reserve</button>
+              <button type="button" class="quiz-option" data-choice="B">B. During normal small load variations</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Only when a tie line is lightly loaded</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> UFLS is the last line of defense when governors and AGC lack enough spinning reserve to stop frequency collapse.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a class="btn" href="02_Load_Flow_Analysis.html">&larr; Module 02: Load Flow</a>
+        <a class="btn btn-primary" href="04_HVDC_Transmission.html">Next: Module 04 HVDC &rarr;</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

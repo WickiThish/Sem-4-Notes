@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('ee2202-color-scheme')??'light dark';}catch(e){}</script>
+  <title>Module 01: Fault Analysis — EE2202 Power Systems II</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study-common.css">
+  <script defer src="study-common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="00_EE2202_Study_Hub.html">
+      <span class="brand-tag">EE2202</span>
+      <span>Power Systems II</span>
+    </a>
+    <nav class="nav-links" aria-label="Module Navigation">
+      <a href="00_EE2202_Study_Hub.html">Hub</a>
+      <a href="01_Fault_Analysis.html" class="active">01 Faults</a>
+      <a href="02_Load_Flow_Analysis.html">02 Load Flow</a>
+      <a href="03_Power_Systems_Controls.html">03 Controls</a>
+      <a href="04_HVDC_Transmission.html">04 HVDC</a>
+      <a href="05_Generation_Planning.html">05 Planning</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        <span class="icon-moon">&#9790; Dark</span>
+        <span class="icon-sun">&#9728; Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="sidebar-title">Module 01 Contents</p>
+      <ul class="toc-list">
+        <li><a href="#per-unit">1. Per-Unit Systems &amp; Why It Works</a></li>
+        <li><a href="#symmetrical-faults">2. Symmetrical (3&phi;) Faults</a></li>
+        <li><a href="#symmetrical-components">3. Symmetrical Components</a></li>
+        <li><a href="#sequence-networks">4. Sequence Impedances &amp; Xfmrs</a></li>
+        <li><a href="#unsymmetrical-faults">5. Unsymmetrical Faults</a></li>
+        <li><a href="#exam-traps">6. Common Exam Traps</a></li>
+        <li><a href="#quiz">7. Self-Check Quiz</a></li>
+      </ul>
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary" data-toggle-all aria-expanded="false">
+          <span class="label-expand">Expand All Solutions</span>
+          <span class="label-collapse">Collapse All Solutions</span>
+        </button>
+        <a class="btn" href="00_EE2202_Study_Hub.html">&larr; Back to Hub</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="offline-notice">Offline mode detected: KaTeX math rendering requires internet, but all SVG diagrams, solutions, and quizzes work offline.</div>
+
+      <section class="hero">
+        <div class="hero-meta">
+          <span class="pill pill-accent">Module 01 &bull; Visual Textbook</span>
+          <span class="pill">Exam Weight: 30 Marks (Q1)</span>
+          <span class="pill">15 Visual Diagrams &bull; 6 Worked Examples</span>
+        </div>
+        <h1>Fault Analysis &amp; Per-Unit Systems</h1>
+        <p>A self-contained deep-understanding guide: why faults behave the way they do, why the per-unit system erases transformers, why symmetrical components decouple unbalanced grids, and full visual walkthroughs of every lecture &amp; past-paper problem (2024, 2025, 2026 Q1).</p>
+      </section>
+
+      <!-- SECTION 1: PER-UNIT -->
+      <section id="per-unit">
+        <h2>1. Why Fault Analysis &amp; Per-Unit Systems <span class="badge-past">2024 Q1a(i)</span><span class="badge-past">2025 Q1a(i)</span><span class="badge-past">2026 Q1a(i)</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Transformers Create a Headache in Ohms (and How p.u. Fixes It)</div>
+          <p>In a real power grid, a 11 kV generator feeds a 132 kV transmission line, which steps down to 33 kV and 400 V. If you work in actual Ohms ($\Omega$), you cannot simply add $Z_{\text{line}}$ to $Z_{\text{gen}}$—every time you cross a transformer with turns ratio $a = V_1/V_2$, impedances scale by $a^2$ (e.g., $(132/11)^2 = 144\times$!). Tracking $a^2$ across ten transformers is an error-prone nightmare.</p>
+          <p style="margin:0;"><strong>The Per-Unit Trick:</strong> Instead of measuring voltage in Volts, we measure it as a <em>fraction of the local zone's rated voltage</em> ($V_{\text{base}}$). Because we choose $V_{\text{base,1}} / V_{\text{base,2}} = a$ across every transformer, $1.0\text{ pu}$ on the 11 kV side <strong>equals</strong> $1.0\text{ pu}$ on the 132 kV side! The ideal transformer turns ratio becomes $1:1$ and vanishes completely, leaving only the transformer's tiny leakage reactance $jX_t$.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Importance of Fault Analysis (Exam Points)</h3>
+            <ul>
+              <li><strong>Circuit Breaker Selection:</strong> Calculates maximum short-circuit interrupting current so breakers can extinguish the arc safely.</li>
+              <li><strong>Protective Relay Coordination:</strong> Sets pickup thresholds and grading times so only the faulted section trips.</li>
+              <li><strong>Thermal &amp; Mechanical Design:</strong> Ensures busbars and cables survive $I^2Rt$ heating and magnetic crushing forces.</li>
+              <li><strong>Voltage Dip Assessment:</strong> Predicts voltage depression at healthy buses during a fault.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Why Use Per-Unit Modeling? (Exam Points)</h3>
+            <ul>
+              <li><strong>Eliminates Ideal Transformers:</strong> Multi-voltage networks merge into one single-voltage-level circuit.</li>
+              <li><strong>Narrow, Predictable Values:</strong> Equipment impedances fall in tight bands (e.g., $0.05\text{–}0.25\text{ pu}$) regardless of MVA/kV size, making mistakes obvious.</li>
+              <li><strong>$1\phi$ &amp; $3\phi$ Equivalence:</strong> $\sqrt{3}$ factors disappear in p.u. ($S_{\text{pu}} = V_{\text{pu}} I_{\text{pu}}^*$).</li>
+              <li><strong>No $\text{Y}/\Delta$ Winding Headache:</strong> Per-unit positive/negative impedances are identical whether windings are Star or Delta.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">Core Per-Unit Equations &amp; 3-Line Base Conversion Proof</div>
+          <p>$$A_{\text{pu}} = \frac{A_{\text{actual}}}{A_{\text{base}}}, \qquad I_{\text{base}} = \frac{S_{\text{base}}}{\sqrt{3}\,V_{\text{base}}}, \qquad Z_{\text{base}} = \frac{V_{\text{base}}^2}{S_{\text{base}}}$$</p>
+          <p><strong>Where does the Base Conversion Formula come from?</strong> An equipment's physical impedance in Ohms ($Z_{\text{actual}}$) never changes when you change your paper base:</p>
+          <p>$$Z_{\text{actual}} = Z_{\text{pu,old}} Z_{\text{base,old}} = Z_{\text{pu,new}} Z_{\text{base,new}} \implies Z_{\text{pu,new}} = Z_{\text{pu,old}} \frac{Z_{\text{base,old}}}{Z_{\text{base,new}}} = Z_{\text{pu,old}} \frac{V_{\text{old}}^2 / S_{\text{old}}}{V_{\text{new}}^2 / S_{\text{new}}}$$</p>
+          <p style="margin:0;">$$\boxed{Z_{\text{pu,new}} = Z_{\text{pu,old}} \left(\frac{S_{\text{new}}}{S_{\text{old}}}\right)\left(\frac{V_{\text{old}}}{V_{\text{new}}}\right)^2}$$</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 175" role="img" aria-label="Per-unit transformer simplification and voltage base zones">
+            <rect x="20" y="20" width="330" height="130" rx="8" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="185" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Actual System (Two Voltage Zones)</text>
+            <circle cx="70" cy="95" r="22" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="70" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">~</text>
+            <line x1="92" y1="95" x2="155" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="170" cy="95" r="15" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <circle cx="190" cy="95" r="15" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="180" y="70" text-anchor="middle" font-size="11" fill="var(--svg-accent)">11 / 66 kV</text>
+            <line x1="205" y1="95" x2="325" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="120" y="132" text-anchor="middle" font-size="11" fill="var(--text-muted)">Vbase1 = 11 kV</text>
+            <text x="275" y="132" text-anchor="middle" font-size="11" fill="var(--text-muted)">Vbase2 = 66 kV</text>
+
+            <text x="380" y="96" text-anchor="middle" font-size="22" font-weight="800" fill="var(--svg-accent)">&rArr;</text>
+
+            <rect x="410" y="20" width="330" height="130" rx="8" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="575" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Per-Unit Equivalent (No Ideal Transformer)</text>
+            <circle cx="460" cy="95" r="22" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="460" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">1&ang;0&deg;</text>
+            <line x1="482" y1="95" x2="520" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="520" y="83" width="48" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="544" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">jXg</text>
+            <line x1="568" y1="95" x2="600" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="600" y="83" width="48" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="624" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">jXt</text>
+            <line x1="648" y1="95" x2="715" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="575" y="132" text-anchor="middle" font-size="11" fill="var(--text-muted)">Common Sbase across whole network</text>
+          </svg>
+          <div class="diagram-caption">SVG 1.1: Matching $V_{\text{base}}$ to the transformer's turns ratio eliminates the ideal transformer in p.u.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SYMMETRICAL FAULTS -->
+      <section id="symmetrical-faults">
+        <h2>2. Symmetrical (3-Phase) Faults <span class="badge-past">2024 Q1a(ii)</span><span class="badge-past">2025 Q1a(ii)</span><span class="badge-past">2026 Q1a-b</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Fault Currents Are Huge and Lag by $\approx 90^\circ$</div>
+          <p>In normal operation, current is limited by the large resistive/inductive consumer load ($Z_{\text{load}} \approx 1.0\text{ pu}$). When a 3-phase short circuit strikes, that high-impedance load is completely <strong>bypassed</strong>. The only thing holding back the generator's $1.0\text{ pu}$ EMF is the tiny internal reactance of generators, transformers, and lines ($jX_{\text{eq}} \approx j0.05\text{–}j0.20\text{ pu}$). By Ohm's law, $I_F = 1\angle 0^\circ / j0.10 = \mathbf{10\angle -90^\circ\text{ pu}}$—ten times normal current, lagging voltage by $90^\circ$ because $R \ll X$!</p>
+          <p style="margin:0;"><strong>Why can we neglect pre-fault load current?</strong> Because load current ($I_L \approx 1\angle 0^\circ$) and fault current ($I_F \approx 10\angle -90^\circ$) are $90^\circ$ out of phase! Their vector sum is $\sqrt{1^2 + 10^2} = 10.05\text{ pu}$—less than $0.5\%$ difference, so neglecting $I_L$ saves huge effort with virtually zero error.</p>
+        </div>
+
+        <div class="callout intuition">
+          <div class="callout-title">Standard Fault Calculation Assumptions <span class="badge-past">2026 Q1d(i)</span></div>
+          <ol style="margin:0;">
+            <li>All resistances ($R$), shunt capacitances, and transformer magnetizing currents ($X_m, R_c$) are neglected (purely inductive $jX$ network).</li>
+            <li>Pre-fault load currents are neglected ($I_F \gg I_{\text{load}}$).</li>
+            <li>All pre-fault generator/bus voltages are assumed equal to $1.0\angle 0^\circ\text{ pu}$.</li>
+            <li>For symmetrical 3&phi; faults, the network remains balanced, so only a single-phase positive-sequence equivalent is solved.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Delta &harr; Wye ($\Delta \leftrightarrow \text{Y}$) Impedance Conversion</h3>
+          <div class="grid-2" style="align-items:center;">
+            <div>
+              <p><strong>Delta to Wye ($\Delta \to \text{Y}$):</strong> Each star branch = product of the two adjacent delta sides divided by the sum of all three delta sides:</p>
+              <p>$$Z_1 = \frac{Z_a Z_b}{Z_a + Z_b + Z_c}, \quad Z_2 = \frac{Z_b Z_c}{Z_a + Z_b + Z_c}, \quad Z_3 = \frac{Z_a Z_c}{Z_a + Z_b + Z_c}$$</p>
+              <p style="margin:0;"><strong>Wye to Delta ($\text{Y} \to \Delta$):</strong> $Z_a = \frac{Z_1 Z_2 + Z_2 Z_3 + Z_3 Z_1}{Z_2}$, etc.</p>
+            </div>
+            <div class="diagram-box" style="margin:0;">
+              <svg viewBox="0 0 300 150" role="img" aria-label="Delta to Wye transformation">
+                <polygon points="80,25 25,120 135,120" fill="none" stroke="var(--svg-stroke)" stroke-width="2"/>
+                <text x="42" y="70" font-size="12" font-weight="700" fill="var(--svg-accent)">Za</text>
+                <text x="115" y="70" font-size="12" font-weight="700" fill="var(--svg-accent)">Zb</text>
+                <text x="80" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-accent)">Zc</text>
+                <text x="160" y="85" font-size="18" font-weight="800" fill="var(--text)">&harr;</text>
+                <line x1="230" y1="25" x2="230" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+                <line x1="230" y1="85" x2="185" y2="125" stroke="var(--svg-stroke)" stroke-width="2"/>
+                <line x1="230" y1="85" x2="275" y2="125" stroke="var(--svg-stroke)" stroke-width="2"/>
+                <text x="242" y="55" font-size="12" font-weight="700" fill="var(--success)">Z1</text>
+                <text x="195" y="102" font-size="12" font-weight="700" fill="var(--success)">Z3</text>
+                <text x="255" y="102" font-size="12" font-weight="700" fill="var(--success)">Z2</text>
+              </svg>
+              <div class="diagram-caption">SVG 1.2: $\Delta \leftrightarrow \text{Y}$ transformation</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worked Example 1: Lecture Symmetrical Fault -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 1 (Lecture): Balanced 3&phi; Ring Network</span>
+            <span class="pill">Symmetrical fault example.pdf</span>
+          </div>
+          <p>Two generators $G_1$ (100 MVA, 15%) and $G_2$ (50 MVA, 15%) feed a 33 kV delta-connected bus ring with reactances $X_1 = j2.5\,\Omega$ (Bus 1&ndash;2), $X_2 = j2.0\,\Omega$ (Bus 2&ndash;3), and $X_3 = j1.5\,\Omega$ (Bus 1&ndash;3). A balanced 3&phi; fault occurs at Bus 3. Find the fault current in p.u. and Amperes.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 680 185" role="img" aria-label="Problem setup for Lecture Symmetrical Fault Ring Example">
+              <circle cx="110" cy="40" r="20" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="110" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">G1</text>
+              <text x="110" y="14" text-anchor="middle" font-size="10" fill="var(--text-muted)">100 MVA, 15%</text>
+              <line x1="110" y1="60" x2="110" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+
+              <circle cx="380" cy="40" r="20" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="380" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">G2</text>
+              <text x="380" y="14" text-anchor="middle" font-size="10" fill="var(--text-muted)">50 MVA, 15%</text>
+              <line x1="380" y1="60" x2="380" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+
+              <!-- Bus 1, 2, 3 -->
+              <line x1="75" y1="95" x2="145" y2="95" stroke="var(--svg-stroke)" stroke-width="3.5"/>
+              <text x="60" y="99" font-size="11" font-weight="700" fill="var(--text)">Bus 1</text>
+              <line x1="345" y1="95" x2="415" y2="95" stroke="var(--svg-stroke)" stroke-width="3.5"/>
+              <text x="430" y="99" font-size="11" font-weight="700" fill="var(--text)">Bus 2</text>
+
+              <!-- X1 between Bus 1 and Bus 2 -->
+              <line x1="145" y1="95" x2="210" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <rect x="210" y="84" width="70" height="22" rx="4" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+              <text x="245" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">X1 = j2.5&Omega;</text>
+              <line x1="280" y1="95" x2="345" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+
+              <!-- Triangle down to Bus 3 -->
+              <line x1="110" y1="95" x2="245" y2="155" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="155" y="138" font-size="10" font-weight="700" fill="var(--svg-accent)">X3 = j1.5&Omega;</text>
+              <line x1="380" y1="95" x2="245" y2="155" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="335" y="138" font-size="10" font-weight="700" fill="var(--svg-accent)">X2 = j2.0&Omega;</text>
+
+              <line x1="205" y1="155" x2="285" y2="155" stroke="var(--svg-stroke)" stroke-width="3.5"/>
+              <text x="180" y="159" font-size="11" font-weight="700" fill="var(--text)">Bus 3</text>
+              <line x1="295" y1="155" x2="340" y2="155" stroke="var(--danger)" stroke-width="2.5"/>
+              <text x="395" y="159" font-size="11" font-weight="800" fill="var(--danger)">3&phi; Fault (33 kV)</text>
+            </svg>
+            <div class="diagram-caption">SVG 1.3: Problem setup for Worked Example 1 (33 kV delta-ring network).</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Solution + Visual Reduction Chain</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Choose Common Base:</strong> Let $S_{\text{base}} = 100\text{ MVA}$ (chosen to match $G_1$, so $G_1$ needs zero conversion) and $V_{\text{base}} = 33\text{ kV}$ (matching the ring voltage).</p>
+              <p><em>Why compute $Z_{\text{base}}$ and $I_{\text{base}}$?</em> The ring impedances are given in Ohms, so we need $Z_{\text{base}}$ to convert them to p.u., and we need $I_{\text{base}}$ at the very end to convert p.u. fault current back to Amperes:
+              $$Z_{\text{base}} = \frac{(33\times 10^3)^2}{100\times 10^6} = 10.89\,\Omega, \qquad I_{\text{base}} = \frac{100\times 10^6}{\sqrt{3}\times 33\times 10^3} = 1749.55\text{ A}$$</p>
+              <p><strong>Step 2 &mdash; Convert All Reactances to Common Base:</strong></p>
+              <ul>
+                <li><strong>$G_1$:</strong> Already on $100\text{ MVA}$ base $\implies X_{g1} = j0.15\text{ pu}$.</li>
+                <li><strong>$G_2$:</strong> Rated $15\%$ ($0.15\text{ pu}$) on its own $50\text{ MVA}$ base. Using $Z_{\text{new}} = Z_{\text{old}}(S_{\text{new}}/S_{\text{old}})$ (same $V$, so $(V_{\text{old}}/V_{\text{new}})^2 = 1$):
+                $$X_{g2} = j0.15 \times \frac{100}{50} = j0.30\text{ pu}$$</li>
+                <li><strong>Ring branches (Ohms &rarr; p.u.):</strong> Divide each reactance in Ohms by $Z_{\text{base}} = 10.89\,\Omega$:
+                $$X_1 = \frac{j2.5}{10.89} = j0.23\text{ pu}, \qquad X_2 = \frac{j2.0}{10.89} = j0.18\text{ pu}, \qquad X_3 = \frac{j1.5}{10.89} = j0.14\text{ pu}$$</li>
+              </ul>
+              <p><strong>Step 3 &mdash; $\Delta \to \text{Y}$ Conversion of Ring:</strong> <em>Why?</em> The 3 ring branches ($X_1, X_2, X_3$) form a closed triangle that is neither in series nor in parallel with $G_1$ and $G_2$. Converting $\Delta \to \text{Y}$ turns the triangle into a 3-legged star whose legs sit directly in series with $G_1$, $G_2$, and the fault at Bus 3! First find the delta sum: $j(0.23 + 0.18 + 0.14) = j0.55\text{ pu}$. Each star leg = (product of two adjacent delta sides) / (delta sum):</p>
+              <ul>
+                <li>Leg to Bus 3 (between $X_2, X_3$): $\; Z_{\text{bus3}} = \frac{j0.14 \times j0.18}{j0.55} = j\frac{0.0252}{0.55} = j0.046\text{ pu}$</li>
+                <li>Leg to Bus 1 (between $X_1, X_3$): $\; Z_{\text{bus1}} = \frac{j0.23 \times j0.14}{j0.55} = j\frac{0.0322}{0.55} = j0.058\text{ pu}$</li>
+                <li>Leg to Bus 2 (between $X_1, X_2$): $\; Z_{\text{bus2}} = \frac{j0.23 \times j0.18}{j0.55} = j\frac{0.0414}{0.55} = j0.075\text{ pu}$</li>
+              </ul>
+              <div class="diagram-box">
+                <svg viewBox="0 0 740 155" role="img" aria-label="Visual reduction chain from Delta-ring to Y to Thevenin equivalent">
+                  <!-- Stage 1: Delta -->
+                  <rect x="10" y="10" width="215" height="135" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="117" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">1. Per-Unit &Delta; Ring</text>
+                  <line x1="60" y1="55" x2="175" y2="55" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <line x1="60" y1="55" x2="117" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <line x1="175" y1="55" x2="117" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="117" y="48" text-anchor="middle" font-size="10" fill="var(--text)">j0.23</text>
+                  <text x="72" y="96" font-size="10" fill="var(--text)">j0.14</text>
+                  <text x="148" y="96" font-size="10" fill="var(--text)">j0.18</text>
+                  <text x="45" y="50" font-size="9" fill="var(--text-muted)">j0.15</text>
+                  <text x="178" y="50" font-size="9" fill="var(--text-muted)">j0.30</text>
+
+                  <text x="242" y="82" font-size="18" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+                  <!-- Stage 2: Y -->
+                  <rect x="260" y="10" width="225" height="135" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="372" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">2. &Delta; &rarr; Y + Generators</text>
+                  <line x1="300" y1="55" x2="372" y2="82" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <line x1="445" y1="55" x2="372" y2="82" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <line x1="372" y1="82" x2="372" y2="128" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="328" y="62" text-anchor="middle" font-size="9" fill="var(--text)">j0.15+j0.058</text>
+                  <text x="418" y="62" text-anchor="middle" font-size="9" fill="var(--text)">j0.30+j0.075</text>
+                  <text x="398" y="112" font-size="10" font-weight="700" fill="var(--success)">j0.046</text>
+
+                  <text x="502" y="82" font-size="18" font-weight="800" fill="var(--svg-accent)">&rarr;</text>
+
+                  <!-- Stage 3: Thevenin -->
+                  <rect x="520" y="10" width="210" height="135" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="625" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">3. Final Thevenin</text>
+                  <circle cx="560" cy="82" r="16" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="560" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">1&ang;0&deg;</text>
+                  <line x1="576" y1="82" x2="605" y2="82" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <rect x="605" y="70" width="52" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+                  <text x="631" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">j0.18</text>
+                  <line x1="657" y1="82" x2="695" y2="82" stroke="var(--danger)" stroke-width="2"/>
+                  <line x1="695" y1="82" x2="695" y2="115" stroke="var(--danger)" stroke-width="2"/>
+                  <text x="695" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger)">IF=5.56pu</text>
+                </svg>
+                <div class="diagram-caption">SVG 1.4: Three-stage reduction from per-unit $\Delta$-ring to final Thevenin circuit.</div>
+              </div>
+              <p><strong>Step 4 &mdash; Combine Parallel Branches &amp; Solve:</strong> $G_1$ is in series with $Z_{\text{bus1}}$ ($j0.15 + j0.058 = j0.208$), and $G_2$ is in series with $Z_{\text{bus2}}$ ($j0.30 + j0.075 = j0.375$). Because both generators share the same $1\angle 0^\circ$ reference bus, those two branches are in <strong>parallel</strong>, and their combination is in <strong>series</strong> with $Z_{\text{bus3}} = j0.046$ leading to the fault:
+              $$Z_{\text{eq}} = \left(\frac{0.208 \times 0.375}{0.208 + 0.375}\right)j + j0.046 = j0.134 + j0.046 = j0.18\text{ pu}$$
+              Since $1/j = -j = 1\angle -90^\circ$, dividing $1\angle 0^\circ$ by $j0.18$ gives:
+              $$I_{F,\text{pu}} = \frac{1\angle 0^\circ}{j0.18} = 5.56\angle -90^\circ\text{ pu}, \qquad I_{F,\text{actual}} = 5.5556 \times 1749.55 = \mathbf{9719.7\text{ A} \approx 9.72\text{ kA}}$$</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Worked Example 2: 2024 & 2025 Q1a(ii) -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 2 (Past Papers): 3-Generator + 2-Reactor System</span>
+            <span><span class="badge-past">2024 Q1a(ii)</span><span class="badge-past">2025 Q1a(ii)</span></span>
+          </div>
+          <p>Three 11 kV generators are connected through busbar reactors $X_1$ (10 MVA, 5%) and $X_2$ (8 MVA, 4%): $G_1$ = 10 MVA, 10%; $G_2$ = 20 MVA, 15%; $G_3$ = 20 MVA, 15%. Determine the 3&phi; fault current when the fault occurs at <strong>(A) Bus 1 (Jan 2024)</strong> and <strong>(B) Bus 2 (Feb 2025)</strong>.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 700 185" role="img" aria-label="Three generator two reactor fault circuit">
+              <circle cx="120" cy="42" r="22" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="120" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">G1</text>
+              <text x="120" y="14" text-anchor="middle" font-size="11" fill="var(--text-muted)">10 MVA, 10% (j0.20)</text>
+              <circle cx="350" cy="42" r="22" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="350" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">G2</text>
+              <text x="350" y="14" text-anchor="middle" font-size="11" fill="var(--text-muted)">20 MVA, 15% (j0.15)</text>
+              <circle cx="580" cy="42" r="22" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="580" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">G3</text>
+              <text x="580" y="14" text-anchor="middle" font-size="11" fill="var(--text-muted)">20 MVA, 15% (j0.15)</text>
+              <line x1="120" y1="64" x2="120" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="350" y1="64" x2="350" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="580" y1="64" x2="580" y2="115" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="70" y1="115" x2="195" y2="115" stroke="var(--svg-stroke)" stroke-width="3"/>
+              <rect x="195" y="103" width="60" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="225" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">X1=j0.10</text>
+              <line x1="255" y1="115" x2="435" y2="115" stroke="var(--svg-stroke)" stroke-width="3"/>
+              <rect x="435" y="103" width="60" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="465" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">X2=j0.10</text>
+              <line x1="495" y1="115" x2="630" y2="115" stroke="var(--svg-stroke)" stroke-width="3"/>
+              <line x1="145" y1="115" x2="145" y2="165" stroke="var(--danger)" stroke-width="2.5"/>
+              <text x="145" y="180" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">Fault A (2024)</text>
+              <line x1="375" y1="115" x2="375" y2="165" stroke="var(--warn)" stroke-width="2.5"/>
+              <text x="375" y="180" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Fault B (2025)</text>
+            </svg>
+            <div class="diagram-caption">SVG 1.5: 3-Generator + 2-Reactor setup (reactances shown on 20 MVA base).</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Solution + Reduced Circuits (2024 &amp; 2025)</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Choose Common Base:</strong> Pick $S_{\text{base}} = 20\text{ MVA}$ (matches both $G_2$ and $G_3$, saving two conversions!) and $V_{\text{base}} = 11\text{ kV}$ (all equipment is at 11 kV, so $(V_{\text{old}}/V_{\text{new}})^2 = 1$ everywhere).
+              $$I_{\text{base}} = \frac{S_{\text{base}}}{\sqrt{3}\,V_{\text{base}}} = \frac{20\times 10^6}{\sqrt{3}\times 11\times 10^3} = 1049.73\text{ A}$$</p>
+              <p><strong>Step 2 &mdash; Base Conversions (using $X_{\text{new}} = X_{\text{old}} \times \frac{S_{\text{base}}}{S_{\text{old}}}$):</strong></p>
+              <ul>
+                <li>$X_{g1} = 0.10 \times \frac{20}{10} = j0.20\text{ pu}$, $\quad X_{g2} = j0.15\text{ pu}$, $\quad X_{g3} = j0.15\text{ pu}$</li>
+                <li>$X_1 = 0.05 \times \frac{20}{10} = j0.10\text{ pu}$, $\quad X_2 = 0.04 \times \frac{20}{8} = j0.10\text{ pu}$</li>
+              </ul>
+              <p><strong>Step 3 &mdash; Network Reduction (Why each branch combines this way):</strong> All three generator EMFs ($1\angle 0^\circ$) tie together at the common reference bus.</p>
+              <ul>
+                <li><strong>For 2024 (Fault at Bus 1):</strong> Reduce from the far right ($G_3$) inward toward Bus 1. $G_3$ and $X_2$ carry the same current in series ($j0.15 + j0.10 = j0.25$). That branch sits in parallel with $G_2$ ($j0.25 \parallel j0.15 = j\frac{0.25\times 0.15}{0.25+0.15} = j0.09375$). Adding $X_1$ in series gives $j0.09375 + j0.10 = j0.19375$, which sits in parallel with $G_1 = j0.20$: $Z_{\text{eq}} = j\frac{0.20 \times 0.19375}{0.20 + 0.19375} = j0.09841\text{ pu}$.</li>
+                <li><strong>For 2025 (Fault at Bus 2):</strong> Looking from Bus 2, there are 3 completely independent paths straight back to the reference bus: $(G_1+X_1) = j0.30$, $G_2 = j0.15$, and $(G_3+X_2) = j0.25$. Adding their reciprocals: $\frac{1}{0.30} + \frac{1}{0.15} + \frac{1}{0.25} = 3.333 + 6.667 + 4.000 = 14.00 \implies Z_{\text{eq}} = j\frac{1}{14.00} = j0.07143\text{ pu}$.</li>
+              </ul>
+
+              <div class="diagram-box">
+                <svg viewBox="0 0 740 150" role="img" aria-label="Reduced equivalent reactance networks for 2024 Fault A and 2025 Fault B">
+                  <rect x="10" y="10" width="350" height="130" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="185" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">2024 Fault at Bus 1 (Looking from F_A)</text>
+                  <text x="185" y="54" text-anchor="middle" font-size="11" fill="var(--text)">G1 (j0.20)  ||  [ X1 (j0.10) + (G2 j0.15 || (X2+G3 j0.25)) ]</text>
+                  <text x="185" y="80" text-anchor="middle" font-size="11" fill="var(--svg-accent)">j0.15 || j0.25 = j0.09375  &rarr;  + j0.10 = j0.19375</text>
+                  <text x="185" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Zeq = j0.20 || j0.19375 = j0.09841 pu</text>
+                  <text x="185" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">IF = 10.161 pu = 10,667 A (10.67 kA)</text>
+
+                  <rect x="380" y="10" width="350" height="130" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="555" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">2025 Fault at Bus 2 (Looking from F_B)</text>
+                  <text x="555" y="54" text-anchor="middle" font-size="11" fill="var(--text)">3 Parallel Paths: (G1+X1) || (G2) || (G3+X2)</text>
+                  <text x="555" y="80" text-anchor="middle" font-size="11" fill="var(--svg-accent)">j0.30  ||  j0.15  ||  j0.25</text>
+                  <text x="555" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1/Zeq = 1/0.30 + 1/0.15 + 1/0.25 = 14.0 &rarr; Zeq = j0.07143 pu</text>
+                  <text x="555" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">IF = 14.00 pu = 14,696 A (14.70 kA)</text>
+                </svg>
+                <div class="diagram-caption">SVG 1.6: Why Bus 2 fault current (14.70 kA) is higher than Bus 1 (10.67 kA)—less reactor impedance sits in the path of G2.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Worked Example 3: 2026 Q1a(ii) & Q1b -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 3 (March 2026): Transformer Base &amp; Generating Station Faults</span>
+            <span class="badge-past">2026 Q1a(ii) &amp; Q1b</span>
+          </div>
+          <p><strong>(a)</strong> A 2500 kVA, 10% generator feeds a 1000 kVA, 5% (11/66 kV) transformer. Find the transformer reactance on the generator base.<br>
+          <strong>(b)</strong> A generating station has two 10,000 kVA (12%) generators A &amp; B, one 5,000 kVA (18%) generator C, and three 5,000 kVA (5%) step-up transformers connected to the busbar. Find the p.u. fault current for a 3&phi; fault at $F_1$ (on the busbar) and $F_2$ (on the HV side of one transformer).</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 740 190" role="img" aria-label="March 2026 Q1a and Q1b Figure 1 and Figure 2 setups">
+              <!-- Left: Fig 1 -->
+              <rect x="10" y="10" width="235" height="170" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+              <text x="127" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">2026 Fig. 1 (Part a-ii)</text>
+              <circle cx="55" cy="95" r="20" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="55" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">~</text>
+              <text x="55" y="132" text-anchor="middle" font-size="10" fill="var(--text-muted)">2500 kVA, 10%</text>
+              <line x1="75" y1="95" x2="115" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <circle cx="128" cy="95" r="13" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+              <circle cx="144" cy="95" r="13" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="136" y="72" text-anchor="middle" font-size="9" fill="var(--svg-accent)">11/66 kV</text>
+              <text x="136" y="132" text-anchor="middle" font-size="10" fill="var(--text-muted)">1000 kVA, 5%</text>
+              <line x1="157" y1="95" x2="220" y2="95" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="195" y="85" text-anchor="middle" font-size="9" fill="var(--text)">66 kV Line</text>
+
+              <!-- Right: Fig 2 -->
+              <rect x="265" y="10" width="465" height="170" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+              <text x="497" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">2026 Fig. 2 (Part b)</text>
+              <circle cx="340" cy="60" r="16" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="340" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">A</text>
+              <text x="340" y="40" text-anchor="middle" font-size="9" fill="var(--text-muted)">10 MVA, 12%</text>
+              <circle cx="495" cy="60" r="16" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="495" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">B</text>
+              <text x="495" y="40" text-anchor="middle" font-size="9" fill="var(--text-muted)">10 MVA, 12%</text>
+              <circle cx="650" cy="60" r="16" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="650" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">C</text>
+              <text x="650" y="40" text-anchor="middle" font-size="9" fill="var(--text-muted)">5 MVA, 18%</text>
+
+              <line x1="340" y1="76" x2="340" y2="105" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="495" y1="76" x2="495" y2="105" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="650" y1="76" x2="650" y2="105" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <line x1="295" y1="105" x2="695" y2="105" stroke="var(--svg-stroke)" stroke-width="3.5"/>
+
+              <!-- F1 -->
+              <line x1="415" y1="105" x2="415" y2="132" stroke="var(--danger)" stroke-width="2"/>
+              <text x="430" y="124" font-size="10" font-weight="800" fill="var(--danger)">F1</text>
+
+              <!-- 3 Transformers -->
+              <rect x="315" y="122" width="50" height="20" rx="3" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+              <text x="340" y="136" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-accent)">5MVA 5%</text>
+              <line x1="340" y1="105" x2="340" y2="122" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <line x1="340" y1="142" x2="340" y2="165" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="358" y="162" font-size="10" font-weight="800" fill="var(--warn)">F2</text>
+
+              <rect x="470" y="122" width="50" height="20" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="495" y="136" text-anchor="middle" font-size="9" fill="var(--text-muted)">5MVA 5%</text>
+              <line x1="495" y1="105" x2="495" y2="122" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+
+              <rect x="625" y="122" width="50" height="20" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="650" y="136" text-anchor="middle" font-size="9" fill="var(--text-muted)">5MVA 5%</text>
+              <line x1="650" y1="105" x2="650" y2="122" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            </svg>
+            <div class="diagram-caption">SVG 1.7: March 2026 Q1a(ii) and Q1b network diagrams.</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Solution + Equivalent Circuit Insight</span></summary>
+            <div class="solution-body">
+              <p><strong>Part (a):</strong> <em>Why $(V_{\text{old}}/V_{\text{new}})^2 = 1$?</em> The transformer's primary rating ($11\text{ kV}$) matches the generator's voltage zone, so only the MVA base changes from $1000\text{ kVA}$ to $2500\text{ kVA}$:
+              $$X_{t,\text{new}} = X_{t,\text{old}} \times \frac{S_{\text{new}}}{S_{\text{old}}} = 0.05 \times \frac{2500}{1000} = \mathbf{0.125\text{ pu} \; (12.5\%)}$$</p>
+              <p><strong>Part (b):</strong> Choose $S_{\text{base}} = 10,000\text{ kVA} = 10\text{ MVA}$ (matches Generators A and B; always state your chosen base!). Convert C and each transformer using $X_{\text{new}} = X_{\text{old}} \times (10\text{ MVA} / S_{\text{old}})$:</p>
+              <ul>
+                <li>$X_A = j0.12\text{ pu}$, $\quad X_B = j0.12\text{ pu}$, $\quad X_C = j0.18 \times \frac{10}{5} = j0.36\text{ pu}$, $\quad X_T = j0.05 \times \frac{10}{5} = j0.10\text{ pu}$</li>
+              </ul>
+              <div class="diagram-box">
+                <svg viewBox="0 0 620 120" role="img" aria-label="Why open-ended transformers drop out at F2">
+                  <circle cx="50" cy="60" r="16" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <text x="50" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">1&ang;0&deg;</text>
+                  <line x1="66" y1="60" x2="105" y2="60" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <rect x="105" y="45" width="145" height="30" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+                  <text x="177" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">Xbus = j0.12||j0.12||j0.36</text>
+                  <line x1="250" y1="60" x2="320" y2="60" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <line x1="285" y1="60" x2="285" y2="95" stroke="var(--danger)" stroke-width="2"/>
+                  <text x="285" y="110" text-anchor="middle" font-size="10" font-weight="800" fill="var(--danger)">F1 (Xbus=j0.05143)</text>
+                  <rect x="320" y="45" width="90" height="30" rx="5" fill="var(--surface-alt)" stroke="var(--warn)" stroke-width="2"/>
+                  <text x="365" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="var(--warn)">XT = j0.10</text>
+                  <line x1="410" y1="60" x2="460" y2="60" stroke="var(--warn)" stroke-width="2"/>
+                  <text x="485" y="64" font-size="10" font-weight="800" fill="var(--warn)">F2 (Total j0.15143)</text>
+                  <text x="485" y="95" font-size="9" fill="var(--text-muted)">Other 2 xfmrs are open-ended &rarr; 0 current!</text>
+                </svg>
+                <div class="diagram-caption">SVG 1.8: Equivalent reactance circuit for $F_1$ and $F_2$ (open-ended parallel feeders carry zero fault current).</div>
+              </div>
+              <p><strong>Why $X_{\text{bus}}$ is a parallel combination:</strong> Generators A, B, and C all connect from the common $1\angle 0^\circ$ neutral to the same station busbar, so their reactances are in parallel:
+              $$\frac{1}{X_{\text{bus}}} = \frac{1}{0.12} + \frac{1}{0.12} + \frac{1}{0.36} = 8.333 + 8.333 + 2.778 = 19.444 \implies X_{\text{bus}} = j\frac{1}{19.444} = j0.05143\text{ pu}$$
+              $$I_{F1} = \frac{1\angle 0^\circ}{j0.05143} = \mathbf{19.44\angle -90^\circ\text{ pu}} \quad (\text{on 10 MVA base})$$</p>
+              <p><strong>Why we only add ONE transformer $X_T$ for $F_2$:</strong> The other two transformers are open-ended on their HV sides, so no fault current can flow through them. Only the faulted transformer sits in series between the busbar ($X_{\text{bus}}$) and $F_2$:
+              $$X_{\text{eq},2} = j0.05143 + j0.10 = j0.15143\text{ pu} \implies I_{F2} = \frac{1\angle 0^\circ}{j0.15143} = \mathbf{6.60\angle -90^\circ\text{ pu}} \quad (\text{on 10 MVA base})$$
+              <em>(On a 25 MVA total-plant base: $I_{F1} = 7.78\text{ pu}$ and $I_{F2} = 2.64\text{ pu}$.)</em></p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 3: SYMMETRICAL COMPONENTS -->
+      <section id="symmetrical-components">
+        <h2>3. Symmetrical Components <span class="badge-past">2025 Q1b(i)</span><span class="badge-past">2026 Q1c(ii)</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Why Unbalanced Faults Need Symmetrical Components</div>
+          <p>In a balanced 3-phase line, mutual inductance between phases A, B, and C cancels cleanly into a single per-phase impedance. During an unbalanced fault (like 1 wire touching ground), $I_a \ne I_b \ne I_c$, so the magnetic field of Phase A induces messy unequal voltages in Phases B and C—<strong>you cannot solve Phase A alone</strong>.</p>
+          <p style="margin:0;"><strong>Fortescue's Genius:</strong> Any unbalanced 3-phase set splits into three <em>balanced</em> sets (Positive, Negative, Zero). Because each set is symmetric, <strong>the three sequence networks do not couple with each other anywhere in the healthy grid</strong>! They only touch at the single fault location, turning a brutal coupled 3-phase problem into simple 1-phase series/parallel circuits.</p>
+        </div>
+
+        <ul>
+          <li><strong>Positive Sequence ($+$ or $1$):</strong> Normal <strong>ABC</strong> rotation. Creates normal forward-rotating magnetic field in machines.</li>
+          <li><strong>Negative Sequence ($-$ or $2$):</strong> Reversed <strong>ACB</strong> rotation. Creates a backward-spinning field that induces double-frequency ($2f$) eddy currents and severe rotor heating!</li>
+          <li><strong>Zero Sequence ($0$):</strong> Co-phasal ($0^\circ$ shift). Currents flow identically in all 3 phases and must return through the neutral/ground ($I_n = I_a + I_b + I_c = 3I_{a0}$).</li>
+        </ul>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 720 170" role="img" aria-label="Positive, Negative, and Zero sequence phasors">
+            <defs>
+              <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 1 L10 5 L0 9 z" fill="var(--svg-accent)"/>
+              </marker>
+            </defs>
+            <circle cx="120" cy="85" r="55" fill="none" stroke="var(--border)" stroke-dasharray="3,3"/>
+            <line x1="120" y1="85" x2="172" y2="85" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="120" y1="85" x2="94" y2="130" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="120" y1="85" x2="94" y2="40" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <text x="165" y="75" font-size="11" font-weight="700" fill="var(--text)">Va1</text>
+            <text x="72" y="142" font-size="11" font-weight="700" fill="var(--text)">Vb1 (a&sup2;)</text>
+            <text x="72" y="34" font-size="11" font-weight="700" fill="var(--text)">Vc1 (a)</text>
+            <text x="120" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)">Positive (ABC)</text>
+
+            <circle cx="360" cy="85" r="55" fill="none" stroke="var(--border)" stroke-dasharray="3,3"/>
+            <line x1="360" y1="85" x2="412" y2="85" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="360" y1="85" x2="334" y2="40" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="360" y1="85" x2="334" y2="130" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <text x="405" y="75" font-size="11" font-weight="700" fill="var(--text)">Va2</text>
+            <text x="312" y="34" font-size="11" font-weight="700" fill="var(--text)">Vb2 (a)</text>
+            <text x="312" y="142" font-size="11" font-weight="700" fill="var(--text)">Vc2 (a&sup2;)</text>
+            <text x="360" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)">Negative (ACB)</text>
+
+            <line x1="550" y1="55" x2="640" y2="55" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="550" y1="85" x2="640" y2="85" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="550" y1="115" x2="640" y2="115" stroke="var(--svg-accent)" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <text x="652" y="59" font-size="11" font-weight="700" fill="var(--text)">Va0</text>
+            <text x="652" y="89" font-size="11" font-weight="700" fill="var(--text)">Vb0</text>
+            <text x="652" y="119" font-size="11" font-weight="700" fill="var(--text)">Vc0</text>
+            <text x="600" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)">Zero (Co-phasal)</text>
+          </svg>
+          <div class="diagram-caption">SVG 1.9: Positive (ABC), Negative (ACB), and Zero (co-phasal) symmetrical component phasors.</div>
+        </div>
+
+        <div class="callout formula">
+          <div class="callout-title">The $a$-Operator &amp; Transformation Matrices</div>
+          <p>$$a = 1\angle 120^\circ = -0.5 + j0.866, \quad a^2 = 1\angle 240^\circ = -0.5 - j0.866, \quad 1 + a + a^2 = 0, \quad a^2 - a = -j\sqrt{3}$$</p>
+          <p style="margin:0;">$$\begin{bmatrix} V_a \\ V_b \\ V_c \end{bmatrix} = \begin{bmatrix} 1 & 1 & 1 \\ 1 & a^2 & a \\ 1 & a & a^2 \end{bmatrix} \begin{bmatrix} V_{a0} \\ V_{a1} \\ V_{a2} \end{bmatrix}, \qquad \begin{bmatrix} V_{a0} \\ V_{a1} \\ V_{a2} \end{bmatrix} = \frac{1}{3} \begin{bmatrix} 1 & 1 & 1 \\ 1 & a & a^2 \\ 1 & a^2 & a \end{bmatrix} \begin{bmatrix} V_a \\ V_b \\ V_c \end{bmatrix}$$</p>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SEQUENCE NETWORKS -->
+      <section id="sequence-networks">
+        <h2>4. Sequence Impedances &amp; Transformer Zero-Sequence Gallery</h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; The Two Rules Every Student Forgets</div>
+          <p><strong>1. Why does $3Z_n$ appear ONLY in the Zero-Sequence network?</strong> Neutral current is $I_n = I_a + I_b + I_c = 3I_{a0}$ (because positive and negative sequences sum to zero!). Thus the neutral voltage drop is $V_n = I_n Z_n = (3I_{a0})Z_n = I_{a0}(3Z_n)$. In a per-phase zero-sequence circuit carrying $I_{a0}$, that impedance must be written as <strong>$3Z_n$</strong>!</p>
+          <p style="margin:0;"><strong>2. Why does a $\Delta$ winding block $I_0$ from the line while letting the opposite $\text{Y}_g$ winding ground it?</strong> Co-phasal zero-sequence currents can circulate happily in a closed $\Delta$ loop ($I_{\Delta a}=I_{\Delta b}=I_{\Delta c}=I_0$), which provides the balancing magnetic flux for the $\text{Y}_g$ side to send $3I_0$ to ground—yet at the external $\Delta$ terminals, $I_{\text{line}} = I_{\Delta a} - I_{\Delta b} = 0$, so zero-sequence current can never leave or enter a $\Delta$ line!</p>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 220" role="img" aria-label="Visual Transformer Zero-Sequence Equivalent Circuit Gallery">
+            <!-- Yg-Yg -->
+            <rect x="10" y="10" width="142" height="195" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="81" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Yg &mdash; Yg</text>
+            <line x1="25" y1="85" x2="60" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="60" y="75" width="42" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="81" y="89" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">Z0</text>
+            <line x1="102" y1="85" x2="137" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="25" y1="145" x2="137" y2="145" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="81" y="165" text-anchor="middle" font-size="9" fill="var(--text-muted)">Ref Bus</text>
+            <text x="81" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">Series CLOSED</text>
+
+            <!-- Yg-Delta -->
+            <rect x="160" y="10" width="142" height="195" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="231" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Yg &mdash; &Delta;</text>
+            <line x1="175" y1="85" x2="205" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="205" y="75" width="34" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="222" y="89" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">Z0</text>
+            <line x1="239" y1="85" x2="255" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="255" y1="85" x2="255" y2="145" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="272" cy="85" r="3" fill="var(--danger)"/>
+            <line x1="275" y1="85" x2="290" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="175" y1="145" x2="290" y2="145" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="231" y="175" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-accent)">Yg grounded to Ref</text>
+            <text x="231" y="190" text-anchor="middle" font-size="9" font-weight="700" fill="var(--danger)">&Delta; side OPEN</text>
+
+            <!-- Y-Delta -->
+            <rect x="310" y="10" width="142" height="195" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="381" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">Y &mdash; &Delta;</text>
+            <line x1="325" y1="85" x2="352" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="355" cy="85" r="3" fill="var(--danger)"/>
+            <rect x="366" y="75" width="30" height="20" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="381" y="89" text-anchor="middle" font-size="10" fill="var(--text-muted)">Z0</text>
+            <circle cx="407" cy="85" r="3" fill="var(--danger)"/>
+            <line x1="410" y1="85" x2="438" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="325" y1="145" x2="438" y2="145" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="381" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger)">Both Sides OPEN</text>
+
+            <!-- Yg-Y -->
+            <rect x="460" y="10" width="142" height="195" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="531" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Yg &mdash; Y</text>
+            <line x1="475" y1="85" x2="508" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="508" y="75" width="32" height="20" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="524" y="89" text-anchor="middle" font-size="10" fill="var(--text-muted)">Z0</text>
+            <circle cx="555" cy="85" r="3" fill="var(--danger)"/>
+            <line x1="558" y1="85" x2="588" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="475" y1="145" x2="588" y2="145" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="531" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--warn)">OPEN (No path in Y)</text>
+
+            <!-- Delta-Delta -->
+            <rect x="610" y="10" width="140" height="195" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="680" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">&Delta; &mdash; &Delta;</text>
+            <line x1="625" y1="85" x2="650" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="653" cy="85" r="3" fill="var(--danger)"/>
+            <rect x="665" y="75" width="30" height="20" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="680" y="89" text-anchor="middle" font-size="10" fill="var(--text-muted)">Z0</text>
+            <circle cx="707" cy="85" r="3" fill="var(--danger)"/>
+            <line x1="710" y1="85" x2="735" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="625" y1="145" x2="735" y2="145" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="680" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger)">Both Sides OPEN</text>
+          </svg>
+          <div class="diagram-caption">SVG 1.10: Visual Transformer Zero-Sequence Equivalent Circuit Gallery (memorize the $\text{Y}_g\text{–}\Delta$ shunt-to-reference rule!).</div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: UNSYMMETRICAL FAULTS -->
+      <section id="unsymmetrical-faults">
+        <h2>5. Unsymmetrical Faults (L-G, L-L, L-L-G) <span class="badge-past">2024 Q1b</span><span class="badge-past">2025 Q1b</span><span class="badge-past">2026 Q1c-d</span></h2>
+
+        <div class="why-box">
+          <div class="why-title">Why Does This Happen? &mdash; Deriving the 3 Interconnections from Physical Boundary Conditions</div>
+          <ul style="margin:0;">
+            <li><strong>L-G (Phase A to Ground):</strong> $I_b = I_c = 0 \implies I_{a0} = I_{a1} = I_{a2} = \frac{1}{3}I_a$. Because all three sequence currents are <strong>equal</strong>, the three networks MUST be connected in <strong>SERIES</strong>.</li>
+            <li><strong>L-L (Phases B &amp; C Shorted):</strong> $I_a = 0$ and $I_b = -I_c \implies I_{a0} = \frac{1}{3}(0+I_b-I_b) = 0$ (Zero sequence is <strong>OPEN</strong>), and $I_{a2} = -I_{a1}$ with $V_{a1} - I_{a1}Z_F = V_{a2} \implies$ Positive and Negative networks connect in <strong>PARALLEL / SERIES-OPPOSITION</strong>.</li>
+            <li><strong>L-L-G (Phases B &amp; C to Ground):</strong> $V_b = V_c = 0$ (or $3Z_F I_{a0}$) $\implies V_{a0} = V_{a1} = V_{a2}$. Because all three sequence voltages are <strong>equal</strong>, all three networks MUST be connected in <strong>PARALLEL</strong>!</li>
+          </ul>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 780 265" role="img" aria-label="Sequence network interconnections for L-G, L-L, and L-L-G faults">
+            <rect x="10" y="10" width="245" height="240" rx="8" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="132" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">1. L-G Fault (SERIES)</text>
+            <rect x="45" y="55" width="175" height="115" fill="none" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="45" cy="112" r="14" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="45" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Ea</text>
+            <rect x="70" y="45" width="38" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="89" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z1</text>
+            <rect x="120" y="45" width="38" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="139" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z2</text>
+            <rect x="170" y="45" width="38" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="189" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z0</text>
+            <rect x="105" y="160" width="55" height="20" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>
+            <text x="132" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger)">3ZF+3Zn</text>
+            <text x="132" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">I1 = I2 = I0 = Ea / Zeq</text>
+            <text x="132" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">IF = 3 I0</text>
+
+            <rect x="267" y="10" width="245" height="240" rx="8" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="390" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">2. L-L Fault (OPP. PARALLEL)</text>
+            <rect x="302" y="55" width="175" height="95" fill="none" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="302" cy="102" r="14" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="302" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Ea</text>
+            <rect x="335" y="45" width="42" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="356" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z1</text>
+            <rect x="398" y="45" width="42" height="20" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="419" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z2</text>
+            <rect x="368" y="140" width="44" height="20" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>
+            <text x="390" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger)">ZF</text>
+            <text x="390" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn)">Z0 OPEN (I0 = 0)</text>
+            <text x="390" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">I1 = -I2 = Ea / (Z1+Z2+ZF)</text>
+            <text x="390" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Ib = -Ic = -j&radic;3 I1</text>
+
+            <rect x="525" y="10" width="245" height="240" rx="8" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="647" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--svg-accent)">3. L-L-G Fault (PARALLEL)</text>
+            <line x1="555" y1="60" x2="735" y2="60" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="555" y1="150" x2="735" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="565" y1="60" x2="565" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <circle cx="565" cy="118" r="13" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="565" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Ea</text>
+            <rect x="550" y="75" width="30" height="18" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="565" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z1</text>
+            <line x1="647" y1="60" x2="647" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="632" y="92" width="30" height="22" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="647" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Z2</text>
+            <line x1="725" y1="60" x2="725" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <rect x="698" y="86" width="54" height="32" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>
+            <text x="725" y="100" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text)">Z0+3Zn</text>
+            <text x="725" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="var(--danger)">+3ZF</text>
+            <text x="647" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">I1 = Ea / [Z1 + (Z2 || Z0,tot)]</text>
+            <text x="647" y="204" text-anchor="middle" font-size="11" fill="var(--text)">I0 = -I1 &middot; Z2 / (Z2 + Z0,tot)</text>
+            <text x="647" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">IF = Ib + Ic = 3 I0</text>
+          </svg>
+          <div class="diagram-caption">SVG 1.11: Sequence network interconnections for L-G, L-L, and L-L-G faults.</div>
+        </div>
+
+        <!-- Worked Example 4: Lecture LG Fault -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 4 (Lecture): Mid-Point L-G Fault with Transformers</span>
+            <span class="pill">LG_Fault_Example.pdf</span>
+          </div>
+          <p>A 50 MVA generator ($X_+=X_-=0.25\text{ pu}$, $X_0=0.125\text{ pu}$) feeds a 33 kV transmission line ($X_+=X_-=0.6\text{ pu}$, $X_0=1.5\text{ pu}$) through a $\Delta\text{–Y}_g$ transformer $T_1$, connected to a $\text{Y}_g\text{–}\Delta$ transformer $T_2$ at the far end ($X_+=X_-=X_0=0.1\text{ pu}$ each). Find the fault current for an L-G fault at the line midpoint ($Z_F = 0$).</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 680 120" role="img" aria-label="Single line diagram for Lecture LG Fault Example">
+              <circle cx="55" cy="60" r="20" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="55" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">~</text>
+              <text x="55" y="96" text-anchor="middle" font-size="10" fill="var(--text-muted)">50MVA, 25%</text>
+              <line x1="75" y1="60" x2="145" y2="60" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <circle cx="160" cy="60" r="14" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+              <circle cx="178" cy="60" r="14" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="169" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">T1 (&Delta;-Yg)</text>
+              <line x1="192" y1="60" x2="500" y2="60" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+              <text x="346" y="45" text-anchor="middle" font-size="10" fill="var(--text)">33 kV Line (midpoint)</text>
+              <line x1="346" y1="60" x2="346" y2="95" stroke="var(--danger)" stroke-width="2.5"/>
+              <text x="346" y="110" text-anchor="middle" font-size="10" font-weight="800" fill="var(--danger)">L-G Fault</text>
+              <circle cx="515" cy="60" r="14" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+              <circle cx="533" cy="60" r="14" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="524" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">T2 (Yg-&Delta;)</text>
+              <line x1="547" y1="60" x2="610" y2="60" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="635" y="64" font-size="10" fill="var(--text-muted)">Open</text>
+            </svg>
+            <div class="diagram-caption">SVG 1.12: Single-line diagram for Worked Example 4.</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Solution + Sequence Networks</span></summary>
+            <div class="solution-body">
+              <div class="diagram-box">
+                <svg viewBox="0 0 740 210" role="img" aria-label="Positive, Negative, and Zero sequence networks for LG Fault Example">
+                  <!-- Pos & Neg -->
+                  <rect x="10" y="10" width="350" height="90" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="185" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Positive (+): Z+ = j(0.25 + 0.1 + 0.3) = j0.65 pu</text>
+                  <text x="185" y="54" text-anchor="middle" font-size="10" fill="var(--text)">1&ang;0&deg; &mdash; [j0.25 Gen] &mdash; [j0.1 T1] &mdash; [j0.3 Line/2] &rarr; F</text>
+                  <text x="185" y="76" text-anchor="middle" font-size="10" fill="var(--text-muted)">(Right half &amp; T2 open-ended &rarr; ignored in + and -)</text>
+
+                  <rect x="380" y="10" width="350" height="90" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+                  <text x="555" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-accent)">Negative (&minus;): Z&minus; = j(0.25 + 0.1 + 0.3) = j0.65 pu</text>
+                  <text x="555" y="54" text-anchor="middle" font-size="10" fill="var(--text)">Ref &mdash; [j0.25 Gen] &mdash; [j0.1 T1] &mdash; [j0.3 Line/2] &rarr; F</text>
+                  <text x="555" y="76" text-anchor="middle" font-size="10" fill="var(--text-muted)">(No EMF source in Negative sequence)</text>
+
+                  <!-- Zero sequence -->
+                  <rect x="10" y="112" width="720" height="88" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/>
+                  <text x="370" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="var(--warn)">Zero Sequence (0): BOTH T1 &amp; T2 Shunt to Ground in Parallel!</text>
+                  <text x="370" y="156" text-anchor="middle" font-size="11" fill="var(--text)">Gen (j0.125) [CUT OFF BY &Delta;]  ||  [T1 j0.1 + Left Line j0.75 = j0.85]  &larr; F &rarr;  [Right Line j0.75 + T2 j0.1 = j0.85]</text>
+                  <text x="370" y="180" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Z0 = j0.85 || j0.85 = j0.425 pu</text>
+                </svg>
+                <div class="diagram-caption">SVG 1.13: Why $T_2$ drops out in Positive/Negative sequences yet participates in parallel in the Zero-sequence network!</div>
+              </div>
+              <p><strong>1. Why is the line split in half ($0.3$ and $0.75$)?</strong> Because the fault is at the exact <strong>midpoint</strong> of the line, half the line reactance sits to the left of $F$ ($j0.6/2 = j0.3$ in $+$/$-$, and $j1.5/2 = j0.75$ in $0$) and half sits to the right.</p>
+              <p><strong>2. Why $T_2$ drops out in $+$/$-$ yet stays in Zero Sequence:</strong> In Positive &amp; Negative sequences, $T_2$ is open-ended with no source, so zero current flows to the right of $F$. In Zero Sequence, the $\Delta$ windings isolate the generator, while the $\text{Y}_g$ windings of <em>both</em> $T_1$ and $T_2$ connect both ends of the line to the reference bus—putting left ($j0.75+j0.1 = j0.85$) and right ($j0.75+j0.1 = j0.85$) in parallel: $Z_0 = j0.85 \parallel j0.85 = j0.85/2 = j0.425\text{ pu}$.</p>
+              <p><strong>3. Connect in Series (L-G rule) &amp; Convert to Amperes:</strong>
+              $$I_{a0} = I_{a1} = I_{a2} = \frac{1\angle 0^\circ}{j(0.65 + 0.65 + 0.425)} = \frac{1\angle 0^\circ}{j1.725} = 0.58\angle -90^\circ\text{ pu}$$
+              Because $I_F = I_a = I_{a0} + I_{a1} + I_{a2} = 3I_{a0}$:
+              $$I_F = 3(0.58\angle -90^\circ) = 1.74\angle -90^\circ\text{ pu}, \quad I_{\text{base}} = \frac{50\times 10^6}{\sqrt{3}\times 33\times 10^3} = 874.8\text{ A} \implies I_{F,\text{actual}} = 1.74 \times 874.8 = \mathbf{1522.1\angle -90^\circ\text{ A}}$$</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Worked Example 5: 3-Year Repeat LG Fault -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 5 (3-Year Repeat!): Solidly Grounded Generator L-G Fault</span>
+            <span><span class="badge-past">2024 Q1b(iii)</span><span class="badge-past">2025 Q1b(iv)</span><span class="badge-past">2026 Q1d(ii-iii)</span></span>
+          </div>
+          <p>A 20 MVA, 13.2 kV solidly grounded unloaded synchronous generator has $X_1 = 0.3\text{ pu}$, $X_2 = 0.2\text{ pu}$, $X_0 = 0.1\text{ pu}$. An L-G fault occurs on phase A. Draw the equivalent circuit and determine the fault current.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 640 120" role="img" aria-label="20 MVA solidly grounded generator L-G fault equivalent series circuit">
+              <rect x="75" y="25" width="490" height="75" fill="none" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <circle cx="75" cy="62" r="16" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="75" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1&ang;0&deg;</text>
+              <rect x="135" y="13" width="90" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="180" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">Z1 = j0.3</text>
+              <rect x="275" y="13" width="90" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="320" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">Z2 = j0.2</text>
+              <rect x="415" y="13" width="90" height="24" rx="4" fill="var(--surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="460" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">Z0 = j0.1</text>
+              <text x="320" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Ia1 = Ia2 = Ia0 (Zn = 0, ZF = 0)</text>
+            </svg>
+            <div class="diagram-caption">SVG 1.14: Exact series equivalent circuit required for 2026 Q1d(ii).</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Solution</span></summary>
+            <div class="solution-body">
+              <p><strong>Step 1 &mdash; Identify Boundary Values:</strong> "Unloaded" means pre-fault EMF $E_a = 1.0\angle 0^\circ\text{ pu}$. "Solidly grounded" means neutral impedance $Z_n = 0$. No fault impedance is given, so $Z_F = 0$.</p>
+              <p><strong>Step 2 &mdash; Connect Sequence Networks in Series (L-G rule):</strong> Because $I_b = I_c = 0$, $I_{a1}=I_{a2}=I_{a0}$, so all three reactances add in series:
+              $$I_{a1} = I_{a2} = I_{a0} = \frac{1\angle 0^\circ}{j(0.3 + 0.2 + 0.1)} = \frac{1\angle 0^\circ}{j0.6} = 1.667\angle -90^\circ\text{ pu}$$
+              Total fault current on Phase A is $I_F = I_{a0} + I_{a1} + I_{a2} = 3I_{a0} = 3 \times 1.667\angle -90^\circ = \mathbf{5.00\angle -90^\circ\text{ pu}}$.</p>
+              <p><strong>Step 3 &mdash; Convert p.u. to Amperes:</strong> Using the generator's own rating ($S_{\text{base}} = 20\text{ MVA}, V_{\text{base}} = 13.2\text{ kV}$):
+              $$I_{\text{base}} = \frac{20\times 10^6}{\sqrt{3}\times 13.2\times 10^3} = 874.77\text{ A} \implies I_{F,\text{actual}} = 5.00 \times 874.77 = \mathbf{4373.9\angle -90^\circ\text{ A} \; (4.374\text{ kA})}$$</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Worked Example 6: 2024 LLG & 2025 LL in Ohms -->
+        <div class="example-box">
+          <div class="example-header">
+            <span class="example-title">Worked Example 6 (Past Papers): Generator + Feeder L-L &amp; L-L-G Faults in Ohms</span>
+            <span><span class="badge-past">2024 Q1b(ii)</span><span class="badge-past">2025 Q1b(iii)</span></span>
+          </div>
+          <p>A 3-phase, 25 MVA, 13.5 kV generator with solidly earthed neutral supplies a feeder. Positive-sequence impedances in ohms are $Z_{1,\text{gen}} = j1.2\,\Omega$ and $Z_{1,\text{feeder}} = j1.0\,\Omega$. $Z_2 = Z_1$ for both; $Z_{0,\text{gen}} = Z_1/2$ and $Z_{0,\text{feeder}} = 3Z_1$. Find all three line currents for: <strong>(A) L-L fault between B &amp; C (Feb 2025)</strong> and <strong>(B) L-L-G fault on B &amp; C (Jan 2024)</strong>.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 700 110" role="img" aria-label="25 MVA Generator plus feeder setup in Ohms">
+              <circle cx="70" cy="55" r="22" fill="var(--surface)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <text x="70" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">G</text>
+              <text x="70" y="95" text-anchor="middle" font-size="10" fill="var(--text-muted)">25 MVA, 13.5 kV</text>
+              <line x1="92" y1="55" x2="540" y2="55" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+              <rect x="200" y="40" width="170" height="30" rx="5" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+              <text x="285" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-accent)">Z1=Z2=j2.2&Omega;, Z0=j3.6&Omega;</text>
+              <line x1="540" y1="55" x2="540" y2="90" stroke="var(--danger)" stroke-width="2.5"/>
+              <text x="580" y="75" font-size="10" font-weight="800" fill="var(--danger)">Far-End Fault</text>
+            </svg>
+            <div class="diagram-caption">SVG 1.15: Combined Generator + Feeder sequence impedances in Ohms (working directly in Ohms &amp; Volts!).</div>
+          </div>
+          <details class="solution">
+            <summary><span>Show Step-by-Step Solution (2025 L-L &amp; 2024 L-L-G)</span></summary>
+            <div class="solution-body">
+              <p><strong>Common Setup (Why we work directly in Ohms):</strong> Impedances are already given in Ohms, so converting to p.u. and back is unnecessary—just use per-phase EMF in Volts! Because $13.5\text{ kV}$ is line-to-line, divide by $\sqrt{3}$ for phase-A EMF:
+              $$E_a = \frac{13.5\times 10^3}{\sqrt{3}} = 7794.23\angle 0^\circ\text{ V}$$
+              Generator and feeder are in series, so add their impedances: $Z_1 = j1.2 + j1.0 = j2.2\,\Omega$, $\; Z_2 = Z_1 = j2.2\,\Omega$, and $Z_0 = j(1.2/2) + j(3\times 1.0) = j0.6 + j3.0 = j3.6\,\Omega$.</p>
+
+              <p><strong>Part (A) &mdash; 2025 L-L Fault (B &amp; C shorted, $Z_0$ open):</strong> In an L-L fault, $Z_1$ and $Z_2$ are in series-opposition ($I_{a0}=0, I_{a2}=-I_{a1}$):
+              $$I_{a1} = \frac{E_a}{Z_1 + Z_2} = \frac{7794.23\angle 0^\circ}{j2.2 + j2.2} = \frac{7794.23}{j4.4} = 1771.42\angle -90^\circ\text{ A}$$
+              Since $I_b = I_{a0} + a^2 I_{a1} + a I_{a2} = (a^2 - a)I_{a1}$, and $a^2 - a = (-0.5 - j0.866) - (-0.5 + j0.866) = -j\sqrt{3} = \sqrt{3}\angle -90^\circ$:
+              $$I_a = \mathbf{0\text{ A}}, \quad I_b = (\sqrt{3}\angle -90^\circ)(1771.42\angle -90^\circ) = \mathbf{3068.2\angle -180^\circ \equiv 3068.2\angle 180^\circ\text{ A}}, \quad I_c = -I_b = \mathbf{3068.2\angle 0^\circ\text{ A}}$$</p>
+
+              <p><strong>Part (B) &mdash; 2024 L-L-G Fault (B &amp; C shorted to ground):</strong> All 3 sequence networks are in parallel, so first combine $Z_2 \parallel Z_0$ and add $Z_1$:
+              $$Z_2 \parallel Z_0 = j\frac{2.2 \times 3.6}{2.2 + 3.6} = j\frac{7.92}{5.8} = j1.3655\,\Omega \implies Z_{\text{eq}} = j2.2 + j1.3655 = j3.5655\,\Omega$$
+              $$I_{a1} = \frac{7794.23\angle 0^\circ}{j3.5655} = 2186.00\angle -90^\circ = -j2186.00\text{ A}$$
+              <em>Current divider for $I_{a2}$ and $I_{a0}$:</em> $I_{a1}$ splits into $-I_{a2}$ and $-I_{a0}$ (minus sign because $I_{a2}, I_{a0}$ flow <em>upward</em> in the parallel branches):
+              $$I_{a2} = -I_{a1}\frac{Z_0}{Z_2 + Z_0} = -(-j2186.00)\frac{3.6}{5.8} = +j1356.83\text{ A} = 1356.83\angle 90^\circ\text{ A}$$
+              $$I_{a0} = -I_{a1}\frac{Z_2}{Z_2 + Z_0} = -(-j2186.00)\frac{2.2}{5.8} = +j829.17\text{ A} = 829.17\angle 90^\circ\text{ A}$$
+              <em>Synthesize line currents using $I_b = I_{a0} + a^2 I_{a1} + a I_{a2}$:</em>
+              <ul>
+                <li>$a^2 I_{a1} = (1\angle 240^\circ)(2186.00\angle -90^\circ) = 2186.00\angle 150^\circ = -1893.13 + j1093.00\text{ A}$</li>
+                <li>$a I_{a2} = (1\angle 120^\circ)(1356.83\angle 90^\circ) = 1356.83\angle 210^\circ = -1175.05 - j678.41\text{ A}$</li>
+                <li>Add $I_{a0} = +j829.17\text{ A}$: $\; I_b = (-1893.13 - 1175.05) + j(829.17 + 1093.00 - 678.41) = -3068.18 + j1243.76 = \mathbf{3310.7\angle 157.9^\circ\text{ A}}$</li>
+              </ul>
+              By symmetry ($a$ and $a^2$ swap), $I_c = +3068.18 + j1243.76 = \mathbf{3310.7\angle 22.1^\circ\text{ A}}$, $I_a = \mathbf{0\text{ A}}$, and $I_{\text{ground}} = 3I_{a0} = \mathbf{2487.5\angle 90^\circ\text{ A}}$.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 6: TRAPS -->
+      <section id="exam-traps">
+        <h2>6. Common Exam Traps</h2>
+        <div class="callout danger">
+          <div class="callout-title">Watch Out for These 4 Point-Losers</div>
+          <ul style="margin:0;">
+            <li><strong>Forgetting the Factor of 3:</strong> Neutral impedance enters as <strong>$3Z_n$</strong> and fault impedance as <strong>$3Z_F$</strong> in L-G and L-L-G, whereas L-L uses <strong>$Z_F$</strong>.</li>
+            <li><strong>Forgetting $I_F = 3I_{a0}$ in L-G:</strong> Always multiply $I_{a1}$ by 3 to get the phase-A fault current!</li>
+            <li><strong>Missing $S_{\text{base}}$ Statement:</strong> Always explicitly write your chosen $S_{\text{base}}$ when asked for p.u. fault current.</li>
+            <li><strong>Mixing Line &amp; Phase Voltages in Ohms:</strong> Always divide line-to-line kV by $\sqrt{3}$ to get $E_a$ when solving in Ohms!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 7: QUIZ -->
+      <section id="quiz">
+        <h2>7. Interactive Self-Check Quiz</h2>
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <strong style="font-size:1.05rem;">Test Your Fault Analysis Mastery</strong>
+            <div style="display:flex;gap:0.6rem;align-items:center;">
+              <span class="quiz-score">Score: 0 / 5</span>
+              <button type="button" class="btn quiz-reset-btn">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">1. A 10 MVA, 10% reactor is converted to a 20 MVA base (same voltage). What is its new per-unit reactance?</div>
+            <div class="quiz-diagram">
+              <svg viewBox="0 0 320 55" role="img" aria-label="Reactor base conversion diagram">
+                <line x1="20" y1="28" x2="100" y2="28" stroke="var(--svg-stroke)" stroke-width="2"/>
+                <rect x="100" y="14" width="120" height="28" rx="4" fill="var(--surface-alt)" stroke="var(--svg-accent)" stroke-width="2"/>
+                <text x="160" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">10 MVA, 10% &rarr; 20 MVA?</text>
+                <line x1="220" y1="28" x2="300" y2="28" stroke="var(--svg-stroke)" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. 0.05 pu</button>
+              <button type="button" class="quiz-option" data-choice="B">B. 0.20 pu</button>
+              <button type="button" class="quiz-option" data-choice="C">C. 0.40 pu</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> $X_{\text{new}} = 0.10 \times (20/10) = 0.20\text{ pu}$.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="C">
+            <div class="quiz-prompt">2. Which fault type has NO zero-sequence current ($I_{a0} = 0$) even if the generator neutral is solidly grounded?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Single Line-to-Ground (L-G)</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Double Line-to-Ground (L-L-G)</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Line-to-Line (L-L)</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (C):</strong> An L-L fault has no ground path, so $I_a=0, I_b=-I_c \implies I_{a0}=0$.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="A">
+            <div class="quiz-prompt">3. For a $\Delta\text{–Y}_g$ transformer, how does the zero-sequence network behave?</div>
+            <div class="quiz-diagram">
+              <svg viewBox="0 0 260 55" role="img" aria-label="Delta-Yg transformer symbol">
+                <line x1="20" y1="28" x2="95" y2="28" stroke="var(--svg-stroke)" stroke-width="2"/>
+                <circle cx="112" cy="28" r="14" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+                <text x="112" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">&Delta;</text>
+                <circle cx="136" cy="28" r="14" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+                <text x="136" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Yg</text>
+                <line x1="150" y1="28" x2="240" y2="28" stroke="var(--svg-stroke)" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Series path is open, but $\text{Y}_g$ side connects to the reference bus</button>
+              <button type="button" class="quiz-option" data-choice="B">B. Series path is closed straight through</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Completely open on both sides</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (A):</strong> $\Delta$ blocks $I_0$ from the $\Delta$ line, while $\text{Y}_g$ shunts $Z_0$ to the reference bus.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="B">
+            <div class="quiz-prompt">4. A solidly grounded generator has $X_1=0.3, X_2=0.2, X_0=0.1\text{ pu}$. What is the p.u. L-G fault current?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. 1.67 pu</button>
+              <button type="button" class="quiz-option" data-choice="B">B. 5.00 pu</button>
+              <button type="button" class="quiz-option" data-choice="C">C. 3.33 pu</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (B):</strong> $I_{a0} = 1/(0.3+0.2+0.1) = 1.667\text{ pu} \implies I_F = 3I_{a0} = 5.00\text{ pu}$.</div>
+          </div>
+
+          <div class="quiz-question" data-answer="C">
+            <div class="quiz-prompt">5. Which sequence network(s) contain the internal generator EMF $E_a$?</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-option" data-choice="A">A. Positive and Negative</button>
+              <button type="button" class="quiz-option" data-choice="B">B. All three sequences</button>
+              <button type="button" class="quiz-option" data-choice="C">C. Positive sequence only</button>
+            </div>
+            <div class="quiz-explanation"><strong>Correct (C):</strong> Synchronous generators produce balanced positive-sequence EMFs only.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a class="btn" href="00_EE2202_Study_Hub.html">&larr; Study Hub</a>
+        <a class="btn btn-primary" href="02_Load_Flow_Analysis.html">Next: Module 02 Load Flow &rarr;</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

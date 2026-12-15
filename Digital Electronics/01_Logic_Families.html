@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE2207 — Module 1: Logic Families (Comprehensive Study Notes)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --code-bg: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --svg-bg: #ffffff;
+      --wire-off: #94a3b8;
+      --wire-on: #16a34a;
+      --wire-high: #0284c7;
+      --wire-warn: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --accent: #38bdf8;
+        --accent-soft: #0c4a6e;
+        --teal: #2dd4bf;
+        --teal-soft: #134e4a;
+        --amber: #fbbf24;
+        --amber-soft: #451a03;
+        --red: #f87171;
+        --red-soft: #450a0a;
+        --indigo: #818cf8;
+        --indigo-soft: #1e1b4b;
+        --green: #4ade80;
+        --green-soft: #052e16;
+        --code-bg: #1e293b;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        --svg-bg: #0f172a;
+        --wire-off: #64748b;
+        --wire-on: #4ade80;
+        --wire-high: #38bdf8;
+        --wire-warn: #f87171;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-soft: #0c4a6e;
+      --teal: #2dd4bf;
+      --teal-soft: #134e4a;
+      --amber: #fbbf24;
+      --amber-soft: #451a03;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --indigo: #818cf8;
+      --indigo-soft: #1e1b4b;
+      --green: #4ade80;
+      --green-soft: #052e16;
+      --code-bg: #1e293b;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --svg-bg: #0f172a;
+      --wire-off: #64748b;
+      --wire-on: #4ade80;
+      --wire-high: #38bdf8;
+      --wire-warn: #f87171;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.78;
+    }
+
+    p { margin: 0 0 1.05rem; }
+    ul, ol { margin: 0 0 1.15rem; padding-left: 1.35rem; }
+    li { margin-bottom: 0.55rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      max-width: 1340px;
+      margin: 0 auto;
+      gap: 2rem;
+      padding: 1.5rem;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 1.25rem;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 2.5rem);
+      overflow-y: auto;
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+    .sidebar h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc-list li { margin: 0.25rem 0; }
+    .toc-list a {
+      display: block;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .toc-list a:hover, .toc-list a:focus-visible {
+      background: var(--surface-alt);
+      color: var(--accent);
+    }
+
+    .theme-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Main Content */
+    main { min-width: 0; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height: 1.2; }
+    .subtitle { color: var(--text-muted); margin: 0; font-size: 1rem; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 2.3rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 1.25rem;
+    }
+    section.card h2 {
+      margin-top: 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-alt);
+      font-size: 1.5rem;
+    }
+    section.card h3 {
+      margin-top: 2.1rem;
+      margin-bottom: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border);
+      font-size: 1.18rem;
+      color: var(--accent);
+    }
+    section.card h2 + h3 {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 1.1rem;
+    }
+    .mod-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .mod-nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+    .mod-nav a:hover { border-color: var(--accent); }
+    section.card h4 {
+      margin-top: 1.1rem;
+      margin-bottom: 0.4rem;
+      font-size: 1.02rem;
+    }
+    code {
+      font-family: inherit;
+      font-weight: 600;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.94rem;
+      margin: 0.75rem 0;
+      overflow-x: auto;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid;
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.2rem;
+      margin: 1.1rem 0;
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .callout-why {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+    }
+    .callout-why .callout-title { color: var(--teal); }
+    .callout-trap {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+    .callout-trap .callout-title { color: var(--amber); }
+    .callout-example {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+    }
+    .callout-example .callout-title { color: var(--indigo); }
+
+    /* Interactive Panels */
+    .interactive-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin: 1.25rem 0;
+    }
+    .interactive-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .interactive-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .ctrl-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .svg-frame {
+      background: var(--svg-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .svg-frame svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .status-strip {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    /* Responsive Tables (Modern Web Guidance) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(540px, 80vh);
+      container-type: inline-size;
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.91rem;
+    }
+    th, td {
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    thead th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr.row-highlight td, tr.row-highlight th {
+      background: var(--accent-soft);
+    }
+
+    @container (width < 560px) {
+      .responsive-stack table,
+      .responsive-stack thead,
+      .responsive-stack tbody,
+      .responsive-stack tr,
+      .responsive-stack th,
+      .responsive-stack td {
+        display: block;
+      }
+      .responsive-stack thead { display: none; }
+      .responsive-stack tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .responsive-stack tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-alt);
+        border-right: none;
+      }
+      .responsive-stack td {
+        border-right: none;
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .responsive-stack td::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+    }
+
+    /* Two-col grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 0.9rem 0;
+    }
+    .mini-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+    .mini-card h4 { margin: 0 0 0.45rem; font-size: 1rem; }
+
+    /* Collapsible self-check */
+    details.quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin: 0.65rem 0;
+      background: var(--surface-alt);
+    }
+    details.quiz-item summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    details.quiz-item[open] summary { margin-bottom: 0.5rem; color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; padding: 1rem; }
+      .sidebar { position: static; max-height: none; }
+      section.card { padding: 1.25rem; }
+    }
+
+    @media print {
+      .sidebar, .theme-btn, .btn-group, .slider-grid { display: none !important; }
+      .layout { display: block; padding: 0; }
+      section.card, .hero { box-shadow: none; break-inside: avoid-page; border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <h2>Module 1 Notes</h2>
+        <button class="theme-btn" id="themeToggle" type="button">Dark / Light</button>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#big-picture">0. What Is a Logic Family? (Slide 4)</a></li>
+        <li><a href="#terminology">1. IC Terminology Explained (Slides 5–11)</a></li>
+        <li><a href="#ttl">2. TTL Logic Family Deep Dive (Slides 12–18)</a></li>
+        <li><a href="#cmos">3. MOS &amp; CMOS Deep Dive (Slides 19–26)</a></li>
+        <li><a href="#outputs">4. Output Circuitry &amp; Buses (Slides 27–30)</a></li>
+        <li><a href="#ecl-dtl">5. Self-Study: ECL &amp; DTL (Slide 31)</a></li>
+        <li><a href="#self-check">6. Formula Sheet &amp; Self-Check</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge">EE2207 Digital Electronics</span>
+          <span class="badge">Module 1 of 5</span>
+          <span class="badge">Comprehensive Study Guide (Slides 1–31)</span>
+        </div>
+        <h1>Logic Families — Comprehensive Study Notes</h1>
+        <p class="subtitle">First-principles explanations of what each concept is, how the transistor circuits work, why electrical limits happen, and how to solve every type of exam problem.</p>
+      </header>
+
+      <!-- SECTION 0 -->
+      <section class="card" id="big-picture">
+        <h2>0. What Is a Logic Family &amp; Why Do ICs Exist? (Slide 4)</h2>
+        <p><strong>What is a Logic Family?</strong> A <em>logic family</em> is a collection of compatible digital integrated circuit (IC) chips built using the <strong>same transistor technology and internal circuit design</strong>. Because every chip in a family shares the same power-supply voltage, logic voltage thresholds, and current conventions, you can connect the output of one gate directly to the input of another without extra interfacing circuitry.</p>
+        <p>Think of logic families like electrical standards: all <strong>TTL</strong> chips speak the same voltage/current language (built from Bipolar Junction Transistors), while <strong>CMOS</strong> chips speak their own language (built from MOSFETs). Mixing families requires checking whether their voltages and currents are compatible.</p>
+
+        <details class="quiz-item" style="margin-bottom:1.25rem;">
+          <summary>Quick Glossary of Supporting Terms (Click to expand)</summary>
+          <ul style="margin:0.5rem 0 0;">
+            <li><strong>BJT (Bipolar Junction Transistor):</strong> A current-controlled 3-terminal transistor (Base, Collector, Emitter) used in TTL and ECL.</li>
+            <li><strong>MOSFET (Metal-Oxide-Semiconductor Field-Effect Transistor):</strong> A voltage-controlled 3-terminal transistor (Gate, Drain, Source) with an insulated glass gate, used in CMOS.</li>
+            <li><strong>Cutoff vs. Saturation:</strong> Cutoff = transistor is completely OFF (open switch); Saturation = transistor is completely ON (closed switch with tiny voltage drop).</li>
+            <li><strong>Forward-Biased vs. Reverse-Biased:</strong> A diode/junction is forward-biased when voltage pushes current easily through it (~0.7 V drop); reverse-biased when voltage blocks current.</li>
+            <li><strong>Emitter-Follower:</strong> A BJT stage where the output is taken at the Emitter, following the Base voltage minus ~0.7 V while supplying strong current.</li>
+            <li><strong>Duty Cycle:</strong> The fraction of time a signal spends in the HIGH state (50% duty cycle = equal time HIGH and LOW).</li>
+            <li><strong>Decoupling Capacitor:</strong> A small capacitor (e.g., 0.1 µF) placed right next to an IC's power pins to supply sudden nanosecond switching current spikes.</li>
+            <li><strong>Pull-Up / Pull-Down:</strong> A resistor or transistor that pulls a floating wire up to +VCC (HIGH) or down to GND (LOW).</li>
+            <li><strong>Leakage Current:</strong> Tiny unwanted microamp/nanoamp current that still trickles through an OFF or reverse-biased junction.</li>
+            <li><strong>Minority-Carrier Storage Delay:</strong> Extra time needed to clear stored charge out of a saturated BJT before it can turn OFF.</li>
+            <li><strong>RC Rise Time:</strong> Delay caused by charging load capacitance (C) through circuit resistance (R) when a signal transitions from LOW to HIGH.</li>
+          </ul>
+        </details>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Why Modern Digital Systems Use Integrated Circuits (ICs)</h4>
+            <ul>
+              <li><strong>Smaller overall size:</strong> Millions to billions of microscopic transistors sit on a single tiny silicon die instead of bulky discrete components.</li>
+              <li><strong>Lower cost:</strong> Batch photolithography prints thousands of identical circuits simultaneously on one silicon wafer.</li>
+              <li><strong>Higher reliability:</strong> Virtually all connections are etched inside silicon rather than hand-soldered external wires that can break or corrode.</li>
+              <li><strong>Lower power &amp; less cooling:</strong> Tiny components have tiny parasitic capacitances, so switching them consumes far less energy and generates less heat.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>What ICs Cannot Easily Do</h4>
+            <ul>
+              <li><strong>Very large currents or high voltages:</strong> Microscopic silicon traces and junctions would melt or break down (high-power electronics still use discrete transistors/IGBTs).</li>
+              <li><strong>Inductors, transformers, and large capacitors:</strong> Magnetic coils and large-value capacitors take up massive physical area and cannot be practically fabricated inside standard digital ICs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-scales">
+          <table>
+            <caption id="cap-scales" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">Classification by Integration Scale (Gates per Chip) &amp; Transistor Type</caption>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Full Name</th>
+                <th>Typical Gate Count / Complexity</th>
+                <th>Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>SSI</th>
+                <td data-label="Full Name">Small-Scale Integration</td>
+                <td data-label="Complexity">&lt; 12 gates</td>
+                <td data-label="Examples">Basic AND, OR, NAND, NOR, NOT gates (e.g., 7400)</td>
+              </tr>
+              <tr>
+                <th>MSI</th>
+                <td data-label="Full Name">Medium-Scale Integration</td>
+                <td data-label="Complexity">12 – 99 gates</td>
+                <td data-label="Examples">Adders, MUXes, Decoders, Encoders, Counters</td>
+              </tr>
+              <tr>
+                <th>LSI / VLSI / ULSI</th>
+                <td data-label="Full Name">Large / Very Large / Ultra Large</td>
+                <td data-label="Complexity">100 to Millions+ gates</td>
+                <td data-label="Examples">ROM/RAM memories, PLDs, Microprocessors, SoCs</td>
+              </tr>
+              <tr>
+                <th>Bipolar vs. MOS</th>
+                <td data-label="Full Name">Major Component Families</td>
+                <td data-label="Complexity">BJT vs. MOSFET</td>
+                <td data-label="Examples"><strong>Bipolar:</strong> TTL, ECL, DTL &nbsp;|&nbsp; <strong>MOS:</strong> PMOS, NMOS, CMOS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="card" id="terminology">
+        <h2>1. Digital IC Terminology Explained From First Principles (Slides 5–11)</h2>
+
+        <h3>1.1 Why Logic Levels Are Voltage Bands (Not Exact Numbers)</h3>
+        <p>In an ideal textbook, logic <code>1</code> is exactly <code>5.00 V</code> and logic <code>0</code> is exactly <code>0.00 V</code>. In real hardware, transistors have internal voltage drops (like <code>V_CE(sat) ≈ 0.2 V</code>), resistors drop voltage under load current, and power supplies fluctuate slightly. Therefore, every datasheet defines <strong>four voltage boundaries</strong>—two for what an <em>output</em> promises to produce, and two for what an <em>input</em> promises to understand:</p>
+
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-params">
+          <table>
+            <caption id="cap-params" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">Standard Digital IC Voltage &amp; Current Parameters (Slide 5)</caption>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Full Name</th>
+                <th>Plain-English Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>VIH(min)</code></th>
+                <td data-label="Full Name">High-Level Input Voltage (min)</td>
+                <td data-label="Meaning">The <strong>lowest</strong> input voltage guaranteed to be recognized as logic <code>1</code>. Anything above this is safely a <code>1</code>.</td>
+              </tr>
+              <tr>
+                <th><code>VIL(max)</code></th>
+                <td data-label="Full Name">Low-Level Input Voltage (max)</td>
+                <td data-label="Meaning">The <strong>highest</strong> input voltage guaranteed to be recognized as logic <code>0</code>. Anything below this is safely a <code>0</code>.</td>
+              </tr>
+              <tr>
+                <th><code>VOH(min)</code></th>
+                <td data-label="Full Name">High-Level Output Voltage (min)</td>
+                <td data-label="Meaning">The <strong>lowest</strong> voltage a properly working gate will output when its logic state is <code>1</code>.</td>
+              </tr>
+              <tr>
+                <th><code>VOL(max)</code></th>
+                <td data-label="Full Name">Low-Level Output Voltage (max)</td>
+                <td data-label="Meaning">The <strong>highest</strong> voltage a properly working gate will output when its logic state is <code>0</code>.</td>
+              </tr>
+              <tr>
+                <th><code>IIH</code> / <code>IIL</code></th>
+                <td data-label="Full Name">High / Low Input Current</td>
+                <td data-label="Meaning">Current flowing into (<code>IIH</code>) or out of (<code>IIL</code>) an input pin when a HIGH or LOW voltage is applied to it.</td>
+              </tr>
+              <tr>
+                <th><code>IOH</code> / <code>IOL</code></th>
+                <td data-label="Full Name">High / Low Output Current</td>
+                <td data-label="Meaning">Maximum current an output pin can safely supply (<code>IOH</code>, sourcing) or absorb (<code>IOL</code>, sinking) without ruining <code>VOH</code>/<code>VOL</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Between <code>VOL(max)</code> and <code>VOH(min)</code> is the output's <strong>Disallowed Range</strong> (a healthy gate never sits there in steady state). Between <code>VIL(max)</code> and <code>VIH(min)</code> is the input's <strong>Indeterminate Range</strong> (if an input lands here, the gate's interpretation is unpredictable—it might read <code>0</code>, might read <code>1</code>, or might oscillate).</p>
+
+        <h3>1.2 What Are Noise, Noise Immunity, and Noise Margin? (Slide 8)</h3>
+        <ul>
+          <li><strong>What is Noise?</strong> Unwanted random voltages induced onto the copper wires/traces between logic chips by stray electric and magnetic fields (from nearby motors, relays, power lines, or other fast-switching digital signals).</li>
+          <li><strong>What is Noise Immunity?</strong> A circuit's ability to tolerate noise on its input wires <em>without</em> falsely flipping its output state.</li>
+          <li><strong>What is Noise Margin?</strong> The <em>exact numerical measure</em> (in Volts) of how much noise a connection can survive before entering the indeterminate range. Notice that <code>VOH(min)</code> is intentionally higher than <code>VIH(min)</code>, and <code>VOL(max)</code> is intentionally lower than <code>VIL(max)</code>. That built-in cushion is the noise margin:</li>
+        </ul>
+        <div class="formula-box">
+          High-State Noise Margin: VNH = VOH(min) − VIH(min)<br/>
+          Low-State Noise Margin:  VNL = VIL(max) − VOL(max)
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">Why It Happens — Concrete Intuition for Noise Margin</div>
+          <p style="margin:0;">Suppose Gate A (standard TTL) outputs a logic <code>1</code> at its worst guaranteed level: <code>VOH(min) = 2.4 V</code>. Gate B needs at least <code>VIH(min) = 2.0 V</code> to see a <code>1</code>. If electromagnetic interference induces a <code>−0.3 V</code> spike on the wire, Gate B receives <code>2.4 − 0.3 = 2.1 V</code>—still above <code>2.0 V</code>, so no error occurs! Only if noise exceeds <code>VNH = 0.4 V</code> does the signal drop into the indeterminate zone (<code>&lt; 2.0 V</code>) and risk a bit flip.</p>
+        </div>
+
+        <!-- INTERACTIVE SVG 1: NOISE MARGIN -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 1: Voltage Level &amp; Noise Margin Explorer</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" type="button" onclick="setNmPreset(2.4,2.0,0.8,0.4,this)">74 Standard TTL</button>
+              <button class="ctrl-btn" type="button" onclick="setNmPreset(2.7,2.0,0.8,0.5,this)">74LS TTL</button>
+              <button class="ctrl-btn" type="button" onclick="setNmPreset(4.95,3.5,1.5,0.05,this)">5V CMOS</button>
+            </div>
+          </div>
+
+          <div class="slider-grid">
+            <div class="slider-item">
+              <label for="sVoh"><span>VOH(min)</span><span id="vVoh">2.40 V</span></label>
+              <input id="sVoh" type="range" min="1.5" max="5.0" step="0.05" value="2.4" oninput="updateNm()" />
+            </div>
+            <div class="slider-item">
+              <label for="sVih"><span>VIH(min)</span><span id="vVih">2.00 V</span></label>
+              <input id="sVih" type="range" min="1.5" max="4.5" step="0.05" value="2.0" oninput="updateNm()" />
+            </div>
+            <div class="slider-item">
+              <label for="sVil"><span>VIL(max)</span><span id="vVil">0.80 V</span></label>
+              <input id="sVil" type="range" min="0.2" max="2.5" step="0.05" value="0.8" oninput="updateNm()" />
+            </div>
+            <div class="slider-item">
+              <label for="sVol"><span>VOL(max)</span><span id="vVol">0.40 V</span></label>
+              <input id="sVol" type="range" min="0.0" max="1.5" step="0.05" value="0.4" oninput="updateNm()" />
+            </div>
+          </div>
+
+          <div class="svg-frame">
+            <svg viewBox="0 0 640 280" width="640" height="280" role="img" aria-label="Output vs Input Voltage Ranges and Noise Margins">
+              <line x1="65" y1="20" x2="65" y2="245" stroke="var(--text-muted)" stroke-width="1.5" />
+              <text x="55" y="26" text-anchor="end" font-size="11" fill="var(--text-muted)">5.0V</text>
+              <text x="55" y="135" text-anchor="end" font-size="11" fill="var(--text-muted)">2.5V</text>
+              <text x="55" y="245" text-anchor="end" font-size="11" fill="var(--text-muted)">0.0V</text>
+
+              <rect id="outH" x="110" y="20" width="100" height="117" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+              <rect id="outDis" x="110" y="137" width="100" height="90" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" />
+              <rect id="outL" x="110" y="227" width="100" height="18" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+              <text x="160" y="265" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Output Range</text>
+              <text id="lblOutH" x="160" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Logic 1</text>
+              <text id="lblOutDis" x="160" y="185" text-anchor="middle" font-size="11" font-weight="600" fill="#7f1d1d">Disallowed</text>
+              <text id="lblOutL" x="160" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Logic 0</text>
+
+              <rect id="inH" x="420" y="20" width="100" height="135" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+              <rect id="inInd" x="420" y="155" width="100" height="54" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+              <rect id="inL" x="420" y="209" width="100" height="36" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+              <text x="470" y="265" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Input Range</text>
+              <text id="lblInH" x="470" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Logic 1</text>
+              <text id="lblInInd" x="470" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#78350f">Indeterminate</text>
+              <text id="lblInL" x="470" y="231" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Logic 0</text>
+
+              <line id="lnVoh" x1="210" y1="137" x2="420" y2="137" stroke="var(--text-muted)" stroke-dasharray="4 3" />
+              <line id="lnVih" x1="210" y1="155" x2="420" y2="155" stroke="var(--text-muted)" stroke-dasharray="4 3" />
+              <line id="lnVil" x1="210" y1="209" x2="420" y2="209" stroke="var(--text-muted)" stroke-dasharray="4 3" />
+              <line id="lnVol" x1="210" y1="227" x2="420" y2="227" stroke="var(--text-muted)" stroke-dasharray="4 3" />
+
+              <text id="txtVoh" x="218" y="133" font-size="11" font-weight="700" fill="var(--text)">VOH(min)</text>
+              <text id="txtVih" x="412" y="151" text-anchor="end" font-size="11" font-weight="700" fill="var(--text)">VIH(min)</text>
+              <text id="txtVil" x="412" y="205" text-anchor="end" font-size="11" font-weight="700" fill="var(--text)">VIL(max)</text>
+              <text id="txtVol" x="218" y="223" font-size="11" font-weight="700" fill="var(--text)">VOL(max)</text>
+
+              <rect id="nmhPill" x="268" y="136" width="94" height="20" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
+              <text id="txtNmh" x="315" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)">VNH = 0.40V</text>
+
+              <rect id="nmlPill" x="268" y="208" width="94" height="20" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
+              <text id="txtNml" x="315" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)">VNL = 0.40V</text>
+            </svg>
+          </div>
+          <div class="status-strip" id="nmStatus"></div>
+        </div>
+
+        <p><strong>Invalid Voltage Levels (Slide 9):</strong> For reliable operation, inputs must stay outside the indeterminate range. An input usually lands in the indeterminate range for three reasons: (1) the driving logic output is malfunctioning, (2) the driving output is <strong>overloaded</strong> (too many inputs attached, exceeding fan-out), or (3) the power-supply voltage is outside its acceptable range.</p>
+
+        <h3>1.3 What Is Fan-Out? (Slide 6)</h3>
+        <p><strong>Fan-out</strong> (also called the <em>loading factor</em>) is the <strong>maximum number of standard logic inputs</strong> (assumed to be from the same logic family unless specified otherwise) that a single gate output can drive reliably at the same time.</p>
+        <p><em>Why can't one gate drive 1,000 gates?</em> Every connected load input places an electrical burden on the driver's output—either by drawing DC current (in TTL) or by adding parasitic capacitance (in CMOS). Once you exceed the fan-out limit, the driver can no longer hold its output above <code>VOH(min)</code> or below <code>VOL(max)</code>, pushing the signal into the indeterminate zone.</p>
+
+        <h3>1.4 What Is Propagation Delay (<code>tPLH</code>, <code>tPHL</code>)? (Slide 6)</h3>
+        <p>Transistors cannot switch instantaneously because internal junctions and load wires have capacitance that takes time to charge and discharge. <strong>Propagation delay</strong> is the time lag between an input transition and the resulting output transition, always measured between the <strong>50% voltage points</strong> of the input and output waveforms:</p>
+        <ul>
+          <li><code>tPLH</code>: Time delay for the output to transition from <strong>LOW to HIGH</strong> (<code>0 → 1</code>).</li>
+          <li><code>tPHL</code>: Time delay for the output to transition from <strong>HIGH to LOW</strong> (<code>1 → 0</code>).</li>
+        </ul>
+        <p>These two delays are often slightly different because pulling up and pulling down use different transistor paths. Lower propagation delay means a higher maximum clock frequency.</p>
+
+        <h3>1.5 Power Dissipation &amp; Supply Current (Slide 7)</h3>
+        <p>Every IC draws current from its power supply (labeled <code>VCC</code> for TTL, <code>VDD</code> for MOS). Often a gate draws a different amount of supply current when its output is HIGH (<code>ICCH</code>) versus LOW (<code>ICCL</code>). Assuming the gate spends roughly half its time HIGH and half LOW (50% duty cycle):</p>
+        <div class="formula-box">
+          ICC(avg) = (ICCH + ICCL) / 2 &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; PD(avg) = ICC(avg) × VCC
+        </div>
+
+        <h3>1.6 What Are Current Sourcing and Current Sinking? (Slide 10)</h3>
+        <p>When one gate drives another, conventional current flows between them in opposite directions depending on the logic state:</p>
+        <ul>
+          <li><strong>Current Sourcing (Output = HIGH):</strong> The driving gate's output acts like a current source, pushing current <em>out</em> of its output pin and <em>into</em> the load gate's input pin (<code>IOH → IIH</code>).</li>
+          <li><strong>Current Sinking (Output = LOW):</strong> The driving gate's output acts like a drain/sink to ground, pulling current <em>from</em> the load gate's input pin <em>into</em> the driver's output pin and down to GND (<code>IOL ← IIL</code>).</li>
+        </ul>
+
+        <div class="grid-2">
+          <div class="svg-frame">
+            <svg viewBox="0 0 320 170" width="320" height="170" role="img" aria-label="Propagation Delay tPLH and tPHL waveform">
+              <text x="160" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Propagation Delay (50%–50%)</text>
+              <text x="10" y="55" font-size="11" font-weight="700" fill="var(--text)">IN</text>
+              <polyline points="35,70 80,70 90,35 190,35 200,70 290,70" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+              <text x="10" y="125" font-size="11" font-weight="700" fill="var(--text)">OUT</text>
+              <polyline points="35,105 110,105 125,140 220,140 235,105 290,105" fill="none" stroke="var(--teal)" stroke-width="2.5" />
+              <line x1="85" y1="52" x2="85" y2="155" stroke="var(--text-muted)" stroke-dasharray="3 3" />
+              <line x1="117" y1="122" x2="117" y2="155" stroke="var(--text-muted)" stroke-dasharray="3 3" />
+              <text x="101" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">tPHL</text>
+              <line x1="195" y1="52" x2="195" y2="155" stroke="var(--text-muted)" stroke-dasharray="3 3" />
+              <line x1="227" y1="122" x2="227" y2="155" stroke="var(--text-muted)" stroke-dasharray="3 3" />
+              <text x="211" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">tPLH</text>
+            </svg>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 320 170" width="320" height="170" role="img" aria-label="Current Sourcing vs Sinking">
+              <text x="160" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Current Sourcing (HIGH) vs. Sinking (LOW)</text>
+              <rect x="20" y="34" width="70" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5" />
+              <text x="55" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Driver (1)</text>
+              <line x1="90" y1="52" x2="205" y2="52" stroke="var(--wire-high)" stroke-width="2.5" />
+              <polygon points="155,47 167,52 155,57" fill="var(--wire-high)" />
+              <text x="148" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="var(--wire-high)">Sourcing IOH → IIH</text>
+              <rect x="205" y="34" width="90" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="250" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Load Input</text>
+
+              <rect x="20" y="102" width="70" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--green)" stroke-width="1.5" />
+              <text x="55" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Driver (0)</text>
+              <line x1="90" y1="120" x2="205" y2="120" stroke="var(--wire-on)" stroke-width="2.5" />
+              <polygon points="145,115 133,120 145,125" fill="var(--wire-on)" />
+              <text x="148" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="var(--wire-on)">← Sinking IOL ← IIL</text>
+              <rect x="205" y="102" width="90" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="250" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Load Input</text>
+              <line x1="55" y1="138" x2="55" y2="154" stroke="var(--text-muted)" stroke-width="2" />
+              <line x1="45" y1="154" x2="65" y2="154" stroke="var(--text-muted)" stroke-width="2" />
+              <text x="72" y="157" font-size="10" fill="var(--text-muted)">GND</text>
+            </svg>
+          </div>
+        </div>
+
+        <h3>1.7 IC Packages (Slide 11)</h3>
+        <p>ICs come in physical packages ranging from breadboard-friendly <strong>through-hole</strong> packages (<code>DIP</code>) to compact <strong>surface-mount</strong> packages (<code>SOIC</code>, <code>QFP</code>, <code>BGA</code>). <strong>Lead pitch</strong> is the center-to-center spacing between adjacent pins—smaller pitch allows higher pin counts in less board space.</p>
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-pkg">
+          <table>
+            <caption id="cap-pkg" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">Common IC Packages (Slide 11)</caption>
+            <thead>
+              <tr>
+                <th>Abbrev.</th>
+                <th>Package Name</th>
+                <th>Height</th>
+                <th>Lead Pitch</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>DIP</th><td data-label="Package Name">Dual-in-line package (through-hole)</td><td data-label="Height">5.1 mm (200 mils)</td><td data-label="Lead Pitch">2.54 mm (100 mils)</td></tr>
+              <tr><th>SOIC</th><td data-label="Package Name">Small outline integrated circuit</td><td data-label="Height">2.65 mm</td><td data-label="Lead Pitch">1.27 mm (50 mils)</td></tr>
+              <tr><th>SSOP / TSSOP / TVSOP</th><td data-label="Package Name">Shrink / Thin / Thin Very Small Outline</td><td data-label="Height">2.0 / 1.1 / 1.2 mm</td><td data-label="Lead Pitch">0.65 / 0.65 / 0.4 mm</td></tr>
+              <tr><th>PLCC</th><td data-label="Package Name">Plastic leaded chip carrier</td><td data-label="Height">4.5 mm</td><td data-label="Lead Pitch">1.27 mm</td></tr>
+              <tr><th>QFP / TQFP</th><td data-label="Package Name">Quad flat pack / Thin QFP</td><td data-label="Height">4.5 / 1.6 mm</td><td data-label="Lead Pitch">0.635 / 0.5 mm</td></tr>
+              <tr><th>LFBGA</th><td data-label="Package Name">Low-profile fine-pitch ball grid array</td><td data-label="Height">1.5 mm</td><td data-label="Lead Pitch">0.8 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 1 — Noise Margins &amp; Average Power (7400 TTL)</div>
+          <p style="margin:0 0 0.4rem;">Given for a 7400 quad 2-input NAND IC: <code>VCC = 5 V</code>, <code>ICCH = 4 mA</code>, <code>ICCL = 12 mA</code>, <code>VOH(min) = 2.4 V</code>, <code>VIH(min) = 2.0 V</code>, <code>VIL(max) = 0.8 V</code>, <code>VOL(max) = 0.4 V</code>.</p>
+          <ol style="margin:0;padding-left:1.2rem;">
+            <li><strong>High-state noise margin:</strong> <code>VNH = VOH(min) − VIH(min) = 2.4 − 2.0 = 0.4 V</code></li>
+            <li><strong>Low-state noise margin:</strong> <code>VNL = VIL(max) − VOL(max) = 0.8 − 0.4 = 0.4 V</code></li>
+            <li><strong>Average supply current:</strong> <code>ICC(avg) = (4 mA + 12 mA) / 2 = 8 mA</code></li>
+            <li><strong>Average power dissipation:</strong> <code>PD(avg) = 8 mA × 5 V = 40 mW</code> for the chip (or <code>10 mW/gate</code> across 4 gates).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="card" id="ttl">
+        <h2>2. TTL (Transistor-Transistor Logic) Deep Dive (Slides 12–18)</h2>
+
+        <h3>2.1 What Is TTL?</h3>
+        <p><strong>TTL (Transistor-Transistor Logic)</strong> is a digital IC family built from <strong>Bipolar Junction Transistors (BJTs)</strong> and resistors. It gets its name because <em>transistors</em> perform both the input logic gating and the output amplification/switching (replacing the input diodes used in older DTL). Today, standard TTL SSI/MSI chips are still widely used as interface circuits when high output current drive is needed.</p>
+
+        <h3>2.2 Anatomy &amp; Operation of a TTL 2-Input NAND Gate (Slides 12–13)</h3>
+        <p>The classic TTL NAND gate has three functional stages:</p>
+        <ol>
+          <li><strong>Input Stage (Multi-emitter transistor <code>Q1</code> + <code>R1 = 4 kΩ</code>):</strong> Modeled as input diodes <code>D2</code>, <code>D3</code> (one per input) and collector-base diode <code>D4</code> meeting at node <code>Y</code>. This stage acts as an AND detector: node <code>Y</code> can go HIGH <em>only</em> if all inputs are HIGH.</li>
+          <li><strong>Phase Splitter (<code>Q2</code>, <code>R2 = 1.6 kΩ</code>, <code>R3 = 1 kΩ</code>):</strong> Produces two opposite-phase signals—its collector drives <code>Q3</code> while its emitter drives <code>Q4</code>—ensuring <code>Q3</code> and <code>Q4</code> never stay ON together.</li>
+          <li><strong>Totem-Pole Output Stage (<code>Q3</code>, <code>D1</code>, <code>Q4</code>, <code>R4 = 130 Ω</code>):</strong> Stacked transistors where <code>Q3</code> pulls output <code>X</code> up to <code>+5 V</code> (HIGH) and <code>Q4</code> pulls <code>X</code> down to <code>GND</code> (LOW).</li>
+        </ol>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Case 1: Both Inputs HIGH (<code>A = +5 V, B = +5 V</code>) → Output LOW</h4>
+            <p style="margin:0;">Because both inputs are at <code>+5 V</code>, input diodes <code>D2</code> and <code>D3</code> are <strong>reverse-biased (OFF)</strong>—only tiny reverse leakage (<code>IIH ≈ 10 µA</code>) flows into the inputs. Current from <code>+5 V</code> through <code>R1 (4 kΩ)</code> flows forward through <code>D4</code> into the base of <code>Q2</code>, turning <code>Q2</code> <strong>ON</strong>. Current through <code>Q2</code> creates a voltage drop across <code>R3 (1 kΩ)</code> (<code>≈ 0.7 V</code>), turning <code>Q4</code> <strong>ON</strong>. <code>Q4</code> saturates and pulls output <code>X</code> down to ground (<code>VOL ≤ 0.4 V</code>). Meanwhile, <code>Q2</code>'s collector sits at <code>≈ 0.8 V</code>, which keeps <code>Q3</code> <strong>OFF</strong>.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Case 2: At Least One Input LOW (e.g., <code>B = 0 V</code>) → Output HIGH</h4>
+            <p style="margin:0;">The <code>0 V</code> input forward-biases diode <code>D3</code> (<strong>ON</strong>). Current from <code>+5 V</code> through <code>R1 (4 kΩ)</code> takes the easy path through <code>D3</code> out of pin <code>B</code> into the driving gate (<code>IIL ≈ 1.1 mA</code>). This clamps node <code>Y</code> near <code>0.7 V</code>—not enough to forward-bias <code>D4</code> + <code>Q2</code> + <code>Q4</code>—so <code>D4</code> and <code>Q2</code> turn <strong>OFF</strong>. With <code>Q2</code> OFF, no base current reaches <code>Q4</code>, so <code>Q4</code> turns <strong>OFF</strong>. Current from <code>+5 V</code> through <code>R2 (1.6 kΩ)</code> now flows into <code>Q3</code>'s base, turning <code>Q3</code> <strong>ON</strong> (acting as an emitter-follower) and driving output <code>X</code> HIGH (<code>VOH ≥ 2.4 V</code>).</p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG 2: TTL NAND GATE -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 2: TTL 2-Input NAND Gate Explorer (Slide 13)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" id="ttlBtnA" type="button" onclick="toggleTtl('A')">Input A = +5V (1)</button>
+              <button class="ctrl-btn active" id="ttlBtnB" type="button" onclick="toggleTtl('B')">Input B = +5V (1)</button>
+            </div>
+          </div>
+
+          <div class="svg-frame">
+            <svg viewBox="0 0 660 320" width="660" height="320" role="img" aria-label="TTL 2-Input NAND Gate Schematic">
+              <line x1="140" y1="24" x2="480" y2="24" stroke="var(--text)" stroke-width="2.5" />
+              <text x="310" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">+5 V (VCC)</text>
+
+              <line x1="160" y1="24" x2="160" y2="115" stroke="var(--text-muted)" stroke-width="2" />
+              <rect x="148" y="45" width="24" height="40" fill="var(--surface-alt)" stroke="var(--text)" stroke-width="1.5" />
+              <text x="142" y="68" text-anchor="end" font-size="11" fill="var(--text)">R1 4kΩ</text>
+
+              <line x1="330" y1="24" x2="330" y2="115" stroke="var(--text-muted)" stroke-width="2" />
+              <rect x="318" y="45" width="24" height="40" fill="var(--surface-alt)" stroke="var(--text)" stroke-width="1.5" />
+              <text x="312" y="68" text-anchor="end" font-size="11" fill="var(--text)">R2 1.6kΩ</text>
+
+              <line x1="460" y1="24" x2="460" y2="100" stroke="var(--text-muted)" stroke-width="2" />
+              <rect x="448" y="42" width="24" height="36" fill="var(--surface-alt)" stroke="var(--text)" stroke-width="1.5" />
+              <text x="480" y="64" font-size="11" fill="var(--text)">R4 130Ω</text>
+
+              <line id="ttlPathA" x1="55" y1="105" x2="160" y2="105" stroke="var(--wire-off)" stroke-width="3" />
+              <text id="ttlLblA" x="48" y="109" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)">A=+5V</text>
+              <rect x="95" y="94" width="38" height="22" rx="4" fill="var(--surface)" stroke="var(--border)" />
+              <text id="ttlD2" x="114" y="109" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">D2</text>
+
+              <line id="ttlPathB" x1="55" y1="155" x2="160" y2="155" stroke="var(--wire-off)" stroke-width="3" />
+              <text id="ttlLblB" x="48" y="159" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)">B=+5V</text>
+              <rect x="95" y="144" width="38" height="22" rx="4" fill="var(--surface)" stroke="var(--border)" />
+              <text id="ttlD3" x="114" y="159" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">D3</text>
+
+              <line x1="160" y1="105" x2="160" y2="155" stroke="var(--text)" stroke-width="2" />
+              <circle cx="160" cy="130" r="4" fill="var(--text)" />
+              <text x="168" y="125" font-size="11" font-weight="700" fill="var(--text)">Y</text>
+
+              <line id="ttlPathY" x1="160" y1="130" x2="290" y2="130" stroke="var(--wire-off)" stroke-width="3" />
+              <rect x="205" y="119" width="38" height="22" rx="4" fill="var(--surface)" stroke="var(--border)" />
+              <text id="ttlD4" x="224" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">D4</text>
+
+              <rect id="ttlQ2Box" x="290" y="108" width="76" height="46" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="2" />
+              <text x="328" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Q2</text>
+              <text id="ttlQ2State" x="328" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="var(--green)">ON</text>
+
+              <line id="ttlPathQ2E" x1="330" y1="154" x2="330" y2="285" stroke="var(--wire-off)" stroke-width="2.5" />
+              <rect x="318" y="218" width="24" height="40" fill="var(--surface-alt)" stroke="var(--text)" stroke-width="1.5" />
+              <text x="310" y="242" text-anchor="end" font-size="11" fill="var(--text)">R3 1kΩ</text>
+
+              <line id="ttlPathQ3B" x1="366" y1="118" x2="422" y2="118" stroke="var(--wire-off)" stroke-width="2.5" />
+              <line id="ttlPathQ4B" x1="330" y1="195" x2="422" y2="195" stroke="var(--wire-off)" stroke-width="2.5" />
+
+              <rect id="ttlQ3Box" x="422" y="96" width="76" height="44" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="2" />
+              <text x="460" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Q3 (Pull-up)</text>
+              <text id="ttlQ3State" x="460" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="var(--wire-off)">OFF</text>
+
+              <line id="ttlPathTotem" x1="460" y1="140" x2="460" y2="210" stroke="var(--text-muted)" stroke-width="2" />
+              <rect x="442" y="156" width="36" height="20" rx="4" fill="var(--surface)" stroke="var(--border)" />
+              <text x="460" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">D1</text>
+
+              <circle cx="460" cy="192" r="4" fill="var(--text)" />
+              <line id="ttlPathOut" x1="460" y1="192" x2="560" y2="192" stroke="var(--wire-off)" stroke-width="3" />
+              <text id="ttlOutLbl" x="566" y="196" font-size="12" font-weight="700" fill="var(--text)">X = LOW</text>
+
+              <rect id="ttlQ4Box" x="422" y="210" width="76" height="44" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="2" />
+              <text x="460" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Q4 (Sink)</text>
+              <text id="ttlQ4State" x="460" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="var(--green)">ON</text>
+
+              <line x1="460" y1="254" x2="460" y2="285" stroke="var(--text-muted)" stroke-width="2" />
+              <line x1="300" y1="285" x2="490" y2="285" stroke="var(--text)" stroke-width="2.5" />
+              <text x="395" y="303" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">GND (0 V)</text>
+            </svg>
+          </div>
+          <div class="status-strip" id="ttlExplain"></div>
+        </div>
+
+        <h3>2.3 Why TTL Sinking Current (<code>IIL</code>) Is Much Larger Than Sourcing Current (<code>IIH</code>) (Slide 14)</h3>
+        <div class="callout callout-why">
+          <div class="callout-title">Why It Happens — TTL-to-TTL Current Flow &amp; Diode D1 (Slides 14–15)</div>
+          <ul style="margin:0;padding-left:1.2rem;">
+            <li><strong>Why <code>IIL ≈ 1.1 mA</code> while <code>IIH ≈ 10 µA</code>:</strong> When a driving TTL gate outputs LOW (<code>Q4</code> ON), the load gate's <code>+5 V</code> supply pushes current through its <code>4 kΩ</code> resistor <code>R1</code> and forward-biased emitter directly into the driver's <code>Q4</code> (<code>(5 − 0.7 − 0.2) / 4 kΩ ≈ 1 mA</code>). When the driver outputs HIGH (<code>Q3</code> ON), the load gate's emitter is reverse-biased, so only tiny microamp leakage (<code>IIH</code>) flows!</li>
+            <li><strong>Why Diode <code>D1</code> is in the Totem-Pole:</strong> When <code>Q2</code> and <code>Q4</code> are ON, <code>Q2</code>'s collector (connected to <code>Q3</code>'s base) sits at <code>V_CE(sat,Q2) + V_BE(Q4) ≈ 0.2 + 0.6 = 0.8 V</code>. Without <code>D1</code>, <code>0.8 V</code> would partially turn ON <code>Q3</code>! Adding <code>D1</code> raises the turn-on threshold to <code>V_BE(Q3) + V_D1 ≈ 1.4 V</code>, guaranteeing <code>Q3</code> stays completely OFF.</li>
+            <li><strong>Totem-Pole Trade-off:</strong> Active pull-up (<code>Q3</code>) gives fast rise times and low static power. However, during a LOW → HIGH transition, <code>Q4</code> turns OFF slightly slower than <code>Q3</code> turns ON—so for a few nanoseconds <strong>both transistors conduct simultaneously</strong>, drawing a brief current spike from <code>VCC</code>.</li>
+          </ul>
+        </div>
+
+        <h3>2.4 TTL 2-Input NOR Gate (Slide 16)</h3>
+        <p>A TTL NOR gate <strong>cannot</strong> use a single multi-emitter transistor (because a multi-emitter input acts as an AND). Instead, it uses two separate input transistors (<code>Q1</code>, <code>Q2</code>) feeding two <strong>parallel phase-splitter transistors</strong> (<code>Q3</code>, <code>Q4</code>) connected to a shared totem-pole output (<code>Q5</code>, <code>D1</code>, <code>Q6</code>):</p>
+        <ul>
+          <li>If <strong>either</strong> Input A or Input B is HIGH, its input junction turns OFF, turning ON its phase splitter (<code>Q3</code> or <code>Q4</code>), which turns <code>Q6</code> ON → Output <code>X = LOW</code>.</li>
+          <li>Only when <strong>both</strong> inputs are LOW do both <code>Q3</code> and <code>Q4</code> stay OFF, allowing <code>Q5</code> to turn ON → Output <code>X = HIGH</code>.</li>
+        </ul>
+
+        <h3>2.5 TTL Fan-Out Calculation (Slide 17)</h3>
+        <p>Because TTL draws significant current in the LOW state and sources current in the HIGH state, you must check <strong>both</strong> limits:</p>
+        <ul>
+          <li><strong>LOW state:</strong> As you add more load gates, total <code>IOL</code> increases, which raises <code>VOL</code> across the saturated <code>Q4</code>. You must keep <code>Σ IIL(max) ≤ IOL(max)</code> so <code>VOL</code> never exceeds <code>VOL(max)</code>.</li>
+          <li><strong>HIGH state:</strong> Adding load gates increases <code>IOH</code>, which increases the voltage drop across <code>R4</code>/<code>Q3</code> and lowers <code>VOH</code>. You must keep <code>Σ IIH(max) ≤ IOH(max)</code> so <code>VOH</code> never drops below <code>VOH(min)</code>.</li>
+        </ul>
+        <div class="formula-box">
+          Fan-out = min( floor(IOL(max) / IIL(max)),  floor(IOH(max) / IIH(max)) )
+        </div>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 2 — Same-Family vs. Mixed-Family TTL Fan-Out</div>
+          <p style="margin:0 0 0.4rem;"><strong>Part A (Standard 74 → 74):</strong> <code>IOL(max) = 16 mA</code>, <code>IIL = 1.6 mA</code>, <code>IOH(max) = 400 µA</code>, <code>IIH = 40 µA</code>.<br/>
+          LOW: <code>16 mA / 1.6 mA = 10</code>. HIGH: <code>400 µA / 40 µA = 10</code>. Fan-out = <strong>10</strong>.</p>
+          <p style="margin:0;"><strong>Part B (Mixed 74LS → Standard 74):</strong> A 74LS output has <code>IOL(max) = 8 mA</code>, <code>IOH(max) = 400 µA</code> driving standard 74 inputs (<code>IIL = 1.6 mA</code>, <code>IIH = 40 µA</code>).<br/>
+          LOW: <code>8 mA / 1.6 mA = 5</code>. HIGH: <code>400 µA / 40 µA = 10</code>. Overall Fan-out = <code>min(5, 10) =</code> <strong>5</strong>.</p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">Common Exam Trap</div>
+          <p style="margin:0;">Always <strong>round down (floor)</strong> and take the <strong>minimum</strong> of the HIGH and LOW fan-outs! If division yields <code>7.9</code>, the answer is <code>7</code>, never <code>8</code>.</p>
+        </div>
+
+        <h3>2.6 TTL Sub-Families &amp; Slide 18 Characteristics</h3>
+        <p>Engineers improved standard <code>74</code> TTL over time: <code>74S</code> (Schottky) clamps transistors with Schottky diodes to prevent deep saturation (3× faster, higher power); <code>74LS</code> (Low-Power Schottky) uses larger internal resistors to slash power by 5×; <code>74AS</code>/<code>74ALS</code>/<code>74F</code> refine speed and power further. A great single metric comparing families is the <strong>Speed-Power Product</strong> (<code>SPP = tpd × PD</code>, in picojoules—smaller is better).</p>
+
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-ttl">
+          <table>
+            <caption id="cap-ttl" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">TTL Series Characteristics (Exact Slide 18 Values + Speed-Power Product)</caption>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>74</th>
+                <th>74S</th>
+                <th>74LS</th>
+                <th>74AS</th>
+                <th>74ALS</th>
+                <th>74F</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>Propagation delay (ns)</th><td data-label="74">9</td><td data-label="74S">3</td><td data-label="74LS">9.5</td><td data-label="74AS">1.7</td><td data-label="74ALS">4</td><td data-label="74F">3</td></tr>
+              <tr><th>Power dissipation (mW)</th><td data-label="74">10</td><td data-label="74S">20</td><td data-label="74LS">2</td><td data-label="74AS">8</td><td data-label="74ALS">1.2</td><td data-label="74F">6</td></tr>
+              <tr><th>Speed-Power Product (pJ)</th><td data-label="74">90</td><td data-label="74S">60</td><td data-label="74LS">19</td><td data-label="74AS">13.6</td><td data-label="74ALS">4.8</td><td data-label="74F">18</td></tr>
+              <tr><th>Max. clock rate (MHz)</th><td data-label="74">35</td><td data-label="74S">125</td><td data-label="74LS">45</td><td data-label="74AS">200</td><td data-label="74ALS">70</td><td data-label="74F">100</td></tr>
+              <tr><th>Fan-out (same series)</th><td data-label="74">10</td><td data-label="74S">20</td><td data-label="74LS">20</td><td data-label="74AS">40</td><td data-label="74ALS">20</td><td data-label="74F">33</td></tr>
+              <tr><th>VOH(min) (V)</th><td data-label="74">2.4</td><td data-label="74S">2.7</td><td data-label="74LS">2.7</td><td data-label="74AS">2.5</td><td data-label="74ALS">2.5</td><td data-label="74F">2.5</td></tr>
+              <tr><th>VOL(max) (V)</th><td data-label="74">0.4</td><td data-label="74S">0.5</td><td data-label="74LS">0.5</td><td data-label="74AS">0.5</td><td data-label="74ALS">0.5</td><td data-label="74F">0.5</td></tr>
+              <tr><th>VIH(min) (V)</th><td data-label="74">2.0</td><td data-label="74S">2.0</td><td data-label="74LS">2.0</td><td data-label="74AS">2.0</td><td data-label="74ALS">2.0</td><td data-label="74F">2.0</td></tr>
+              <tr><th>VIL(max) (V)</th><td data-label="74">0.8</td><td data-label="74S">0.8</td><td data-label="74LS">0.8</td><td data-label="74AS">0.8</td><td data-label="74ALS">0.8</td><td data-label="74F">0.8</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="card" id="cmos">
+        <h2>3. MOS &amp; CMOS Logic Family Deep Dive (Slides 19–26)</h2>
+
+        <h3>3.1 What Is MOS Technology &amp; How Does a MOSFET Switch Work? (Slides 19–20)</h3>
+        <p><strong>MOS (Metal-Oxide-Semiconductor)</strong> ICs are built entirely from <strong>MOSFETs</strong> (Field-Effect Transistors) with <em>no resistors or diodes</em>. A MOSFET has three main terminals—<strong>Gate</strong>, <strong>Drain</strong>, and <strong>Source</strong>—where the Gate is electrically insulated from the silicon channel by an ultra-thin silicon dioxide (<code>SiO2</code>) glass layer.</p>
+        <ul>
+          <li><strong>N-MOSFET (NMOS):</strong> When <code>VGS = 0 V</code>, no conductive channel forms → <strong>OFF</strong> (<code>R ≈ 10¹⁰ Ω</code>, open switch). When <code>VGS &gt; VT</code> (positive gate voltage), an N-channel forms → <strong>ON</strong> (<code>R ≈ 1000 Ω</code>, closed switch). Best at pulling outputs <strong>LOW</strong> to GND.</li>
+          <li><strong>P-MOSFET (PMOS):</strong> When <code>VGS = 0 V</code>, it is <strong>OFF</strong> (<code>R ≈ 10¹⁰ Ω</code>). When <code>VGS &lt; VT</code> (negative gate-to-source voltage, i.e., Gate pulled to <code>0 V</code> while Source is at <code>+VDD</code>), it turns <strong>ON</strong> (<code>R ≈ 1000 Ω</code>). Best at pulling outputs <strong>HIGH</strong> to <code>+VDD</code>.</li>
+        </ul>
+        <p><strong>Why MOS dominates VLSI:</strong> Without space-hogging resistors, MOS gates are tiny, cheap to fabricate, and draw almost zero DC power. Their main disadvantage is <strong>vulnerability to static electricity (ESD)</strong>: the insulating gate oxide is only nanometers thick, so a static spark from your finger easily punctures it permanently.</p>
+
+        <h3>3.2 What Is CMOS &amp; How Do CMOS Gates Work? (Slides 21–23)</h3>
+        <p><strong>CMOS (Complementary MOS)</strong> pairs both a <strong>PMOS pull-up network</strong> (top, connected to <code>+VDD</code>) and an <strong>NMOS pull-down network</strong> (bottom, connected to <code>GND</code>) in every gate. Because PMOS turns ON with a <code>0</code> and NMOS turns ON with a <code>1</code>, they work in <em>complementary</em> fashion: whenever the top turns ON, the bottom turns OFF, and vice versa.</p>
+        <ul>
+          <li><strong>CMOS Inverter (Slide 21):</strong> When <code>VIN = +VDD</code>, PMOS <code>Q1</code> has <code>VGS = 0 V</code> (OFF) and NMOS <code>Q2</code> has <code>VGS = +VDD</code> (ON), so <code>Vout ≈ 0 V</code>. When <code>VIN = 0 V</code>, <code>Q1</code> has <code>VGS = −VDD</code> (ON) and <code>Q2</code> has <code>VGS = 0 V</code> (OFF), so <code>Vout ≈ +VDD</code>.</li>
+          <li><strong>CMOS Duality Rule (Slides 22–23):</strong> To draw any CMOS gate from memory, notice that the PMOS network is always the series/parallel dual of the NMOS network:
+            <ul>
+              <li><strong>2-Input NAND:</strong> Output is LOW only when <code>A AND B = 1</code> → NMOS in <strong>series</strong>, PMOS in <strong>parallel</strong>.</li>
+              <li><strong>2-Input NOR:</strong> Output is LOW when <code>A OR B = 1</code> → NMOS in <strong>parallel</strong>, PMOS in <strong>series</strong>.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <!-- INTERACTIVE SVG 3: CMOS GATE EXPLORER -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 3: CMOS Gate Explorer (Inverter, NAND, NOR)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" type="button" onclick="setCmosMode('INV',this)">CMOS Inverter</button>
+              <button class="ctrl-btn" type="button" onclick="setCmosMode('NAND',this)">2-Input NAND</button>
+              <button class="ctrl-btn" type="button" onclick="setCmosMode('NOR',this)">2-Input NOR</button>
+            </div>
+          </div>
+
+          <div class="btn-group" style="margin-bottom:0.85rem;">
+            <button class="ctrl-btn" id="cmosBtnA" type="button" onclick="toggleCmos('A')">Input A = 0 (0V)</button>
+            <button class="ctrl-btn" id="cmosBtnB" type="button" onclick="toggleCmos('B')" style="display:none;">Input B = 0 (0V)</button>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <div class="svg-frame">
+              <svg id="cmosSvg" viewBox="0 0 340 270" width="340" height="270" role="img" aria-label="CMOS Transistor Network Diagram"></svg>
+            </div>
+            <div>
+              <div class="status-strip" id="cmosExplain" style="margin-top:0;"></div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="CMOS Truth Table" style="margin-top:0.75rem;">
+                <table id="cmosTruthTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>3.3 CMOS Electrical Characteristics (Slides 24–26)</h3>
+        <ul>
+          <li><strong>Wide Supply Voltage Ranges:</strong> Classic <code>4000/14000</code> and <code>74C</code> series run anywhere from <code>3–15 V</code>; modern <code>74HC/HCT</code>, <code>74AC/ACT</code>, and <code>74AHC/AHCT</code> run from <code>2–6 V</code> (note: <code>T</code> means TTL-compatible input voltage thresholds).</li>
+          <li><strong>Rail-to-Rail Outputs (<code>VOL ≈ 0 V</code>, <code>VOH ≈ VDD</code>):</strong> Because a MOSFET gate is an insulator, a CMOS input has near-infinite resistance and draws virtually zero DC current. With zero load current, there is zero voltage drop across the ON transistor!</li>
+          <li><strong>Large Noise Margins:</strong> Because outputs reach all the way to <code>0 V</code> and <code>VDD</code>, CMOS noise margins are much larger than TTL.</li>
+          <li><strong>Ultra-Low Static Power vs. Dynamic Power:</strong> In steady state, one transistor network is always OFF (<code>10¹⁰ Ω</code>), so static DC power is tiny (<code>~2.5 nW/gate</code> at <code>5 V</code>—ideal for battery devices). However, power <strong>increases with switching frequency</strong> because each transition charges and discharges load capacitance (<code>P_dyn ∝ C_L · VDD² · f</code>).</li>
+          <li><strong>Capacitive Fan-Out:</strong> Since CMOS inputs draw ~0 DC current, fan-out is <em>not</em> limited by current—it is limited by <strong>input capacitance</strong> (each CMOS input presents <code>~5 pF</code> to ground). Connecting more inputs in parallel increases total capacitance, slowing output rise/fall times and raising propagation delay. Typical fan-out is <code>50</code> at low frequencies (<code>≤ 1 MHz</code>).</li>
+        </ul>
+
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-cmos-ttl">
+          <table>
+            <caption id="cap-cmos-ttl" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">TTL vs. CMOS Side-by-Side Comparison</caption>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>TTL (74 / 74LS / 74ALS)</th>
+                <th>CMOS (4000 / 74HC / 74AC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>Supply Voltage</th><td data-label="TTL">Fixed <code>5 V ± 5%</code></td><td data-label="CMOS"><code>3–15 V</code> (4000) or <code>2–6 V</code> (74HC/AC)</td></tr>
+              <tr><th>Output Levels</th><td data-label="TTL"><code>VOL ≤ 0.4–0.5 V</code>, <code>VOH ≥ 2.4–2.7 V</code></td><td data-label="CMOS">Rail-to-rail: <code>VOL ≈ 0 V</code>, <code>VOH ≈ VDD</code></td></tr>
+              <tr><th>Noise Margin</th><td data-label="TTL">Moderate (<code>~0.4 V</code>)</td><td data-label="CMOS">High (typically <code>~30% of VDD</code>)</td></tr>
+              <tr><th>Static Power</th><td data-label="TTL">High (<code>1.2–20 mW/gate</code>)</td><td data-label="CMOS">Ultra-low (<code>~2.5 nW/gate</code> at 5 V)</td></tr>
+              <tr><th>Fan-Out Limiter</th><td data-label="TTL">DC current (<code>IOL</code> / <code>IOH</code>), ~10–40</td><td data-label="CMOS">Input capacitance (<code>~5 pF/input</code>), ~50 at ≤ 1 MHz</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="card" id="outputs">
+        <h2>4. Output Circuitry &amp; Shared Buses (Slides 27–30)</h2>
+
+        <h3>4.1 Why You Must Never Tie Standard Outputs Together (Slide 27)</h3>
+        <div class="callout callout-trap">
+          <div class="callout-title">Common Exam Trap — Bus Contention Damage</div>
+          <p style="margin:0;">Suppose Gate A (totem-pole or standard CMOS) tries to drive a shared wire HIGH (<code>Q3A</code> ON) while Gate B tries to drive the same wire LOW (<code>Q4B</code> ON). This creates a direct low-resistance short circuit from <code>VCC</code> through <code>Q3A</code> and <code>Q4B</code> to <code>GND</code>. The wire voltage gets stuck in the indeterminate range, and massive current overheats and destroys the output transistors.</p>
+        </div>
+
+        <div class="svg-frame" style="margin-bottom:1.1rem;">
+          <svg viewBox="0 0 560 150" width="560" height="150" role="img" aria-label="Totem-pole contention short circuit">
+            <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="var(--red)">Illegal: Standard Totem-Pole / CMOS Outputs Tied Together</text>
+            <rect x="30" y="34" width="120" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <text x="90" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Gate A (HIGH)</text>
+            <text x="90" y="70" text-anchor="middle" font-size="10" fill="var(--accent)">Q3A ON → VCC</text>
+
+            <rect x="30" y="92" width="120" height="44" rx="8" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2" />
+            <text x="90" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Gate B (LOW)</text>
+            <text x="90" y="128" text-anchor="middle" font-size="10" fill="var(--green)">Q4B ON → GND</text>
+
+            <polyline points="150,56 240,56 240,114 150,114" fill="none" stroke="var(--red)" stroke-width="3" />
+            <line x1="240" y1="85" x2="340" y2="85" stroke="var(--red)" stroke-width="3" />
+            <rect x="345" y="62" width="190" height="46" rx="8" fill="var(--red-soft)" stroke="var(--red)" stroke-width="2" />
+            <text x="440" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="var(--red)">SHORT CIRCUIT (VCC → GND)</text>
+            <text x="440" y="98" text-anchor="middle" font-size="10" fill="var(--text)">Indeterminate V + IC Damage</text>
+          </svg>
+        </div>
+
+        <h3>4.2 Open-Collector (TTL) &amp; Open-Drain (CMOS) Outputs (Slides 28–29)</h3>
+        <p><strong>What is it?</strong> An open-collector (TTL) or open-drain (CMOS) gate <em>removes the upper pull-up transistor</em> (<code>Q3</code> / PMOS). The output pin connects directly to the collector of <code>Q4</code> (or drain of the pulldown NMOS). As a result, the gate can only <strong>pull the wire LOW</strong> (<code>Q4</code> ON) or <strong>let it float</strong> (<code>Q4</code> OFF)—it cannot actively drive HIGH on its own. You must attach an external <strong>pull-up resistor <code>RP</code></strong> to <code>+VCC</code> to provide the HIGH state.</p>
+        <p><strong>Wired-AND Logic:</strong> Because no gate ever drives HIGH actively, you <em>can</em> safely tie multiple open-collector outputs to one shared wire with a single <code>RP</code>. By default, <code>RP</code> pulls the wire HIGH. If <strong>any one</strong> gate turns its <code>Q4</code> ON, it pulls the shared wire LOW. Thus, the wire is HIGH only if Gate 1 is HIGH <strong>AND</strong> Gate 2 is HIGH (<code>Y = Y1 · Y2</code>)—giving you an AND gate for free!</p>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 3 — Sizing the Pull-Up Resistor <code>RP</code></div>
+          <p style="margin:0 0 0.4rem;"><code>RP</code> faces a tug-of-war: too small → excessive current burns out <code>Q4</code> when LOW; too large → voltage drop across <code>RP</code> pulls <code>VOH</code> below <code>VOH(min)</code> when HIGH (and slows rise time).<br/>
+          Given: <code>VCC = 5 V</code>, <code>VOL(max) = 0.4 V</code>, <code>IOL(max) = 16 mA</code>, <code>VOH(min) = 2.4 V</code>, total HIGH-state load/leakage current <code>IH = 1 mA</code>.</p>
+          <ol style="margin:0;padding-left:1.2rem;">
+            <li><strong>Minimum <code>RP</code> (LOW state):</strong> <code>RP(min) = (VCC − VOL(max)) / IOL(max) = (5 − 0.4) / 16 mA = 287.5 Ω</code></li>
+            <li><strong>Maximum <code>RP</code> (HIGH state):</strong> <code>RP(max) = (VCC − VOH(min)) / IH = (5 − 2.4) / 1 mA = 2.6 kΩ</code></li>
+            <li><strong>Valid range:</strong> <code>287.5 Ω ≤ RP ≤ 2.6 kΩ</code> (e.g., pick a standard <code>1 kΩ</code> resistor).</li>
+          </ol>
+        </div>
+
+        <h3>4.3 Tristate (Three-State) Logic Output (Slide 30)</h3>
+        <p><strong>What is it?</strong> A tristate gate keeps both pull-up and pull-down transistors (so it drives HIGH and LOW at full speed), but adds an <strong>Output Enable (<code>OE</code>)</strong> control input that can turn <em>both</em> transistors OFF simultaneously. That creates three possible output states: <code>HIGH</code>, <code>LOW</code>, and <strong>High-Impedance (<code>Hi-Z</code>)</strong>—where the pin is electrically disconnected from both <code>VCC</code> and <code>GND</code>.</p>
+        <p><strong>Why it matters:</strong> Tristate outputs let many devices share a common data bus wire <em>without sacrificing switching speed</em> (unlike open-collector's slow passive <code>RP</code> pull-up). <strong>Golden Rule:</strong> Only <em>one</em> device on the bus should have <code>OE = 1</code> at any instant.</p>
+
+        <!-- INTERACTIVE SVG 4: TRISTATE BUS -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 4: Tristate Logic Bus Explorer (Slide 30)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" id="tsOe1" type="button" onclick="toggleTs('oe1')">OE1 = 1 (Enabled)</button>
+              <button class="ctrl-btn active" id="tsIn1" type="button" onclick="toggleTs('in1')">In1 = 1</button>
+              <button class="ctrl-btn" id="tsOe2" type="button" onclick="toggleTs('oe2')">OE2 = 0 (Hi-Z)</button>
+              <button class="ctrl-btn" id="tsIn2" type="button" onclick="toggleTs('in2')">In2 = 0</button>
+            </div>
+          </div>
+
+          <div class="svg-frame">
+            <svg viewBox="0 0 640 190" width="640" height="190" role="img" aria-label="Tristate Shared Bus Diagram">
+              <text x="30" y="54" font-size="12" font-weight="700" fill="var(--text)" id="tsLblIn1">In1=1</text>
+              <line x1="72" y1="50" x2="130" y2="50" stroke="var(--text)" stroke-width="2" />
+              <polygon points="130,30 130,70 180,50" fill="var(--surface-alt)" stroke="var(--text)" stroke-width="2" />
+              <line x1="155" y1="18" x2="155" y2="40" stroke="var(--accent)" stroke-width="2" />
+              <text x="155" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)" id="tsLblOe1">OE1=1</text>
+              <line id="tsWire1" x1="180" y1="50" x2="360" y2="50" stroke="var(--wire-high)" stroke-width="3" />
+
+              <text x="30" y="144" font-size="12" font-weight="700" fill="var(--text)" id="tsLblIn2">In2=0</text>
+              <line x1="72" y1="140" x2="130" y2="140" stroke="var(--text)" stroke-width="2" />
+              <polygon points="130,120 130,160 180,140" fill="var(--surface-alt)" stroke="var(--text)" stroke-width="2" />
+              <line x1="155" y1="174" x2="155" y2="150" stroke="var(--accent)" stroke-width="2" />
+              <text x="155" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)" id="tsLblOe2">OE2=0</text>
+              <line id="tsWire2" x1="180" y1="140" x2="360" y2="140" stroke="var(--wire-off)" stroke-width="3" stroke-dasharray="5 4" />
+
+              <line id="tsBusV" x1="360" y1="50" x2="360" y2="140" stroke="var(--wire-high)" stroke-width="3" />
+              <circle cx="360" cy="95" r="5" fill="var(--text)" />
+              <line id="tsBusOut" x1="360" y1="95" x2="470" y2="95" stroke="var(--wire-high)" stroke-width="4" />
+              <rect id="tsBadge" x="475" y="75" width="145" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+              <text id="tsBusTxt" x="547" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">BUS = HIGH (1)</text>
+            </svg>
+          </div>
+          <div class="status-strip" id="tsExplain"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="card" id="ecl-dtl">
+        <h2>5. Self-Study: ECL &amp; DTL Logic Families (Slide 31)</h2>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>ECL (Emitter-Coupled Logic)</h4>
+            <p>ECL is the fastest bipolar logic family, used in specialized ultra-high-speed systems.</p>
+            <ul>
+              <li><strong>Why it is so fast:</strong> Uses a differential pair that steers a constant current between two paths, keeping all transistors <strong>out of saturation</strong> (eliminating minority-carrier storage delay).</li>
+              <li><strong>Constant current draw:</strong> Total supply current stays nearly constant regardless of logic state, minimizing power-rail switching noise.</li>
+              <li><strong>Complementary outputs:</strong> Naturally produces both an output and its complement (OR and NOR) simultaneously.</li>
+              <li><strong>Trade-offs:</strong> High static power dissipation and small noise margins.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>DTL (Diode-Transistor Logic)</h4>
+            <p>DTL was the historical predecessor to TTL, using discrete-style diodes for the input AND gate followed by a BJT inverter.</p>
+            <ul>
+              <li><strong>Why TTL replaced it:</strong> DTL had slow switching speeds because stored base charge in the BJT drained slowly through a resistor. TTL replaced the input diodes with a multi-emitter transistor that actively sweeps base charge out, dramatically boosting speed.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="card" id="self-check">
+        <h2>6. Formula Sheet &amp; Rapid Self-Check</h2>
+        <div class="formula-box">
+          VNH = VOH(min) − VIH(min) &nbsp;&nbsp;|&nbsp;&nbsp; VNL = VIL(max) − VOL(max)<br/>
+          PD(avg) = VCC × (ICCH + ICCL) / 2 &nbsp;&nbsp;|&nbsp;&nbsp; Speed-Power Product = tpd × PD(avg)<br/>
+          Fan-out = min( floor(IOL(max)/IIL), floor(IOH(max)/IIH) )<br/>
+          Open-Collector RP: (VCC − VOL(max)) / IOL(max) ≤ RP ≤ (VCC − VOH(min)) / IH
+        </div>
+
+        <details class="quiz-item">
+          <summary>1. Why is CMOS static power tiny (~2.5 nW/gate), yet modern CPUs still get hot?</summary>
+          <p style="margin:0;">In steady state, either the PMOS or NMOS network is OFF, so DC current is near zero. When switching at GHz frequencies, however, charging and discharging the <code>~5 pF</code> input/load capacitances every cycle consumes dynamic power proportional to <code>CL · VDD² · f</code>.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>2. Why does a TTL gate sink ~1.1 mA in the LOW state but only draw ~10 µA in the HIGH state?</summary>
+          <p style="margin:0;">In the LOW state, the input emitter diode is forward-biased, allowing current from the load gate's <code>+5 V</code> supply through its <code>4 kΩ</code> resistor to flow out into the driver. In the HIGH state, the emitter diode is reverse-biased, blocking current except for tiny leakage.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>3. Why is Diode D1 placed below Q3 in a TTL totem-pole output?</summary>
+          <p style="margin:0;">When <code>Q2</code> and <code>Q4</code> are ON, <code>Q3</code>'s base sits around <code>0.8 V</code>. Without <code>D1</code>, <code>0.8 V</code> would partially turn ON <code>Q3</code>. Adding <code>D1</code> raises the required turn-on voltage to <code>~1.4 V</code>, keeping <code>Q3</code> safely OFF.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>4. Why can tristate buffers share a bus at full speed while open-collector wired-AND is slower?</summary>
+          <p style="margin:0;">Open-collector relies on a passive pull-up resistor <code>RP</code> to charge bus capacitance (slow RC rise time), whereas an enabled tristate buffer actively drives the line both HIGH and LOW.</p>
+        </details>
+        <details class="quiz-item">
+          <summary>5. Which 74-series TTL sub-family in Slide 18 has the best (lowest) Speed-Power Product?</summary>
+          <p style="margin:0;"><code>74ALS</code>: <code>4 ns × 1.2 mW = 4.8 pJ</code>.</p>
+        </details>
+      </section>
+
+      <nav class="mod-nav" aria-label="Module Navigation">
+        <span>Module 1 of 5: Logic Families</span>
+        <a href="02_MSI_Logic_Circuits.html">Next: Module 2 — MSI Logic Circuits &rarr;</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = root.getAttribute("data-theme") === "dark" ||
+        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+    });
+
+    function vToY(v) { return 245 - (v / 5.0) * 225; }
+    function setNmPreset(voh, vih, vil, vol, btn) {
+      document.getElementById("sVoh").value = voh;
+      document.getElementById("sVih").value = vih;
+      document.getElementById("sVil").value = vil;
+      document.getElementById("sVol").value = vol;
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updateNm();
+    }
+    function updateNm() {
+      const voh = parseFloat(document.getElementById("sVoh").value);
+      const vih = parseFloat(document.getElementById("sVih").value);
+      const vil = parseFloat(document.getElementById("sVil").value);
+      const vol = parseFloat(document.getElementById("sVol").value);
+      document.getElementById("vVoh").textContent = voh.toFixed(2) + " V";
+      document.getElementById("vVih").textContent = vih.toFixed(2) + " V";
+      document.getElementById("vVil").textContent = vil.toFixed(2) + " V";
+      document.getElementById("vVol").textContent = vol.toFixed(2) + " V";
+
+      const yTop = 20, yBot = 245;
+      const yVoh = vToY(voh), yVih = vToY(vih), yVil = vToY(vil), yVol = vToY(vol);
+
+      const setRect = (id, y1, y2) => {
+        const el = document.getElementById(id);
+        el.setAttribute("y", Math.min(y1, y2));
+        el.setAttribute("height", Math.max(2, Math.abs(y2 - y1)));
+      };
+      setRect("outH", yTop, yVoh);
+      setRect("outDis", yVoh, yVol);
+      setRect("outL", yVol, yBot);
+      setRect("inH", yTop, yVih);
+      setRect("inInd", yVih, yVil);
+      setRect("inL", yVil, yBot);
+
+      document.getElementById("lblOutH").setAttribute("y", (yTop + yVoh) / 2 + 4);
+      document.getElementById("lblOutDis").setAttribute("y", (yVoh + yVol) / 2 + 4);
+      document.getElementById("lblOutL").setAttribute("y", (yVol + yBot) / 2 + 4);
+      document.getElementById("lblInH").setAttribute("y", (yTop + yVih) / 2 + 4);
+      document.getElementById("lblInInd").setAttribute("y", (yVih + yVil) / 2 + 4);
+      document.getElementById("lblInL").setAttribute("y", (yVil + yBot) / 2 + 4);
+
+      const setLn = (id, y) => {
+        document.getElementById(id).setAttribute("y1", y);
+        document.getElementById(id).setAttribute("y2", y);
+      };
+      setLn("lnVoh", yVoh); setLn("lnVih", yVih); setLn("lnVil", yVil); setLn("lnVol", yVol);
+      document.getElementById("txtVoh").setAttribute("y", yVoh - 4);
+      document.getElementById("txtVih").setAttribute("y", yVih - 4);
+      document.getElementById("txtVil").setAttribute("y", yVil - 4);
+      document.getElementById("txtVol").setAttribute("y", yVol - 4);
+
+      const vnh = voh - vih;
+      const vnl = vil - vol;
+      const nmhY = (yVoh + yVih) / 2;
+      const nmlY = (yVil + yVol) / 2;
+      document.getElementById("nmhPill").setAttribute("y", nmhY - 10);
+      document.getElementById("txtNmh").setAttribute("y", nmhY + 4);
+      document.getElementById("txtNmh").textContent = "VNH = " + vnh.toFixed(2) + "V";
+      document.getElementById("nmlPill").setAttribute("y", nmlY - 10);
+      document.getElementById("txtNml").setAttribute("y", nmlY + 4);
+      document.getElementById("txtNml").textContent = "VNL = " + vnl.toFixed(2) + "V";
+
+      const warn = (vnh < 0 || vnl < 0)
+        ? ` <strong style="color:var(--red);">Warning: Negative noise margin! Driver and receiver are incompatible.</strong>`
+        : ` Both margins positive — reliable noise immunity.`;
+      document.getElementById("nmStatus").innerHTML =
+        `<strong>VNH = ${vnh.toFixed(2)} V</strong> &nbsp;|&nbsp; <strong>VNL = ${vnl.toFixed(2)} V</strong>.${warn}`;
+    }
+    updateNm();
+
+    const ttlState = { A: 1, B: 1 };
+    function toggleTtl(inp) {
+      ttlState[inp] = ttlState[inp] ? 0 : 1;
+      const btn = document.getElementById("ttlBtn" + inp);
+      btn.textContent = `Input ${inp} = ${ttlState[inp] ? "+5V (1)" : "0V (0)"}`;
+      btn.classList.toggle("active", ttlState[inp] === 1);
+      renderTtl();
+    }
+    function renderTtl() {
+      const a = ttlState.A, b = ttlState.B;
+      const allHigh = (a === 1 && b === 1);
+      document.getElementById("ttlLblA").textContent = a ? "A=+5V" : "A=0V";
+      document.getElementById("ttlLblB").textContent = b ? "B=+5V" : "B=0V";
+      document.getElementById("ttlD2").textContent = a ? "D2 OFF" : "D2 ON";
+      document.getElementById("ttlD3").textContent = b ? "D3 OFF" : "D3 ON";
+      document.getElementById("ttlD4").textContent = allHigh ? "D4 ON" : "D4 OFF";
+
+      document.getElementById("ttlPathA").setAttribute("stroke", a ? "var(--wire-off)" : "var(--wire-on)");
+      document.getElementById("ttlPathB").setAttribute("stroke", b ? "var(--wire-off)" : "var(--wire-on)");
+      document.getElementById("ttlPathY").setAttribute("stroke", allHigh ? "var(--wire-on)" : "var(--wire-off)");
+      document.getElementById("ttlPathQ2E").setAttribute("stroke", allHigh ? "var(--wire-on)" : "var(--wire-off)");
+      document.getElementById("ttlPathQ4B").setAttribute("stroke", allHigh ? "var(--wire-on)" : "var(--wire-off)");
+      document.getElementById("ttlPathQ3B").setAttribute("stroke", allHigh ? "var(--wire-off)" : "var(--wire-high)");
+
+      document.getElementById("ttlQ2State").textContent = allHigh ? "ON" : "OFF";
+      document.getElementById("ttlQ2State").setAttribute("fill", allHigh ? "var(--green)" : "var(--wire-off)");
+      document.getElementById("ttlQ3State").textContent = allHigh ? "OFF" : "ON";
+      document.getElementById("ttlQ3State").setAttribute("fill", allHigh ? "var(--wire-off)" : "var(--wire-high)");
+      document.getElementById("ttlQ4State").textContent = allHigh ? "ON" : "OFF";
+      document.getElementById("ttlQ4State").setAttribute("fill", allHigh ? "var(--green)" : "var(--wire-off)");
+
+      document.getElementById("ttlPathOut").setAttribute("stroke", allHigh ? "var(--wire-on)" : "var(--wire-high)");
+      document.getElementById("ttlOutLbl").textContent = allHigh ? "X = LOW (≤0.4V)" : "X = HIGH (≥2.4V)";
+
+      document.getElementById("ttlExplain").innerHTML = allHigh
+        ? `<strong>A=1, B=1 → Output LOW:</strong> Both <code>D2</code> and <code>D3</code> are reverse-biased (OFF). Current flows through <code>R1</code> and <code>D4</code> into <code>Q2</code> (ON), which turns <code>Q4</code> ON to sink output <code>X</code> to GND while <code>Q3</code> stays OFF.`
+        : `<strong>At least one input is 0V → Output HIGH:</strong> The LOW input forward-biases its input diode (<code>IIL ≈ 1.1 mA</code>), pulling node <code>Y</code> low. <code>D4</code> and <code>Q2</code> turn OFF, which turns <code>Q4</code> OFF and lets <code>R2</code> drive <code>Q3</code> ON to pull <code>X</code> HIGH.`;
+    }
+    renderTtl();
+
+    let cmosMode = "INV";
+    const cmosIn = { A: 0, B: 0 };
+    function setCmosMode(mode, btn) {
+      cmosMode = mode;
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("cmosBtnB").style.display = (mode === "INV") ? "none" : "inline-block";
+      renderCmos();
+    }
+    function toggleCmos(inp) {
+      cmosIn[inp] = cmosIn[inp] ? 0 : 1;
+      const btn = document.getElementById("cmosBtn" + inp);
+      btn.textContent = `Input ${inp} = ${cmosIn[inp]} (${cmosIn[inp] ? "+VDD" : "0V"})`;
+      btn.classList.toggle("active", cmosIn[inp] === 1);
+      renderCmos();
+    }
+    function mosBox(x, y, label, on, type) {
+      const col = on ? (type === "P" ? "var(--wire-high)" : "var(--wire-on)") : "var(--wire-off)";
+      const bg = on ? (type === "P" ? "var(--accent-soft)" : "var(--green-soft)") : "var(--surface-alt)";
+      return `<rect x="${x}" y="${y}" width="84" height="34" rx="6" fill="${bg}" stroke="${col}" stroke-width="2"/>
+              <text x="${x+42}" y="${y+15}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${label}</text>
+              <text x="${x+42}" y="${y+28}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${on ? "ON" : "OFF"}</text>`;
+    }
+    function renderCmos() {
+      const a = cmosIn.A, b = cmosIn.B;
+      const svg = document.getElementById("cmosSvg");
+      let out = 0, html = `<text x="170" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">+VDD</text>
+        <line x1="80" y1="24" x2="260" y2="24" stroke="var(--text)" stroke-width="2"/>
+        <line x1="80" y1="246" x2="260" y2="246" stroke="var(--text)" stroke-width="2"/>
+        <text x="170" y="263" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">GND (0 V)</text>`;
+
+      if (cmosMode === "INV") {
+        const pOn = (a === 0), nOn = (a === 1);
+        out = a ? 0 : 1;
+        html += `<line x1="170" y1="24" x2="170" y2="135" stroke="${pOn ? "var(--wire-high)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="170" y1="135" x2="170" y2="246" stroke="${nOn ? "var(--wire-on)" : "var(--wire-off)"}" stroke-width="3"/>`
+              + mosBox(128, 52, "PMOS (A)", pOn, "P")
+              + mosBox(128, 175, "NMOS (A)", nOn, "N");
+        document.getElementById("cmosExplain").innerHTML =
+          `<strong>Inverter (A=${a} → OUT=${out}):</strong> PMOS conducts when <code>A=0</code>; NMOS conducts when <code>A=1</code>.`;
+        renderTruthTable(["A", "OUT"], [[0,1],[1,0]], a === 0 ? 0 : 1);
+      } else if (cmosMode === "NAND") {
+        const pA = (a === 0), pB = (b === 0), nA = (a === 1), nB = (b === 1);
+        out = (a && b) ? 0 : 1;
+        html += `<line x1="115" y1="24" x2="115" y2="130" stroke="${pA ? "var(--wire-high)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="225" y1="24" x2="225" y2="130" stroke="${pB ? "var(--wire-high)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="115" y1="130" x2="225" y2="130" stroke="${out ? "var(--wire-high)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="170" y1="130" x2="170" y2="246" stroke="${(nA && nB) ? "var(--wire-on)" : "var(--wire-off)"}" stroke-width="3"/>`
+              + mosBox(73, 55, "PMOS (A)", pA, "P")
+              + mosBox(183, 55, "PMOS (B)", pB, "P")
+              + mosBox(128, 150, "NMOS (A)", nA, "N")
+              + mosBox(128, 198, "NMOS (B)", nB, "N");
+        document.getElementById("cmosExplain").innerHTML =
+          `<strong>CMOS NAND (A=${a}, B=${b} → OUT=${out}):</strong> Parallel PMOS pulls HIGH if <em>either</em> input is 0; series NMOS pulls LOW only when <em>both</em> are 1.`;
+        renderTruthTable(["A", "B", "OUT"], [[0,0,1],[0,1,1],[1,0,1],[1,1,0]], a * 2 + b);
+      } else {
+        const pA = (a === 0), pB = (b === 0), nA = (a === 1), nB = (b === 1);
+        out = (a || b) ? 0 : 1;
+        html += `<line x1="170" y1="24" x2="170" y2="130" stroke="${(pA && pB) ? "var(--wire-high)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="115" y1="130" x2="225" y2="130" stroke="${!out ? "var(--wire-on)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="115" y1="130" x2="115" y2="246" stroke="${nA ? "var(--wire-on)" : "var(--wire-off)"}" stroke-width="3"/>
+                 <line x1="225" y1="130" x2="225" y2="246" stroke="${nB ? "var(--wire-on)" : "var(--wire-off)"}" stroke-width="3"/>`
+              + mosBox(128, 36, "PMOS (A)", pA, "P")
+              + mosBox(128, 82, "PMOS (B)", pB, "P")
+              + mosBox(73, 165, "NMOS (A)", nA, "N")
+              + mosBox(183, 165, "NMOS (B)", nB, "N");
+        document.getElementById("cmosExplain").innerHTML =
+          `<strong>CMOS NOR (A=${a}, B=${b} → OUT=${out}):</strong> Series PMOS pulls HIGH only when <em>both</em> are 0; parallel NMOS pulls LOW if <em>either</em> input is 1.`;
+        renderTruthTable(["A", "B", "OUT"], [[0,0,1],[0,1,0],[1,0,0],[1,1,0]], a * 2 + b);
+      }
+
+      html += `<line x1="170" y1="132" x2="285" y2="132" stroke="${out ? "var(--wire-high)" : "var(--wire-on)"}" stroke-width="3"/>
+               <circle cx="170" cy="132" r="4" fill="var(--text)"/>
+               <text x="290" y="136" font-size="13" font-weight="700" fill="var(--text)">OUT=${out}</text>`;
+      svg.innerHTML = html;
+    }
+    function renderTruthTable(headers, rows, activeIdx) {
+      let h = `<thead><tr>${headers.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+      rows.forEach((r, idx) => {
+        h += `<tr class="${idx === activeIdx ? "row-highlight" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`;
+      });
+      document.getElementById("cmosTruthTable").innerHTML = h + "</tbody>";
+    }
+    renderCmos();
+
+    const ts = { oe1: 1, in1: 1, oe2: 0, in2: 0 };
+    function toggleTs(k) {
+      ts[k] = ts[k] ? 0 : 1;
+      renderTs();
+    }
+    function renderTs() {
+      document.getElementById("tsOe1").textContent = `OE1 = ${ts.oe1} (${ts.oe1 ? "Enabled" : "Hi-Z"})`;
+      document.getElementById("tsOe1").classList.toggle("active", ts.oe1 === 1);
+      document.getElementById("tsIn1").textContent = `In1 = ${ts.in1}`;
+      document.getElementById("tsIn1").classList.toggle("active", ts.in1 === 1);
+      document.getElementById("tsOe2").textContent = `OE2 = ${ts.oe2} (${ts.oe2 ? "Enabled" : "Hi-Z"})`;
+      document.getElementById("tsOe2").classList.toggle("active", ts.oe2 === 1);
+      document.getElementById("tsIn2").textContent = `In2 = ${ts.in2}`;
+      document.getElementById("tsIn2").classList.toggle("active", ts.in2 === 1);
+
+      document.getElementById("tsLblIn1").textContent = `In1=${ts.in1}`;
+      document.getElementById("tsLblOe1").textContent = `OE1=${ts.oe1}`;
+      document.getElementById("tsLblIn2").textContent = `In2=${ts.in2}`;
+      document.getElementById("tsLblOe2").textContent = `OE2=${ts.oe2}`;
+
+      const w1 = document.getElementById("tsWire1");
+      const w2 = document.getElementById("tsWire2");
+      w1.setAttribute("stroke-dasharray", ts.oe1 ? "none" : "5 4");
+      w2.setAttribute("stroke-dasharray", ts.oe2 ? "none" : "5 4");
+      w1.setAttribute("stroke", ts.oe1 ? (ts.in1 ? "var(--wire-high)" : "var(--wire-on)") : "var(--wire-off)");
+      w2.setAttribute("stroke", ts.oe2 ? (ts.in2 ? "var(--wire-high)" : "var(--wire-on)") : "var(--wire-off)");
+
+      const busTxt = document.getElementById("tsBusTxt");
+      const badge = document.getElementById("tsBadge");
+      const busOut = document.getElementById("tsBusOut");
+      const busV = document.getElementById("tsBusV");
+      const exp = document.getElementById("tsExplain");
+
+      if (ts.oe1 && ts.oe2 && ts.in1 !== ts.in2) {
+        busOut.setAttribute("stroke", "var(--wire-warn)");
+        busV.setAttribute("stroke", "var(--wire-warn)");
+        badge.setAttribute("fill", "var(--red-soft)");
+        badge.setAttribute("stroke", "var(--red)");
+        busTxt.setAttribute("fill", "var(--red)");
+        busTxt.textContent = "CONTENTION!";
+        exp.innerHTML = `<strong style="color:var(--red);">BUS CONTENTION:</strong> Both buffers are enabled while driving opposite levels! High short-circuit current flows between them.`;
+      } else if (!ts.oe1 && !ts.oe2) {
+        busOut.setAttribute("stroke", "var(--wire-off)");
+        busV.setAttribute("stroke", "var(--wire-off)");
+        badge.setAttribute("fill", "var(--surface-alt)");
+        badge.setAttribute("stroke", "var(--border)");
+        busTxt.setAttribute("fill", "var(--text-muted)");
+        busTxt.textContent = "BUS = Hi-Z (Float)";
+        exp.innerHTML = `<strong>Floating (Hi-Z):</strong> Both buffers are disabled (high impedance to VCC and GND).`;
+      } else {
+        const val = ts.oe1 ? ts.in1 : ts.in2;
+        const col = val ? "var(--wire-high)" : "var(--wire-on)";
+        busOut.setAttribute("stroke", col);
+        busV.setAttribute("stroke", col);
+        badge.setAttribute("fill", val ? "var(--accent-soft)" : "var(--green-soft)");
+        badge.setAttribute("stroke", col);
+        busTxt.setAttribute("fill", col);
+        busTxt.textContent = val ? "BUS = HIGH (1)" : "BUS = LOW (0)";
+        exp.innerHTML = (ts.oe1 && ts.oe2)
+          ? `Both enabled with identical value (${val}), though in real designs only <strong>one</strong> device should be enabled at a time.`
+          : `Buffer ${ts.oe1 ? "1" : "2"} actively drives the bus to <strong>${val ? "HIGH" : "LOW"}</strong> while Buffer ${ts.oe1 ? "2" : "1"} stays cleanly isolated in <code>Hi-Z</code>.`;
+      }
+    }
+    renderTs();
+  </script>
+</body>
+</html>
