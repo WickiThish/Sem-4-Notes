@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 1: Wiring Regulations &amp; Legal Framework — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 01 · Wiring Regulations &amp; Legal Framework</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. Electrical Installations &amp; Safety</a>
+        <a href="#sec-2">2. Sri Lankan Power System</a>
+        <a href="#sec-3">3. Voltage Classifications &amp; Risks</a>
+        <a href="#sec-4">4. Legal Framework &amp; PUCSL</a>
+        <a href="#sec-5">5. BS 7671 &amp; IEC 60364</a>
+        <a href="#sec-6">6. Navigating BS 7671 Structure</a>
+        <a href="#sec-7">7. Residential Installation Case Study</a>
+        <a href="#sec-8">8. Step-by-Step Worked Examples</a>
+        <a href="#past-papers">9. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-10">10. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 01 · FOUNDATIONS</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch01" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Introduction to Electrical Installations &amp; Wiring Regulations</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Master the legal, regulatory, and technical foundations governing every low-voltage electrical installation in Sri Lanka—from
+          the Sri Lankan grid and PUCSL's mandate under the Electricity Act No. 20 of 2009 to navigating BS 7671 (IET Wiring Regulations).
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 1:</strong> Demonstrate understanding of the structure of the IET Wiring Regulations (BS 7671) and apply it to electrical installation designs.</li>
+            <li>Explain why regulations exist, who governs electricity in Sri Lanka, and how voltage levels are classified and protected.</li>
+            <li><strong>Source Material:</strong> <code>EE2309_Lecture1.pdf</code> · <strong>Past Papers:</strong> Feb 2024 Q1(a), Feb 2025 Q1(a–c), Mar 2026 Q1(a).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. What Is an Electrical Installation &amp; Why Safety Comes First</h2>
+        <p>
+          An <strong>electrical installation</strong> is formally defined as a <em>combination of electrical equipment installed to fulfill a specific purpose and having coordinated characteristics</em>.
+          Examples span residential house wiring, office building power and lighting systems, factory motor distribution, and street lighting networks.
+        </p>
+
+        <p>Every complete installation integrates six core building blocks:</p>
+        <ul>
+          <li><strong>Cables and wiring</strong> (conductors sized for load current, voltage drop, and thermal fault withstand).</li>
+          <li><strong>Switches and socket outlets</strong> (user control and point-of-use access).</li>
+          <li><strong>Distribution boards / Consumer units</strong> (centralized circuit splitting and isolation).</li>
+          <li><strong>Protection devices</strong> (MCBs, MCCBs, fuses, RCCBs/RCDs, surge protective devices).</li>
+          <li><strong>Lighting fixtures</strong> (luminaires, lamps, and switching arrangements).</li>
+          <li><strong>Earthing and bonding system</strong> (fault-current return path and equipotential bonding).</li>
+        </ul>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why "Coordinated Characteristics" Matters</div>
+          <p>
+            Buying the best cable and the best circuit breaker separately is useless if they do not match. For example, if a 32 A MCB protects a cable rated for only 20 A, the cable will overheat and melt its insulation long before the MCB trips. "Coordinated characteristics" means every cable, protective device, earthing conductor, and load is engineered to work together as one safe system.
+          </p>
+        </div>
+
+        <h3>Priority Hierarchy in Design</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Objective</th>
+                <th>Specific Protections Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Safety of Personnel (Highest)</strong></td>
+                <td>Protect human life and livestock above all else</td>
+                <td>
+                  • Protection against <strong>electric shock</strong> (most critical)<br>
+                  • Protection against <strong>burns and fire hazards</strong><br>
+                  • Protection against <strong>explosions</strong> (in hazardous areas)<br>
+                  • Safe operation and maintenance access
+                </td>
+              </tr>
+              <tr>
+                <td><strong>2. Protection of Equipment</strong></td>
+                <td>Preserve property, continuity of supply, and asset lifespan</td>
+                <td>
+                  • Protection against <strong>overcurrent</strong> (overload &amp; short circuit)<br>
+                  • Protection against <strong>earth faults</strong><br>
+                  • Protection against <strong>voltage fluctuations</strong><br>
+                  • Protection against <strong>lightning and surges</strong>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If We Design Without Regulations?</div>
+          <ul>
+            <li><strong>Unsafe installations →</strong> Electric shocks, severe burns, and fatalities. Faulty wiring causes roughly <strong>30% of electrical fires</strong>.</li>
+            <li><strong>No standard practices →</strong> Inconsistent workmanship from one electrician to another, making future maintenance hazardous.</li>
+            <li><strong>Incompatible systems →</strong> Equipment damage, nuisance tripping, or uncoordinated protection.</li>
+            <li><strong>No accountability →</strong> Legal disputes, voided insurance, and unclear liability after accidents.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. Sri Lankan Electrical Power System Overview</h2>
+        <p>
+          To understand where wiring regulations apply, you must see how electricity travels from power stations to a consumer's socket outlet. In Sri Lanka, the grid operates in four distinct stages:
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sri Lankan Electrical Power System from Generation to Consumer">
+            <rect width="880" height="250" rx="8" fill="var(--svg-bg)"/>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
+              </marker>
+            </defs>
+
+            <!-- Stage 1: Generation -->
+            <rect x="20" y="45" width="165" height="125" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="102" y="70" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">1. GENERATION</text>
+            <text x="102" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="12">Hydro, Thermal,</text>
+            <text x="102" y="109" text-anchor="middle" fill="var(--svg-text)" font-size="12">Renewables</text>
+            <rect x="42" y="125" width="120" height="28" rx="4" fill="var(--svg-bg)" stroke="var(--svg-stroke)"/>
+            <text x="102" y="143" text-anchor="middle" fill="var(--svg-warn)" font-size="12" font-weight="700">11 kV / 12 kV</text>
+
+            <!-- Arrow 1 -->
+            <line x1="185" y1="108" x2="225" y2="108" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="205" y="95" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Step-Up</text>
+
+            <!-- Stage 2: Transmission -->
+            <rect x="230" y="45" width="165" height="125" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="312" y="70" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">2. TRANSMISSION</text>
+            <text x="312" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="12">Long-Distance</text>
+            <text x="312" y="109" text-anchor="middle" fill="var(--svg-text)" font-size="12">Grid Lines</text>
+            <rect x="252" y="125" width="120" height="28" rx="4" fill="var(--svg-bg)" stroke="var(--svg-danger)"/>
+            <text x="312" y="143" text-anchor="middle" fill="var(--svg-danger)" font-size="12" font-weight="700">132 kV / 220 kV</text>
+
+            <!-- Arrow 2 -->
+            <line x1="395" y1="108" x2="435" y2="108" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="415" y="95" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Grid Sub</text>
+
+            <!-- Stage 3: Distribution -->
+            <rect x="440" y="45" width="185" height="125" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="532" y="70" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">3. DISTRIBUTION</text>
+            <text x="532" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">MV: 33 kV, 11 kV</text>
+            <text x="532" y="109" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Dist. Transformer ↓</text>
+            <rect x="462" y="125" width="140" height="28" rx="4" fill="var(--svg-bg)" stroke="var(--svg-ok)"/>
+            <text x="532" y="143" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">LV: 400 V / 230 V</text>
+
+            <!-- Arrow 3 -->
+            <line x1="625" y1="108" x2="665" y2="108" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="645" y="95" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Service</text>
+
+            <!-- Stage 4: Consumer -->
+            <rect x="670" y="35" width="190" height="145" rx="8" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="2.5"/>
+            <text x="765" y="60" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">4. CONSUMERS (LOADS)</text>
+            <text x="765" y="83" text-anchor="middle" fill="var(--svg-text)" font-size="12">Residential (230 V 1-ph)</text>
+            <text x="765" y="101" text-anchor="middle" fill="var(--svg-text)" font-size="12">Commercial / Industrial</text>
+            <text x="765" y="119" text-anchor="middle" fill="var(--svg-text)" font-size="12">(400 V 3-ph)</text>
+            <rect x="688" y="135" width="154" height="30" rx="4" fill="var(--svg-bg)" stroke="var(--svg-ok)"/>
+            <text x="765" y="154" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">EE2309 &amp; BS 7671 SCOPE</text>
+
+            <!-- Bottom scope bar -->
+            <text x="312" y="212" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Utility Grid (CEB / LECO Transmission &amp; MV Distribution)</text>
+            <line x1="20" y1="195" x2="625" y2="195" stroke="var(--svg-stroke)" stroke-dasharray="4 4"/>
+            <line x1="670" y1="195" x2="860" y2="195" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="765" y="212" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">Consumer Installation</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 1.1:</strong> Sri Lankan electrical power system stages showing standard voltages and where EE2309 / BS 7671 applies.
+          </div>
+        </div>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Why Multiple Voltage Levels?</div>
+          <p>
+            For a given power <i>P</i> = <i>V</i> · <i>I</i> · cos&nbsp;φ, raising the voltage <i>V</i> reduces the current <i>I</i> proportionally. Because resistive transmission losses scale with the <strong>square of current</strong> (<i>P</i><sub>loss</sub> = <i>I</i><sup>2</sup><i>R</i>), transmitting power at <strong>132 kV or 220 kV</strong> drastically cuts heat loss and allows thinner conductors. Once electricity reaches populated areas, transformers step it down to <strong>33 kV / 11 kV</strong> for area distribution and finally to <strong>400 V (3-phase line-to-line) / 230 V (single-phase line-to-neutral)</strong> for safe consumer use.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. Voltage Classifications &amp; Their Hazards</h2>
+        <p>
+          In examinations and real engineering practice, you will encounter two complementary ways of classifying voltages:
+          the <strong>BS 7671 / IEC 60364 installation bands</strong> and the <strong>Sri Lankan utility (CEB/LECO) grid bands</strong>.
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Voltage Classifications Ladder">
+            <rect width="880" height="260" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left Column: IEC / BS 7671 -->
+            <text x="220" y="30" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">BS 7671 / IEC 60364 (Installation Standard)</text>
+
+            <rect x="40" y="48" width="360" height="55" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="58" y="72" fill="var(--svg-ok)" font-size="12" font-weight="700">ELV (Extra-Low Voltage)</text>
+            <text x="58" y="90" fill="var(--svg-text)" font-size="11.5">≤ 50 V AC  |  ≤ 120 V DC (ripple-free)</text>
+
+            <rect x="40" y="113" width="360" height="62" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="58" y="137" fill="var(--svg-warn)" font-size="12" font-weight="700">LV (Low Voltage) — BS 7671 Scope</text>
+            <text x="58" y="155" fill="var(--svg-text)" font-size="11.5">50 V &lt; V ≤ 1000 V AC  |  120 V &lt; V ≤ 1500 V DC</text>
+
+            <rect x="40" y="185" width="360" height="55" rx="6" fill="var(--svg-surface)" stroke="var(--svg-danger)" stroke-width="1.5"/>
+            <text x="58" y="209" fill="var(--svg-danger)" font-size="12" font-weight="700">HV (High Voltage)</text>
+            <text x="58" y="227" fill="var(--svg-text)" font-size="11.5">&gt; 1000 V AC  |  &gt; 1500 V DC</text>
+
+            <!-- Right Column: Sri Lanka Utility -->
+            <text x="660" y="30" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">Sri Lanka Grid Classification (CEB / LECO)</text>
+
+            <rect x="480" y="48" width="360" height="55" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="498" y="72" fill="var(--svg-ok)" font-size="12" font-weight="700">Low Voltage (LV)</text>
+            <text x="498" y="90" fill="var(--svg-text)" font-size="11.5">230 V (1-phase) / 400 V (3-phase), 50 Hz</text>
+
+            <rect x="480" y="113" width="360" height="62" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="498" y="137" fill="var(--svg-warn)" font-size="12" font-weight="700">Medium Voltage (MV)</text>
+            <text x="498" y="155" fill="var(--svg-text)" font-size="11.5">11 kV and 33 kV (Area primary distribution)</text>
+
+            <rect x="480" y="185" width="360" height="55" rx="6" fill="var(--svg-surface)" stroke="var(--svg-danger)" stroke-width="1.5"/>
+            <text x="498" y="209" fill="var(--svg-danger)" font-size="12" font-weight="700">High Voltage (HV)</text>
+            <text x="498" y="227" fill="var(--svg-text)" font-size="11.5">132 kV and 220 kV (Bulk transmission lines)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 1.2:</strong> Side-by-side comparison of BS 7671 / IEC 60364 installation voltage bands and Sri Lankan utility grid voltage levels.
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Classification</th>
+                <th>Sri Lanka Grid Values</th>
+                <th>BS 7671 / IEC 60364 AC Band</th>
+                <th>Primary Electrical &amp; Physiological Risks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Extra-Low Voltage (ELV)</strong></td>
+                <td>12 V, 24 V, 48 V (CCTV, Fire Alarm, Doorbells)</td>
+                <td class="nowrap">≤ 50 V AC (≤ 120 V DC)</td>
+                <td>Generally safe from lethal electric shock under dry conditions; main risks are short-circuit sparks, battery thermal fire, or accidental contact with LV if cables are not segregated.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Low Voltage (LV)</strong></td>
+                <td class="nowrap">230 V (1-ph) / 400 V (3-ph)</td>
+                <td class="nowrap">&gt; 50 V to 1000 V AC</td>
+                <td><strong>Lethal electric shock</strong> (ventricular fibrillation above ~30–50 mA), muscular contraction ("can't let go"), internal/external burns, and electrical fires from overloaded or faulty wiring.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Medium Voltage (MV)</strong></td>
+                <td class="nowrap">11 kV, 33 kV (Utility distribution)</td>
+                <td>Technically within HV (&gt; 1000 V AC) in IEC</td>
+                <td><strong>Severe arc-flash</strong> explosions, dielectric breakdown of air/insulation (even without direct contact if clearance is breached), and fatal electrocution.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>High Voltage (HV)</strong></td>
+                <td class="nowrap">132 kV, 220 kV (Transmission)</td>
+                <td class="nowrap">&gt; 1000 V AC (IEC HV band)</td>
+                <td><strong>Instantaneous flashover/arcing</strong> across air gaps, lethal step and touch potentials near towers/substations, severe tissue vaporization, and catastrophic blast hazards.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: "Three Voltage Classifications" in Past Papers</div>
+          <p>
+            Notice how <strong>Feb 2024 Q1(a)(ii)</strong> asks for <em>"high, medium, and low levels used in Sri Lanka"</em> (Answer: <strong>LV: 400 V / 230 V; MV: 11 kV / 33 kV; HV: 132 kV / 220 kV</strong>), whereas <strong>Feb 2025 Q1(c)</strong> asks for <em>"the three (03) voltage (AC) classifications and risk of them"</em>. In Feb 2025 Q1(c), state the Sri Lankan grid bands (<strong>LV, MV, HV</strong>) <em>and</em> briefly note the IEC 60364 / BS 7671 bands (<strong>ELV ≤ 50 V, LV 50–1000 V, HV &gt; 1000 V</strong>) with the specific shock/arc-flash risk of each—this guarantees full marks regardless of the marking scheme!
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Legal &amp; Regulatory Framework in Sri Lanka</h2>
+        <p>
+          Technical standards alone do not have force of law unless backed by national legislation. In Sri Lanka, electrical safety is enforced through a three-tier framework:
+        </p>
+        <ol>
+          <li><strong>Legal / Mandatory Law:</strong> <em>Sri Lanka Electricity Act No. 20 of 2009</em> (enforceable by authorities with legal penalties).</li>
+          <li><strong>Technical Standards:</strong> <em>BS 7671 (IET Wiring Regulations)</em> and <em>IEC 60364</em> international guidelines.</li>
+          <li><strong>Local Requirements:</strong> Building codes, local authority approvals, environmental regulations, and fire safety codes.</li>
+        </ol>
+
+        <h3>Historical Evolution &amp; Key Institutions</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Legislation / Body</th>
+                <th>Year / Role</th>
+                <th>Key Provisions &amp; Responsibilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Electricity Act No. 19 of 1950</strong></td>
+                <td class="nowrap">1950</td>
+                <td>Sri Lanka's first comprehensive electrical legislation establishing basic safety requirements.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>1987 Revision</strong></td>
+                <td class="nowrap">1987</td>
+                <td>Updated the 1950 Act to accommodate technological and grid developments.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Electricity Act No. 20 of 2009</strong></td>
+                <td class="nowrap">Current Law</td>
+                <td>Modern regulatory framework; established <strong>PUCSL</strong>, aligned with international standards, and enforced stricter safety compliance for all electrical installations.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>PUCSL</strong> (Public Utilities Commission of Sri Lanka)</td>
+                <td class="nowrap">Main Regulatory Body</td>
+                <td>
+                  1. Issues licenses for generation, transmission, and distribution.<br>
+                  2. Approves electricity tariffs.<br>
+                  3. Ensures technical &amp; safety standards.<br>
+                  4. Protects consumer rights.<br>
+                  5. Monitors service quality and enforces regulations.
+                </td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>CEB</strong> &amp; <strong>LECO</strong></td>
+                <td class="nowrap">Utilities</td>
+                <td><strong>CEB (Ceylon Electricity Board):</strong> Main national utility (generation, transmission, and island-wide distribution).<br><strong>LECO (Lanka Electricity Company):</strong> Distribution utility serving Colombo and western coastal areas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section id="sec-5" class="content-section">
+        <h2>5. BS 7671 (IET Wiring Regulations) &amp; IEC 60364</h2>
+        <p>
+          <strong>BS 7671</strong>—officially titled <em>Requirements for Electrical Installations</em> and commonly known as the <strong>IET (formerly IEE) Wiring Regulations</strong>—is the British adaptation of the international <strong>IEC 60364</strong> series (developed by the International Electrotechnical Commission in Geneva, Switzerland across 170+ member countries).
+          Sri Lanka has adopted <strong>BS 7671</strong> as the governing technical standard for all Low Voltage (LV) electrical installations.
+        </p>
+
+        <div class="callout callout-rule">
+          <div class="callout-title">📐 Standard Scope &amp; Editions</div>
+          <ul>
+            <li><strong>Voltage Scope:</strong> Installations operating up to <strong>1000 V AC</strong> or <strong>1500 V DC</strong>.</li>
+            <li><strong>Application Scope:</strong> New electrical installations, alterations and additions to existing installations, and maintenance/inspection.</li>
+            <li><strong>Key Editions:</strong> <strong>17th Edition (2008)</strong> with Amendment 01 (2011) and Amendment 02 (2013); <strong>18th Edition (BS 7671:2018)</strong> (current).</li>
+            <li><strong>Who Must Comply:</strong> Electrical contractors, building owners, maintenance personnel, and anyone working on electrical installations.</li>
+            <li><strong>Mandatory Verification:</strong> Every installation must be <strong>inspected, tested, and certified</strong> before being energized.</li>
+          </ul>
+        </div>
+
+        <h3>Seven Core Technical Areas Covered by BS 7671</h3>
+        <p>Memorize at least four of these—they appear directly in <strong>Mar 2026 Q1(a)(ii)</strong>:</p>
+        <ol>
+          <li><strong>Cable selection and sizing</strong> (current-carrying capacity, derating, and voltage drop).</li>
+          <li><strong>Protection against electric shock</strong> (basic, fault, and additional protection).</li>
+          <li><strong>Protection against overcurrent</strong> (overload and short-circuit coordination).</li>
+          <li><strong>Earthing and bonding</strong> (protective conductors, earth electrodes, equipotential bonding).</li>
+          <li><strong>Special installations or locations</strong> (bathrooms, swimming pools, construction sites).</li>
+          <li><strong>Inspection and testing procedures</strong> (dead and live tests prior to energization).</li>
+          <li><strong>Certification requirements</strong> (Electrical Installation Certificates and schedules).</li>
+        </ol>
+      </section>
+
+      <!-- Section 6 -->
+      <section id="sec-6" class="content-section">
+        <h2>6. Structure &amp; Navigation of BS 7671</h2>
+        <p>
+          BS 7671 is organized as a strict 5-level numerical hierarchy:
+          <strong>Part → Chapter → Section → Sub-section → Regulation</strong>.
+          Once you understand this numbering scheme, you can immediately tell what any regulation number is about.
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BS 7671 Regulation Numbering Tree">
+            <rect width="880" height="270" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Big Number Banner -->
+            <rect x="285" y="18" width="310" height="46" rx="8" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="440" y="48" text-anchor="middle" fill="var(--svg-accent)" font-size="22" font-weight="800" font-family="monospace">Reg. 4 1 1 . 3 . 3</text>
+
+            <!-- Connector Lines -->
+            <line x1="365" y1="64" x2="95" y2="115" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="390" y1="64" x2="268" y2="115" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="415" y1="64" x2="440" y2="115" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="468" y1="64" x2="612" y2="115" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <line x1="505" y1="64" x2="785" y2="115" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+
+            <!-- Level 1 -->
+            <rect x="20" y="115" width="150" height="125" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="95" y="138" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">PART 4</text>
+            <text x="95" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Protection for</text>
+            <text x="95" y="177" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Safety</text>
+            <text x="95" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="10">1st digit: 4</text>
+
+            <!-- Level 2 -->
+            <rect x="193" y="115" width="150" height="125" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="268" y="138" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">CHAPTER 41</text>
+            <text x="268" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Protection Against</text>
+            <text x="268" y="177" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Electric Shock</text>
+            <text x="268" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="10">1st + 2nd digits: 41</text>
+
+            <!-- Level 3 -->
+            <rect x="365" y="115" width="150" height="125" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="440" y="138" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">SECTION 411</text>
+            <text x="440" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Automatic</text>
+            <text x="440" y="177" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Disconnection (ADS)</text>
+            <text x="440" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="10">3-digit group: 411</text>
+
+            <!-- Level 4 -->
+            <rect x="537" y="115" width="150" height="125" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="612" y="138" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">SUB-SEC 411.3</text>
+            <text x="612" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Additional</text>
+            <text x="612" y="177" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Protection</text>
+            <text x="612" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="10">After 1st dot: .3</text>
+
+            <!-- Level 5 -->
+            <rect x="710" y="115" width="150" height="125" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="785" y="138" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">REG 411.3.3</text>
+            <text x="785" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Specific Rule:</text>
+            <text x="785" y="177" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">RCD Requirements</text>
+            <text x="785" y="215" text-anchor="middle" fill="var(--svg-ok)" font-size="10">Final rule: .3</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 1.3:</strong> Decoding BS 7671 Regulation 411.3.3 from Part to specific rule.
+          </div>
+        </div>
+
+        <h3>Complete Guide to the 7 Main Parts of BS 7671</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>Title</th>
+                <th>What You Find Here</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Part 1</strong></td>
+                <td>Scope, Object and Fundamental Principles</td>
+                <td>What BS 7671 covers and the core safety principles every design must satisfy.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Part 2</strong></td>
+                <td>Definitions</td>
+                <td>Exact technical definitions (e.g., exposed-conductive-part, extraneous-conductive-part, circuit protective conductor).</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Part 3</strong></td>
+                <td>Assessment of General Characteristics</td>
+                <td>Maximum demand, supply earthing arrangement (TN/TT/IT), external influences, compatibility.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Part 4</strong></td>
+                <td>Protection for Safety <em>(Most Important)</em></td>
+                <td>Ch 41 (Electric shock), Ch 42 (Thermal/fire), Ch 43 (Overcurrent: Sec 433 Overload, Sec 434 Fault/Short-circuit), Ch 44 (Voltage disturbances).</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Part 5</strong></td>
+                <td>Selection and Erection of Equipment</td>
+                <td>Cable types/sizing (Ch 52), switchgear, earthing &amp; bonding conductors (Ch 54).</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Part 6</strong></td>
+                <td>Inspection and Testing</td>
+                <td>Initial verification sequence, dead &amp; live tests, and certification forms.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Part 7</strong></td>
+                <td>Special Installations or Locations</td>
+                <td>Higher-risk environments: bathrooms (Sec 701), swimming pools (702), construction sites (704).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section id="sec-7" class="content-section">
+        <h2>7. Anatomy of a Residential Installation (3-Bedroom House)</h2>
+        <p>
+          To connect all upcoming chapters together, consider how a typical 3-bedroom house combines every topic in EE2309 into one coordinated system:
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 325" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-Bedroom House Electrical Distribution Architecture">
+            <rect width="880" height="325" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Supply Intake & Meter -->
+            <rect x="20" y="110" width="115" height="80" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="77" y="138" text-anchor="middle" fill="var(--svg-warn)" font-size="11.5" font-weight="700">CEB / LECO</text>
+            <text x="77" y="156" text-anchor="middle" fill="var(--svg-text)" font-size="11">230 V 50 Hz</text>
+            <text x="77" y="173" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Cut-out &amp; Meter</text>
+
+            <line x1="135" y1="150" x2="175" y2="150" stroke="var(--svg-accent)" stroke-width="2"/>
+
+            <!-- Consumer Unit -->
+            <rect x="175" y="75" width="175" height="150" rx="8" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="262" y="98" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">CONSUMER UNIT</text>
+            <rect x="192" y="110" width="140" height="28" rx="4" fill="var(--svg-bg)" stroke="var(--svg-stroke)"/>
+            <text x="262" y="128" text-anchor="middle" fill="var(--svg-text)" font-size="11">Main Isolator Switch</text>
+            <rect x="192" y="146" width="140" height="28" rx="4" fill="var(--svg-bg)" stroke="var(--svg-danger)"/>
+            <text x="262" y="164" text-anchor="middle" fill="var(--svg-danger)" font-size="11">RCD / RCCB (30 mA)</text>
+            <rect x="192" y="182" width="140" height="28" rx="4" fill="var(--svg-bg)" stroke="var(--svg-ok)"/>
+            <text x="262" y="200" text-anchor="middle" fill="var(--svg-ok)" font-size="11">MCBs (6 A – 32 A)</text>
+
+            <!-- Earthing below Consumer Unit -->
+            <line x1="262" y1="225" x2="262" y2="265" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="242" y1="265" x2="282" y2="265" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="249" y1="272" x2="275" y2="272" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="256" y1="279" x2="268" y2="279" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="262" y="296" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">Earthing &amp; Bonding (Ch 2)</text>
+
+            <!-- Branch Lines -->
+            <path d="M 350 115 L 405 115 L 405 45 L 445 45" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <path d="M 350 135 L 405 135 L 405 105 L 445 105" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <path d="M 350 155 L 405 155 L 405 165 L 445 165" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <path d="M 350 175 L 405 175 L 405 225 L 445 225" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <path d="M 350 195 L 405 195 L 405 280 L 445 280" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+
+            <!-- Circuit Boxes -->
+            <rect x="445" y="22" width="415" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="462" y="42" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Lighting Circuits (Downstairs, Upstairs, 2-Way Corridor)</text>
+            <text x="462" y="57" fill="var(--svg-muted)" font-size="10.5">6 A MCB · 1.5 mm² cable · Outdoor entrance light</text>
+
+            <rect x="445" y="82" width="415" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="462" y="102" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Socket Outlets (Living, Kitchen, 3 Bedrooms)</text>
+            <text x="462" y="117" fill="var(--svg-muted)" font-size="10.5">Ring (32 A) or Radial (20 A) · 30 mA RCD protected</text>
+
+            <rect x="445" y="142" width="415" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="462" y="162" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Dedicated Heavy Loads (Cooker, Immersion Heater, AC)</text>
+            <text x="462" y="177" fill="var(--svg-muted)" font-size="10.5">Dedicated radial circuits with local isolation switches</text>
+
+            <rect x="445" y="202" width="415" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)"/>
+            <text x="462" y="222" fill="var(--svg-warn)" font-size="11.5" font-weight="700">Special Locations (Downstairs &amp; Upstairs Bathrooms)</text>
+            <text x="462" y="237" fill="var(--svg-muted)" font-size="10.5">BS 7671 Part 7 (Sec 701) · IP-rated lights, shaver socket only</text>
+
+            <rect x="445" y="260" width="415" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)"/>
+            <text x="462" y="279" fill="var(--svg-ok)" font-size="11.5" font-weight="700">ELV &amp; Lightning Protection</text>
+            <text x="462" y="294" fill="var(--svg-muted)" font-size="10.5">CCTV, Doorbell, Interconnected Smoke Detectors, Structural LPS</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 1.4:</strong> Functional block diagram of a compliant 3-bedroom residential installation.
+          </div>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Division of Installation (BS 7671 Reg. 314.1)</div>
+          <p>
+            A house is never wired on a single circuit. Dividing lighting, sockets, cooker, bathroom, and smoke-alarm circuits ensures that a single fault (such as a faulty kettle) does not plunge the entire house into darkness or disable life-safety alarms, and minimizes nuisance tripping.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 8 -->
+      <section id="sec-8" class="content-section">
+        <h2>8. Step-by-Step Worked Examples</h2>
+
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 1.1 — Decoding BS 7671 Regulation Numbers</h3>
+            <span class="example-badge">CONCEPTUAL</span>
+          </div>
+          <p>Decode the meaning of <strong>Regulation 434.1.1</strong> (and note the lecture slide's illustrative <code>432.1.1</code>) and <strong>Regulation 701.411.3.3</strong> using the BS 7671 hierarchy.</p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Break Down 434.1.1 Digit-by-Digit</div>
+              <div>
+                • First digit <code>4</code> → <strong>Part 4:</strong> Protection for Safety.<br>
+                • First two digits <code>43</code> → <strong>Chapter 43:</strong> Protection against overcurrent.<br>
+                • Three digits <code>434</code> → <strong>Section 434:</strong> Protection against fault (short-circuit) current (note: <code>433</code> is overload; the Lecture 1 slide uses <code>431</code>/<code>432</code> as an illustrative tree example).<br>
+                • <code>.1.1</code> → <strong>Sub-section 434.1, Regulation 1:</strong> Specific rule on determining prospective fault current.
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Break Down 701.411.3.3</div>
+              <div>
+                • First digit <code>7</code> → <strong>Part 7:</strong> Special Installations or Locations.<br>
+                • Three digits <code>701</code> → <strong>Section 701:</strong> Locations containing a bath or shower (bathrooms).<br>
+                • Suffix <code>.411.3.3</code> → Mirrors <strong>Reg 411.3.3</strong> (additional protection by 30 mA RCD) specifically adapted for bathrooms.
+              </div>
+            </li>
+          </ol>
+          <div class="final-answer">
+            Key Takeaway: In Part 7, the 3-digit prefix (e.g., 701) identifies the special location, and the digits after the dot mirror the general Part 1–6 rule being modified.
+          </div>
+        </div>
+
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 1.2 — Why High-Voltage Transmission Saves Power</h3>
+            <span class="example-badge">CALCULATION</span>
+          </div>
+          <p>
+            A balanced three-phase load of <strong><i>P</i> = 10 MW</strong> at unity power factor (cos&nbsp;φ = 1.0) is delivered over a transmission line with per-phase resistance <strong><i>R</i> = 5 Ω</strong>.
+            Compare the total three-phase line power loss if transmitted at <strong>132 kV</strong> versus <strong>11 kV</strong>.
+          </p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Convert Given Quantities to Base SI Units</div>
+              <div>
+                • Power: <i>P</i> = 10 MW = 10 × 10<sup>6</sup> W<br>
+                • Case A Voltage (line-to-line): <i>V</i><sub>A</sub> = 132 kV = 132,000 V<br>
+                • Case B Voltage (line-to-line): <i>V</i><sub>B</sub> = 11 kV = 11,000 V<br>
+                • Line resistance per phase: <i>R</i> = 5 Ω, power factor cos&nbsp;φ = 1.0.
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Select the 3-Phase Current and Line-Loss Formulas</div>
+              <div class="formula-box">
+                <span><i>I</i> =</span>
+                <span class="frac"><span class="num"><i>P</i></span><span class="den">√3 · <i>V</i> · cos&nbsp;φ</span></span>
+                <span class="formula-sep">and</span>
+                <span><i>P</i><sub>loss</sub> (3-phase) = 3 · <i>I</i><sup>2</sup> · <i>R</i></span>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 3 — Calculate Case A (132 kV Transmission)</div>
+              <div>
+                Substitute <i>P</i> = 10 × 10<sup>6</sup> W, <i>V</i><sub>A</sub> = 132,000 V, √3 ≈ 1.73205:
+                <div class="formula-box">
+                  <span><i>I</i><sub>A</sub> =</span>
+                  <span class="frac"><span class="num">10,000,000</span><span class="den">1.73205 × 132,000 × 1.0</span></span>
+                  <span>=</span>
+                  <span class="frac"><span class="num">10,000,000</span><span class="den">228,630.6</span></span>
+                  <span>= <strong>43.74 A</strong></span>
+                </div>
+                Now compute 3-phase <i>I</i><sup>2</sup><i>R</i> loss:
+                <div class="formula-box">
+                  <span><i>P</i><sub>loss,A</sub> = 3 × (43.74)<sup>2</sup> × 5 = 3 × 1,913.2 × 5 = 28,698 W ≈ <strong>28.7 kW</strong> (0.29% of 10 MW)</span>
+                </div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 4 — Calculate Case B (11 kV Distribution)</div>
+              <div>
+                Because <span class="frac"><span class="num">132 kV</span><span class="den">11 kV</span></span> = 12, the current will be 12 times larger:
+                <div class="formula-box">
+                  <span><i>I</i><sub>B</sub> =</span>
+                  <span class="frac"><span class="num">10,000,000</span><span class="den">1.73205 × 11,000 × 1.0</span></span>
+                  <span>=</span>
+                  <span class="frac"><span class="num">10,000,000</span><span class="den">19,052.6</span></span>
+                  <span>= <strong>524.86 A</strong></span>
+                </div>
+                Now compute 3-phase <i>I</i><sup>2</sup><i>R</i> loss:
+                <div class="formula-box">
+                  <span><i>P</i><sub>loss,B</sub> = 3 × (524.86)<sup>2</sup> × 5 = 3 × 275,478 × 5 = 4,132,170 W ≈ <strong>4.13 MW</strong> (41.3% of 10 MW!)</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <div class="final-answer">
+            Conclusion: Reducing voltage by 12× increases current by 12× and increases power loss by 12² = 144× (from 28.7 kW to 4.13 MW). This is why Sri Lanka transmits bulk power at 132 kV / 220 kV.
+          </div>
+        </div>
+
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 1.3 — Regulatory Compliance Checklist for an Alteration</h3>
+            <span class="example-badge">APPLICATION</span>
+          </div>
+          <p>
+            A commercial building owner in Colombo (LECO area) plans to add a new 400 V three-phase floor distribution board and bathroom facilities. Which rules and authorities apply?
+          </p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Check Voltage &amp; Legal Jurisdiction</div>
+              <div>400 V AC lies within Low Voltage (50–1000 V AC), so <strong>Electricity Act No. 20 of 2009</strong> (enforced by PUCSL) and <strong>LECO</strong> utility supply rules apply.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Map Applicable BS 7671 Parts</div>
+              <div>
+                • <strong>Alterations &amp; Additions</strong> fall under BS 7671 scope.<br>
+                • <strong>Part 3:</strong> Re-assess maximum demand and supply capacity.<br>
+                • <strong>Part 4 &amp; Part 5:</strong> Shock protection, overcurrent coordination, cable sizing.<br>
+                • <strong>Part 7 (Section 701):</strong> Special rules for the new bathrooms.<br>
+                • <strong>Part 6:</strong> Mandatory inspection, testing, and certification before energizing.
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 9: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">9. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+        <p style="color: var(--text-muted);">
+          All Chapter 1 questions from your Feb 2024, Feb 2025, and Mar 2026 End-Semester Examinations, with concise exam-ready model answers.
+        </p>
+
+        <!-- Feb 2024 Q1(a)(i) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2024</span>
+            <span class="pp-pill">Q1(a)(i)</span>
+            <span class="pp-pill">2 Marks</span>
+          </div>
+          <p><strong>Question:</strong> State the IEEE wiring regulation standard that governs low-voltage electrical installations in Sri Lanka.</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>BS 7671 — IET (formerly IEE) Wiring Regulations</strong> (<em>Requirements for Electrical Installations</em>, aligned with the international <strong>IEC 60364</strong> standard), enforced under the legal framework of the <strong>Sri Lanka Electricity Act No. 20 of 2009</strong>.</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2024 Q1(a)(ii) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2024</span>
+            <span class="pp-pill">Q1(a)(ii)</span>
+            <span class="pp-pill">2 Marks</span>
+          </div>
+          <p><strong>Question:</strong> What are the voltage classifications for high, medium, and low levels used in Sri Lanka?</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <ul>
+                <li><strong>Low Voltage (LV):</strong> <strong>230 V</strong> (single-phase) and <strong>400 V</strong> (three-phase), 50 Hz (consumer/end-user level).</li>
+                <li><strong>Medium Voltage (MV):</strong> <strong>11 kV</strong> and <strong>33 kV</strong> (primary area distribution).</li>
+                <li><strong>High Voltage (HV):</strong> <strong>132 kV</strong> and <strong>220 kV</strong> (bulk power transmission).</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q1(a) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2025</span>
+            <span class="pp-pill">Q1(a)</span>
+            <span class="pp-pill">1 Mark</span>
+          </div>
+          <p><strong>Question:</strong> State the wiring regulation that is followed by the Sri Lankan government.</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>BS 7671 (IET / IEE Wiring Regulations)</strong>, legally mandated under the <strong>Sri Lanka Electricity Act No. 20 of 2009</strong> (regulated by PUCSL).</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q1(b) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2025</span>
+            <span class="pp-pill">Q1(b)</span>
+            <span class="pp-pill">2 Marks</span>
+          </div>
+          <p><strong>Question:</strong> Briefly explain the importance of the wiring regulation.</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <ul>
+                <li><strong>Safety:</strong> Protects people and livestock from electric shock, burns, and electrical fires (faulty wiring causes ~30% of electrical fires).</li>
+                <li><strong>Standardization &amp; Quality:</strong> Ensures everyone follows proven rules and minimum engineering standards.</li>
+                <li><strong>Equipment Compatibility &amp; Protection:</strong> Prevents equipment damage and ensures protective devices coordinate properly.</li>
+                <li><strong>Legal Protection &amp; Accountability:</strong> Establishes clear legal responsibilities for contractors, owners, and engineers.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q1(c) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2025</span>
+            <span class="pp-pill">Q1(c)</span>
+            <span class="pp-pill">3 Marks</span>
+          </div>
+          <p><strong>Question:</strong> What are the three (03) voltage (AC) classifications and risk of them?</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><em>In Sri Lankan power engineering (with IEC 60364 / BS 7671 equivalents noted):</em></p>
+              <ol>
+                <li><strong>Low Voltage (LV) — 230 V / 400 V AC</strong> (IEC: 50–1000 V AC): Risk of lethal electric shock (ventricular fibrillation), muscular contraction, burns, and electrical fires from faults/overloads.</li>
+                <li><strong>Medium Voltage (MV) — 11 kV / 33 kV AC</strong>: High risk of severe arc-flash, insulation breakdown, and fatal electrocution even at short air clearances.</li>
+                <li><strong>High Voltage (HV) — 132 kV / 220 kV AC</strong> (IEC HV &gt; 1000 V AC): Extreme risk of long-distance air-gap flashover/arcing, lethal step and touch potentials, and catastrophic blast/vaporization injuries.</li>
+              </ol>
+              <p><em>(Note: If classifying strictly by IEC 60364, the three bands are ELV ≤ 50 V AC, LV 50–1000 V AC, and HV &gt; 1000 V AC.)</em></p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q1(a)(i) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Mar 2026</span>
+            <span class="pp-pill">Q1(a)(i)</span>
+            <span class="pp-pill">2 Marks</span>
+          </div>
+          <p><strong>Question:</strong> State the main wiring regulation standard used for low-voltage electrical installations in Sri Lanka.</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>BS 7671 (IET Wiring Regulations)</strong>, which is the British adaptation of <strong>IEC 60364</strong>, adopted in Sri Lanka under the Electricity Act No. 20 of 2009.</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q1(a)(ii) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Mar 2026</span>
+            <span class="pp-pill">Q1(a)(ii)</span>
+            <span class="pp-pill">2 Marks</span>
+          </div>
+          <p><strong>Question:</strong> List four (04) areas of electrical installation design or safety addressed by the standard stated in 01 a) i).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p>Any four of the following seven areas covered by BS 7671:</p>
+              <ol>
+                <li>Cable selection and sizing (current capacity &amp; voltage drop).</li>
+                <li>Protection against electric shock.</li>
+                <li>Protection against overcurrent (overload &amp; short circuit).</li>
+                <li>Earthing and equipotential bonding.</li>
+                <li>Special installations or locations (e.g., bathrooms, outdoor areas).</li>
+                <li>Inspection and testing procedures.</li>
+                <li>Certification requirements.</li>
+              </ol>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q1(a)(iii) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Mar 2026</span>
+            <span class="pp-pill">Q1(a)(iii)</span>
+            <span class="pp-pill">2 Marks</span>
+          </div>
+          <p><strong>Question:</strong> Briefly explain why electrical installation regulations are necessary.</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p>Without regulations, installations suffer from inconsistent practices, unsafe wiring (causing ~30% of electrical fires, shocks, and deaths), equipment incompatibility, and lack of legal accountability. Regulations enforce uniform safety rules, minimum quality standards, system compatibility, and clear legal responsibility.</p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 10: Quiz & Cheat Sheet -->
+      <section id="sec-10" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">10. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 6 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Under BS 7671 / IEC 60364, Low Voltage (LV) AC spans > 50 V up to 1000 V AC (and 120–1500 V DC).">
+          <div class="quiz-question">1. According to BS 7671, what is the AC voltage range of Low Voltage (LV)?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) 0 V to 50 V AC</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) 50 V to 1000 V AC</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) 11 kV to 33 kV AC</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="PUCSL (Public Utilities Commission of Sri Lanka) was established under Electricity Act No. 20 of 2009 as the independent regulator.">
+          <div class="quiz-question">2. Which legislation established PUCSL as Sri Lanka's electricity regulatory body?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) Electricity Act No. 19 of 1950</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) 1987 Revision Act</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) Electricity Act No. 20 of 2009</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Part 4 = Protection for Safety; Ch 43 = Overcurrent; Section 434 = Fault (short-circuit) current protection (433 = overload).">
+          <div class="quiz-question">3. In BS 7671, what does the 3-digit section number 434 refer to?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) Part 4, Chapter 43 (Overcurrent), Section 434 (Fault / short-circuit protection)</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) Part 4, Chapter 43, Section 434 (Inspection and Testing)</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) Part 3, Chapter 43, Section 434 (Special Locations)</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Safety of personnel—specifically protection against electric shock—is always the #1 priority.">
+          <div class="quiz-question">4. What is the single highest priority concern in any electrical installation?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) Minimizing cable cost</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) Safety of personnel (protection against electric shock)</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) Protection against voltage fluctuations</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="BS 7671 is the British adaptation of the international IEC 60364 standard.">
+          <div class="quiz-question">5. Which international standard is BS 7671 adapted from?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q5" value="A"> A) IEC 62305</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="B"> B) IEEE 802.3</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="C"> C) IEC 60364</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Sri Lanka transmits bulk power at 132 kV and 220 kV, distributes MV at 33 kV and 11 kV, and supplies consumers at 400 V / 230 V.">
+          <div class="quiz-question">6. Which voltage pair represents Sri Lanka's bulk transmission lines?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q6" value="A"> A) 132 kV and 220 kV</label>
+            <label class="quiz-option"><input type="radio" name="q6" value="B"> B) 11 kV and 33 kV</label>
+            <label class="quiz-option"><input type="radio" name="q6" value="C"> C) 230 V and 400 V</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>Sri Lanka Legal &amp; Grid</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li><strong>Law:</strong> Electricity Act No. 20 of 2009</li>
+              <li><strong>Regulator:</strong> PUCSL</li>
+              <li><strong>Utilities:</strong> CEB &amp; LECO (Colombo areas)</li>
+              <li><strong>Grid:</strong> Gen (11/12 kV) → Tx (132/220 kV) → MV (33/11 kV) → LV (400/230 V)</li>
+            </ul>
+          </div>
+          <div class="cheat-card">
+            <h4>BS 7671 Key Facts</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li><strong>Scope:</strong> ≤ 1000 V AC / ≤ 1500 V DC</li>
+              <li><strong>Basis:</strong> IEC 60364</li>
+              <li><strong>Hierarchy:</strong> Part → Ch → Sec → Sub-sec → Reg</li>
+              <li><strong>7 Parts:</strong> Scope, Defs, General, Safety (4), Equipment (5), Testing (6), Special (7)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="../index.html">← Back to Master Hub</a>
+        <a class="btn btn-primary" href="ch02-earthing-systems.html">Next: Chapter 2 — Earthing Systems →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -192,19 +192,40 @@
 
         <h3>2.1 Shift Registers &amp; Serial Transfer (Slides 8–11)</h3>
         <p>A <strong>Shift Register</strong> is a cascade chain of flip-flops where the output of one connects to the <code>D</code> input of the next. On each clock edge, every bit shifts one position toward the neighbor (e.g., left-to-right). To control when shifting happens without gating the clock, use the same <strong>2-to-1 MUX recirculation</strong> trick (Slide 9).</p>
-        <p>In <strong>Serial Transfer</strong> (Slides 10–11), data moves 1 bit per clock edge from Register A to Register B while a <em>Shift Control</em> signal enables shifting for exactly <code>n</code> clock cycles (changing right after the negative clock edge so setup times are clean).</p>
+        <p>In <strong>Serial Transfer</strong> (Slides 10–11), data moves 1 bit per clock edge from Register A to Register B while a <em>Shift Control</em> signal enables shifting for exactly <code>n</code> clock cycles (changing right after the negative clock edge so setup times are clean). Register A's serial output also loops back to its own serial input so its original data is preserved after all <code>n</code> shifts!</p>
 
         <h3>2.2 Serial Adder vs. Parallel Adder (Slides 12–18)</h3>
         <p>While parallel adders are faster, a <strong>Serial Adder</strong> uses only <strong>one Full Adder (FA)</strong> and <strong>one flip-flop</strong> to add two <code>n</code>-bit numbers stored in shift registers—saving massive silicon area in VLSI.</p>
+        <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-label="Serial vs Parallel Adder Comparison">
+          <table>
+            <thead><tr><th>Feature</th><th>Serial Adder</th><th>Parallel Adder</th></tr></thead>
+            <tbody>
+              <tr><th>Hardware</th><td data-label="Serial">1 Full Adder + 1 Flip-Flop</td><td data-label="Parallel"><code>n</code> Full Adders</td></tr>
+              <tr><th>Speed</th><td data-label="Serial">Slower (takes <code>n</code> clock cycles)</td><td data-label="Parallel">Faster (1 combinational delay)</td></tr>
+              <tr><th>Silicon Area</th><td data-label="Serial">Very small (saves chip area)</td><td data-label="Parallel">Larger (scales with <code>n</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="callout callout-example">
           <div class="callout-title">Worked Example 1 — Sequential Design of the Serial Adder (Slides 14–18)</div>
-          <p style="margin:0 0 0.4rem;">Inputs: <code>x, y</code> (LSB bits shifted out of Registers A and B). Present State <code>Q</code>: stores the carry from the previous bit. Output: Sum <code>S</code> (shifted into result register).</p>
-          <ol style="margin:0;">
-            <li><strong>Sum equation:</strong> <code>S = x ⊕ y ⊕ Q</code> (standard Full Adder sum).</li>
-            <li><strong>Next carry state <code>Q(t+1)</code>:</strong> <code>1</code> whenever at least two of <code>(x, y, Q)</code> are <code>1</code>.</li>
-            <li><strong>JK Flip-Flop excitation (via K-map):</strong> <code>JQ = x·y</code> (sets carry to 1 when both bits are 1) and <code>KQ = x'·y' = (x + y)'</code> (clears carry to 0 when both bits are 0; otherwise <code>Q</code> holds!).</li>
-          </ol>
+          <p style="margin:0 0 0.5rem;">Inputs: <code>x, y</code> (LSB bits shifted out of Registers A and B). Present State <code>Q</code>: stores the carry from the previous bit. Output: Sum <code>S</code>.</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Serial Adder State Table">
+            <table>
+              <thead><tr><th>Present Q</th><th>x</th><th>y</th><th>Next Q(t+1)</th><th>Sum S</th><th>JQ</th><th>KQ</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>X</td></tr>
+                <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>X</td></tr>
+                <tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>X</td></tr>
+                <tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>X</td></tr>
+                <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>X</td><td>1</td></tr>
+                <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>X</td><td>0</td></tr>
+                <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>X</td><td>0</td></tr>
+                <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>X</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin:0;"><strong>Resulting Equations:</strong> <code>JQ = x·y</code>, <code>KQ = x'·y' = (x + y)'</code>, and <code>S = x ⊕ y ⊕ Q</code>.</p>
         </div>
 
         <h3>2.3 Universal Shift Register (Slide 19)</h3>
@@ -252,7 +273,14 @@
         </ul>
 
         <h3>3.2 BCD Ripple (Decade) Counter (Slides 28–30)</h3>
-        <p>A <strong>Decade Counter</strong> counts from <code>0000</code> (0) to <code>1001</code> (9) and resets to <code>0000</code>. In the BCD ripple counter (Slides 28–29): <code>Q1</code> toggles every clock pulse and clocks both <code>Q2</code> and <code>Q8</code>; <code>Q2</code> clocks <code>Q4</code>; and gating on <code>J/K</code> prevents <code>Q2</code> from turning ON once <code>Q8 = 1</code>, while clearing <code>Q8</code> after <code>1001</code>. Cascading 2 or 3 BCD counters creates 2-decade (<code>0–99</code>) or 3-decade (<code>0–999</code>) counters.</p>
+        <p>A <strong>Decade Counter</strong> counts from <code>0000</code> (0) to <code>1001</code> (9) and resets to <code>0000</code>. In the BCD ripple counter (Slides 28–29):</p>
+        <ul>
+          <li><code>Q1</code> toggles every clock pulse (<code>J1 = K1 = 1</code>) and feeds the clock inputs of both <code>Q2</code> and <code>Q8</code>.</li>
+          <li><code>Q2</code> has <code>J2 = Q8'</code>, <code>K2 = 1</code>: it complements when <code>Q1</code> drops <code>1 → 0</code> as long as <code>Q8 = 0</code>; once <code>Q8 = 1</code> (count 8 and 9), <code>J2 = 0</code> keeps <code>Q2</code> locked at <code>0</code>!</li>
+          <li><code>Q4</code> is clocked by <code>Q2</code> (<code>J4 = K4 = 1</code>), toggling every time <code>Q2</code> drops <code>1 → 0</code>.</li>
+          <li><code>Q8</code> has <code>J8 = Q2·Q4</code>, <code>K8 = 1</code>: it only sets to <code>1</code> on the <code>0111 → 1000</code> transition (when <code>Q2=Q4=1</code>), and clears to <code>0</code> on the very next <code>Q1</code> falling edge (<code>1001 → 0000</code>)!</li>
+        </ul>
+        <p>Cascading 2 or 3 BCD counters creates 2-decade (<code>0–99</code>) or 3-decade (<code>0–999</code>) counters.</p>
       </section>
 
       <!-- SECTION 4 -->
@@ -269,16 +297,33 @@
 
         <div class="callout callout-example">
           <div class="callout-title">Worked Example 2 — Synchronous BCD Counter Design (Slides 36–39)</div>
-          <p style="margin:0 0 0.4rem;">Using the sequential design procedure with <code>T</code> flip-flops (state table <code>0000</code> through <code>1001</code>, states <code>1010–1111</code> don't-care):</p>
+          <p style="margin:0 0 0.5rem;">Using the sequential design procedure with <code>T</code> flip-flops (state table <code>0000</code> through <code>1001</code>; states <code>1010–1111</code> are don't-cares):</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Synchronous BCD Counter State Table">
+            <table>
+              <thead><tr><th>Present (Q8 Q4 Q2 Q1)</th><th>Next (Q8 Q4 Q2 Q1)</th><th>TQ8</th><th>TQ4</th><th>TQ2</th><th>TQ1</th><th>Output y</th></tr></thead>
+              <tbody>
+                <tr><td>0 0 0 0 (0)</td><td>0 0 0 1 (1)</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td>0 0 0 1 (1)</td><td>0 0 1 0 (2)</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td>0 0 1 0 (2)</td><td>0 0 1 1 (3)</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td>0 0 1 1 (3)</td><td>0 1 0 0 (4)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td>0 1 0 0 (4)</td><td>0 1 0 1 (5)</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td>0 1 0 1 (5)</td><td>0 1 1 0 (6)</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td>0 1 1 0 (6)</td><td>0 1 1 1 (7)</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td>0 1 1 1 (7)</td><td>1 0 0 0 (8)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td>1 0 0 0 (8)</td><td>1 0 0 1 (9)</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td>1 0 0 1 (9)</td><td>0 0 0 0 (0)</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
           <div class="formula-box" style="margin-bottom:0;">
             TQ1 = 1 &nbsp;|&nbsp; TQ2 = Q8'·Q1 &nbsp;|&nbsp; TQ4 = Q2·Q1 &nbsp;|&nbsp; TQ8 = Q8·Q1 + Q4·Q2·Q1 &nbsp;|&nbsp; Cascade Carry y = Q8·Q1
           </div>
         </div>
 
-        <!-- INTERACTIVE SVG 2: COUNTER SIMULATOR -->
+        <!-- INTERACTIVE SVG 2: COUNTER SIMULATOR + LIVE WAVEFORM -->
         <div class="interactive-box">
           <div class="interactive-header">
-            <span class="interactive-title">Interactive 2: 4-Bit Counter Simulator</span>
+            <span class="interactive-title">Interactive 2: 4-Bit Counter Simulator &amp; Live Timing Waveform</span>
             <div class="btn-group">
               <button class="ctrl-btn active" type="button" onclick="setCntMode('UP',this)">Binary Up (0–15)</button>
               <button class="ctrl-btn" type="button" onclick="setCntMode('DOWN',this)">Binary Down (15–0)</button>
@@ -290,7 +335,10 @@
             <button class="ctrl-btn" type="button" onclick="resetCnt()">Reset (0000)</button>
           </div>
           <div class="svg-frame">
-            <svg id="cntSvg" viewBox="0 0 600 115" width="600" height="115" role="img" aria-label="4-Bit Counter State"></svg>
+            <svg id="cntSvg" viewBox="0 0 600 105" width="600" height="105" role="img" aria-label="4-Bit Counter State"></svg>
+          </div>
+          <div class="svg-frame" style="margin-top:0.75rem;">
+            <svg id="cntWaveSvg" viewBox="0 0 620 205" width="620" height="205" role="img" aria-label="Live Counter Timing Waveform"></svg>
           </div>
           <div class="status-strip" id="cntExplain"></div>
         </div>
@@ -379,10 +427,10 @@
     }
     renderUsr();
 
-    // 2. Counter Simulator
-    let cntVal = 0, cntMode = "UP";
+    // 2. Counter Simulator + Live Timing Waveform
+    let cntVal = 0, cntMode = "UP", cntHist = [0];
     function setCntMode(m, btn) {
-      cntMode = m; cntVal = 0;
+      cntMode = m; cntVal = 0; cntHist = [0];
       btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       renderCnt();
@@ -391,19 +439,53 @@
       if (cntMode === "UP") cntVal = (cntVal + 1) & 15;
       else if (cntMode === "DOWN") cntVal = (cntVal - 1 + 16) & 15;
       else cntVal = (cntVal >= 9) ? 0 : cntVal + 1;
+      cntHist.push(cntVal);
+      if (cntHist.length > 12) cntHist.shift();
       renderCnt();
     }
-    function resetCnt() { cntVal = 0; renderCnt(); }
+    function resetCnt() { cntVal = 0; cntHist = [0]; renderCnt(); }
     function renderCnt() {
       const bits = cntVal.toString(2).padStart(4, "0");
       let html = "";
       for (let i = 0; i < 4; i++) {
         const x = 90 + i * 115, v = parseInt(bits[i], 10);
-        html += `<rect x="${x}" y="22" width="80" height="60" rx="8" fill="${v ? "var(--green-soft)" : "var(--surface-alt)"}" stroke="${v ? "var(--green)" : "var(--border)"}" stroke-width="2"/>
-                 <text x="${x+40}" y="45" text-anchor="middle" font-size="11" fill="var(--text-muted)">Q${3-i}</text>
-                 <text x="${x+40}" y="69" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${v}</text>`;
+        html += `<rect x="${x}" y="18" width="80" height="60" rx="8" fill="${v ? "var(--green-soft)" : "var(--surface-alt)"}" stroke="${v ? "var(--green)" : "var(--border)"}" stroke-width="2"/>
+                 <text x="${x+40}" y="41" text-anchor="middle" font-size="11" fill="var(--text-muted)">Q${3-i}</text>
+                 <text x="${x+40}" y="65" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${v}</text>`;
       }
       document.getElementById("cntSvg").innerHTML = html;
+
+      // Timing Waveform SVG
+      const n = cntHist.length, x0 = 55, stepW = 45;
+      let wHtml = `<text x="310" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Live Timing Diagram (Last ${n} States)</text>`;
+      for (let c = 0; c < n; c++) {
+        const cx = x0 + c * stepW;
+        wHtml += `<line x1="${cx}" y1="24" x2="${cx}" y2="195" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <text x="${cx + stepW/2}" y="200" text-anchor="middle" font-size="10" fill="var(--text-muted)">${cntHist[c]}</text>`;
+      }
+      // CLK row
+      let clkPts = [];
+      for (let c = 0; c < n; c++) {
+        const cx = x0 + c * stepW;
+        clkPts.push(`${cx},48 ${cx},32 ${cx + stepW/2},32 ${cx + stepW/2},48 ${cx + stepW},48`);
+      }
+      wHtml += `<text x="12" y="44" font-size="11" font-weight="700" fill="var(--accent)">CLK</text>
+                <polyline points="${clkPts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+      // Q0..Q3 rows
+      const rowNames = ["Q0 (LSB)", "Q1", "Q2", "Q3 (MSB)"];
+      for (let b = 0; b < 4; b++) {
+        const yBase = 82 + b * 32;
+        let pts = [];
+        for (let c = 0; c < n; c++) {
+          const bit = (cntHist[c] >> b) & 1;
+          const y = bit ? yBase - 16 : yBase;
+          const cx = x0 + c * stepW;
+          pts.push(`${cx},${y} ${cx + stepW},${y}`);
+        }
+        wHtml += `<text x="10" y="${yBase - 3}" font-size="10" font-weight="700" fill="var(--text)">${rowNames[b]}</text>
+                  <polyline points="${pts.join(" ")}" fill="none" stroke="var(--wire-on)" stroke-width="2.2"/>`;
+      }
+      document.getElementById("cntWaveSvg").innerHTML = wHtml;
       document.getElementById("cntExplain").innerHTML = `<strong>Mode:</strong> ${cntMode} &nbsp;|&nbsp; Binary: <code>${bits}</code> &nbsp;|&nbsp; Decimal: <strong>${cntVal}</strong>${cntMode === "BCD" && cntVal === 9 ? " (Next pulse resets to 0000 and asserts carry y=1!)" : ""}`;
     }
     renderCnt();

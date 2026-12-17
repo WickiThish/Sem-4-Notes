@@ -517,7 +517,17 @@
 
         <h3>2.1 Binary Multiplier (Slides 8–11)</h3>
         <p><strong>How does hardware multiply two binary numbers?</strong> Just like long multiplication by hand! Each bit of the <strong>Multiplier</strong> (<code>A</code>) multiplies the entire <strong>Multiplicand</strong> (<code>B</code>) using simple <strong>AND gates</strong> (since <code>1 × B = B</code> and <code>0 × B = 0</code>) to create shifted <em>partial products</em>, which are then summed by binary adders.</p>
-        <p>For a <code>4-bit × 3-bit</code> multiplier (<code>B3B2B1B0 × A2A1A0</code>, Slides 10–11), you need <code>4 × 3 = 12</code> AND gates and <code>2</code> 4-bit binary adders, producing a <code>7-bit</code> product (<code>C6..C0</code>).</p>
+        <p>For a <code>4-bit × 3-bit</code> multiplier (<code>B3B2B1B0 × A2A1A0</code>, Slides 10–11), you need <code>4 × 3 = 12</code> AND gates and <code>2</code> 4-bit binary adders, producing a <code>7-bit</code> product (<code>C6..C0</code>):</p>
+        <div class="formula-box">
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B3&nbsp;&nbsp;&nbsp;&nbsp;B2&nbsp;&nbsp;&nbsp;&nbsp;B1&nbsp;&nbsp;&nbsp;&nbsp;B0&nbsp;&nbsp;&nbsp;(Multiplicand)<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;×&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A2&nbsp;&nbsp;&nbsp;&nbsp;A1&nbsp;&nbsp;&nbsp;&nbsp;A0&nbsp;&nbsp;&nbsp;(Multiplier)<br/>
+          ────────────────────────────────────────<br/>
+          Row 0:&nbsp;&nbsp;&nbsp;&nbsp;A0·B3 A0·B2 A0·B1 A0·B0&nbsp;&nbsp;&nbsp;(LSB C0 = A0·B0)<br/>
+          Row 1: A1·B3 A1·B2 A1·B1 A1·B0&nbsp;&nbsp;(shifted left 1 bit → 4-bit Adder 1)<br/>
+          Row 2: A2·B3 A2·B2 A2·B1 A2·B0&nbsp;&nbsp;(shifted left 2 bits → 4-bit Adder 2)<br/>
+          ────────────────────────────────────────<br/>
+          Product: C6&nbsp;&nbsp;C5&nbsp;&nbsp;&nbsp;&nbsp;C4&nbsp;&nbsp;&nbsp;&nbsp;C3&nbsp;&nbsp;&nbsp;&nbsp;C2&nbsp;&nbsp;&nbsp;&nbsp;C1&nbsp;&nbsp;&nbsp;&nbsp;C0
+        </div>
 
         <h3>2.2 Magnitude Comparator (Slides 12–18)</h3>
         <p><strong>What is a Magnitude Comparator?</strong> A combinational MSI circuit that compares two <code>n</code>-bit binary numbers <code>A</code> and <code>B</code> and outputs three signals: <code>A &gt; B</code>, <code>A = B</code>, or <code>A &lt; B</code>.</p>
@@ -552,6 +562,22 @@
             <li><code>xy = 10</code> (minterms 4, 5): <code>F = 1</code> only when <code>z = 0</code> → connect <code>I2 = z'</code></li>
             <li><code>xy = 11</code> (minterms 6, 7): <code>F = 1</code> only when <code>z = 1</code> → connect <code>I3 = z</code></li>
           </ul>
+        </div>
+
+        <!-- INTERACTIVE SVG: 4-TO-1 MUX BOOLEAN FUNCTION -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 2: 4-to-1 MUX Implementing <code>F(x, y, z) = Σ(1, 2, 4, 7)</code> (Slide 22)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn" id="muxX" type="button" onclick="toggleMux('x')">x (S1) = 0</button>
+              <button class="ctrl-btn" id="muxY" type="button" onclick="toggleMux('y')">y (S0) = 0</button>
+              <button class="ctrl-btn" id="muxZ" type="button" onclick="toggleMux('z')">z = 0</button>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg id="muxSvg" viewBox="0 0 600 185" width="600" height="185" role="img" aria-label="4-to-1 MUX Function Implementation"></svg>
+          </div>
+          <div class="status-strip" id="muxExplain"></div>
         </div>
 
         <h3>3.2 What Is a Demultiplexer (DEMUX)? (Slides 23–24)</h3>
@@ -600,6 +626,35 @@
             <p style="margin:0;">An LCD segment turns ON only when an <strong>AC voltage</strong> exists between the segment and the backplane (DC voltage would damage the liquid crystal). An XOR gate compares the segment CONTROL bit with a <code>40 Hz</code> square wave: <code>CONTROL = 0</code> → in-phase (0 V difference, OFF); <code>CONTROL = 1</code> → inverted (AC difference, ON). CMOS is used because it draws tiny battery power and its LOW state is truly <code>0 V</code> (unlike TTL's <code>0.4 V</code>).</p>
           </div>
         </div>
+
+        <!-- INTERACTIVE SVG: 7-SEGMENT DISPLAY -->
+        <div class="interactive-box">
+          <div class="interactive-header">
+            <span class="interactive-title">Interactive 4: BCD-to-7-Segment Display Explorer (Slides 32–36)</span>
+            <div class="btn-group">
+              <button class="ctrl-btn active" type="button" onclick="setSegMode('LED',this)">LED 7446/47 (Active-LOW)</button>
+              <button class="ctrl-btn" type="button" onclick="setSegMode('LCD',this)">LCD 74HC4543 (Active-HIGH)</button>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-bottom:0.85rem;">
+            <button class="ctrl-btn active" type="button" onclick="setSegDigit(0,this)">0</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(1,this)">1</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(2,this)">2</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(3,this)">3</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(4,this)">4</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(5,this)">5</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(6,this)">6</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(7,this)">7</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(8,this)">8</button>
+            <button class="ctrl-btn" type="button" onclick="setSegDigit(9,this)">9</button>
+          </div>
+          <div class="grid-2" style="align-items:center;">
+            <div class="svg-frame">
+              <svg id="segSvg" viewBox="0 0 220 220" width="200" height="200" role="img" aria-label="7-Segment Display"></svg>
+            </div>
+            <div class="status-strip" id="segExplain" style="margin-top:0;"></div>
+          </div>
+        </div>
       </section>
 
       <!-- SECTION 5 -->
@@ -642,6 +697,16 @@
         <h3>5.3 Code Converters (Slides 42–46)</h3>
         <p>A <strong>Code Converter</strong> translates data from one binary coding scheme to another (e.g., 2-digit BCD to pure Binary).</p>
         <p><strong>2-Digit BCD to Binary (Slides 42–45):</strong> The largest 2-digit decimal is <code>99₁₀ = 1001 1001_BCD = 1100011₂</code> (which needs only 7 bits instead of 8). Because the tens digit has weight <code>10 = 8 + 2</code> (<code>2³ + 2¹</code>), you can convert any 2-digit BCD number to 7-bit binary by shifting the tens digit by ×8 and ×2 and summing them with the units digit using <strong>2 binary adders</strong>!</p>
+
+        <div class="callout callout-example">
+          <div class="callout-title">Worked Example 3 — Converting <code>47₁₀</code> (<code>0100 0111_BCD</code>) to 7-Bit Binary</div>
+          <ol style="margin:0;">
+            <li><strong>Tens digit = 4 (<code>0100</code>):</strong> Weight <code>10 = 8 + 2</code>, so <code>4 × 8 = 32 (0100000₂)</code> and <code>4 × 2 = 8 (0001000₂)</code>.</li>
+            <li><strong>Units digit = 7 (<code>0111</code>):</strong> Add <code>32 + 8 + 7 = 47 = 0101111₂</code> using two binary adders!</li>
+          </ol>
+        </div>
+
+        <p><strong>Why PLDs Replace Complex Gate Converters (Slide 46):</strong> Code converters built from individual logic gates or adders quickly become complex and require many SSI/MSI ICs—which is why designers often implement large code converters in a single <strong>ROM or PLD</strong> (covered in Module 4).</p>
       </section>
 
       <!-- SECTION 6 -->
@@ -780,6 +845,86 @@
       document.getElementById("peExplain").innerHTML = activeDesc;
     }
     renderPe();
+
+    // 4. 4-to-1 MUX Boolean Function Explorer
+    const mux = { x: 0, y: 0, z: 0 };
+    function toggleMux(k) {
+      mux[k] = mux[k] ? 0 : 1;
+      const b = document.getElementById("mux" + k.toUpperCase());
+      b.textContent = `${k}${k==="x"?" (S1)":k==="y"?" (S0)":""} = ${mux[k]}`;
+      b.classList.toggle("active", mux[k] === 1);
+      renderMux();
+    }
+    function renderMux() {
+      const sel = mux.x * 2 + mux.y;
+      const zNot = mux.z ? 0 : 1;
+      const vals = [mux.z, zNot, zNot, mux.z];
+      const lbls = ["I0 = z", "I1 = z'", "I2 = z'", "I3 = z"];
+      const out = vals[sel];
+      let html = `<polygon points="240,20 350,50 350,140 240,170" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2"/>
+                  <text x="295" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">4:1 MUX</text>`;
+      for (let i = 0; i < 4; i++) {
+        const y = 42 + i * 33;
+        const active = (i === sel);
+        const col = active ? (vals[i] ? "var(--wire-high)" : "var(--wire-on)") : "var(--wire-off)";
+        html += `<line x1="120" y1="${y}" x2="240" y2="${y}" stroke="${col}" stroke-width="${active ? 3 : 1.5}"/>
+                 <text x="112" y="${y+4}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">${lbls[i]} (${vals[i]})</text>`;
+      }
+      html += `<line x1="350" y1="95" x2="470" y2="95" stroke="${out ? "var(--wire-high)" : "var(--wire-on)"}" stroke-width="3"/>
+               <text x="480" y="99" font-size="13" font-weight="700" fill="var(--text)">F = ${out}</text>
+               <text x="295" y="178" text-anchor="middle" font-size="11" fill="var(--text-muted)">Select S1S0 = ${mux.x}${mux.y} (I${sel})</text>`;
+      document.getElementById("muxSvg").innerHTML = html;
+      document.getElementById("muxExplain").innerHTML =
+        `Select <code>S1S0 = ${mux.x}${mux.y}</code> routes <strong>${lbls[sel]}</strong> to output &rarr; <strong>F = ${out}</strong> (minterm m${mux.x*4 + mux.y*2 + mux.z}).`;
+    }
+    renderMux();
+
+    // 5. BCD to 7-Segment Explorer
+    let segDigit = 0, segMode = "LED";
+    const segPatterns = [
+      [1,1,1,1,1,1,0], [0,1,1,0,0,0,0], [1,1,0,1,1,0,1], [1,1,1,1,0,0,1], [0,1,1,0,0,1,1],
+      [1,0,1,1,0,1,1], [1,0,1,1,1,1,1], [1,1,1,0,0,0,0], [1,1,1,1,1,1,1], [1,1,1,1,0,1,1]
+    ];
+    function setSegMode(m, btn) {
+      segMode = m;
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSeg();
+    }
+    function setSegDigit(d, btn) {
+      segDigit = d;
+      btn.parentElement.querySelectorAll(".ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSeg();
+    }
+    function renderSeg() {
+      const p = segPatterns[segDigit];
+      const onCol = segMode === "LED" ? "#ef4444" : "#0f172a";
+      const bgCol = segMode === "LED" ? "#1e293b" : "#cbd5e1";
+      const offCol = segMode === "LED" ? "#334155" : "#94a3b8";
+      const coords = [
+        [65, 25, 90, 14],  // a
+        [158, 42, 14, 70], // b
+        [158, 118, 14, 70],// c
+        [65, 190, 90, 14], // d
+        [48, 118, 14, 70], // e
+        [48, 42, 14, 70],  // f
+        [65, 107, 90, 14]  // g
+      ];
+      const names = ["a","b","c","d","e","f","g"];
+      let html = `<rect x="20" y="10" width="180" height="205" rx="14" fill="${bgCol}" stroke="var(--border)" stroke-width="2"/>`;
+      coords.forEach((c, idx) => {
+        html += `<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="5" fill="${p[idx] ? onCol : offCol}"/>`;
+      });
+      document.getElementById("segSvg").innerHTML = html;
+      const bcd = segDigit.toString(2).padStart(4, "0");
+      const pinLogic = p.map((v, idx) => `${names[idx]}=${segMode === "LED" ? (v ? 0 : 1) : v}`).join(", ");
+      document.getElementById("segExplain").innerHTML =
+        `<strong>Digit ${segDigit}</strong> (BCD: <code>${bcd}</code>)<br/>` +
+        `<strong>Mode:</strong> ${segMode === "LED" ? "LED 7446/47 (Active-LOW: 0 = ON)" : "LCD 74HC4543 (Active-HIGH: 1 = AC ON)"}<br/>` +
+        `<strong>Driver Outputs:</strong> <code>${pinLogic}</code>`;
+    }
+    renderSeg();
   </script>
 </body>
 </html>

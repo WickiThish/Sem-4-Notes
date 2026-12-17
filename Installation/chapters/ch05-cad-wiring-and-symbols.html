@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 5: CAD Wiring Diagrams &amp; Standard Symbols — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 05 · CAD Wiring Diagrams &amp; Standard Symbols</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. CAD Drawings &amp; Standards</a>
+        <a href="#sec-2">2. Domestic Circuit Rules</a>
+        <a href="#sec-3">3. Ring vs. Radial &amp; Consumer Unit</a>
+        <a href="#sec-4">4. Standard Electrical Symbols</a>
+        <a href="#past-papers">5. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-6">6. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 05 · CAD &amp; SYMBOLS</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch05" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>CAD-Based Wiring Diagram Design &amp; Standard Symbols</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Learn how to structure electrical installation drawings in ProfiCAD, apply domestic mounting and circuit rules,
+          compare ring vs. radial socket arrangements, and read IEEE 315 / IEC 617 standard electrical symbols.
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 4:</strong> Design and draw up complete electrical installation design drawings using a CAD package.</li>
+            <li>Design split-load consumer units, ring/radial socket circuits, and identify standard architectural &amp; schematic symbols.</li>
+            <li><strong>Source Material:</strong> <code>CAD based wiring diagram design.pdf</code>, <code>Standard Electrical symbols.pdf</code> · <strong>Past Papers:</strong> Feb 25 Q3(h–i).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. CAD Drawing Structure &amp; Diagram Types</h2>
+        <p>
+          In EE2309, electrical installation drawings are prepared using <strong>ProfiCAD</strong>. Every engineering drawing consists of two zones:
+        </p>
+        <ul>
+          <li><strong>Working Area:</strong> Architectural floor plan overlaid with wiring runs, circuit labels, or schematic distribution diagrams.</li>
+          <li><strong>Title Block:</strong> Standardized metadata: Responsible Dept., Technical Reference, Created/Approved By, Document Type, Status, Title, Revision, Date of Issue, Language, and Sheet Number.</li>
+        </ul>
+
+        <h3>Diagram Classifications (IEEE Std 315 / IEC 617)</h3>
+        <ul>
+          <li><strong>Single-Line (One-Line) Diagram:</strong> Uses single lines and graphic symbols to show the course of an electric power system and its major equipment.</li>
+          <li><strong>Schematic / Elementary Diagram:</strong> Shows electrical connections and functions of a circuit without regard to physical size or room layout.</li>
+          <li><strong>Drafting Rules:</strong> Rotation or mirroring does not change symbol meaning (except polarity/text); line width does not alter meaning; short dashes (<code>- - -</code>) show future/associated paths; long dashes (<code>— — —</code>) show shielding.</li>
+        </ul>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. Domestic Wiring Regulations &amp; Mounting Rules</h2>
+        <ul>
+          <li><strong>Mounting Height:</strong> All socket outlets and wall switches must be mounted between <strong>400 mm and 1200 mm</strong> above finished floor level (FFL).</li>
+          <li><strong>Socket Rating Limit:</strong> Any domestic socket-outlet must not exceed <strong>20 A</strong> rated current.</li>
+          <li><strong>Bathrooms &amp; Shower Rooms:</strong> <strong>No 230 V socket outlets</strong> permitted, except shaver sockets complying with <strong>BS EN 61558-2</strong>. Wall switches and accessories must be at least <strong>600 mm away</strong> from the shower spray zone.</li>
+          <li><strong>Lighting &amp; Fire Safety:</strong> At least <strong>2 lighting circuits</strong> are advisable; staircases require <strong>two-way switching</strong>; a two-storey house requires <strong>2 mains-operated interconnected smoke alarms</strong>.</li>
+          <li><strong>Final Circuits:</strong>
+            <ul>
+              <li><em>Lighting (5 A / 6 A):</em> 100 W allowed per lamp holder; max <strong>8 to 9 lamp points</strong> per circuit.</li>
+              <li><em>5 A Sockets:</em> 1–2 outlets on 10 A OCPD; 3 outlets on 15 A OCPD.</li>
+              <li><em>13 A Circuits:</em> Used for general sockets and <strong>air conditioning</strong> circuits.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>Recommended Minimum Socket Outlets per Room</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Kitchen / Utility</th>
+                <th>Utility (Standalone)</th>
+                <th>Living Room</th>
+                <th>Dining Room</th>
+                <th>Main Bedroom</th>
+                <th>Other Bedrooms</th>
+                <th>Landing / Hall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Min. Outlets</strong></td>
+                <td class="nowrap">6 (4 Kit + 2 Util)</td>
+                <td class="nowrap">3</td>
+                <td class="nowrap">4</td>
+                <td class="nowrap">3</td>
+                <td class="nowrap">3</td>
+                <td class="nowrap">2</td>
+                <td class="nowrap">1 each</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. Ring vs. Radial Circuits &amp; Split-Load Consumer Unit</h2>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ring vs Radial Socket Outlet Circuit">
+            <rect width="880" height="235" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: Radial -->
+            <text x="215" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">1. Radial Circuit (16 A / 20 A MCB)</text>
+            <rect x="35" y="55" width="75" height="90" rx="5" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="72" y="96" text-anchor="middle" fill="var(--svg-warn)" font-size="11" font-weight="700">DB</text>
+            <text x="72" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="10">16/20 A</text>
+
+            <line x1="110" y1="100" x2="365" y2="100" stroke="var(--svg-danger)" stroke-width="2.2"/>
+            <rect x="155" y="82" width="42" height="36" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="176" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="10">S1</text>
+            <rect x="240" y="82" width="42" height="36" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="261" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="10">S2</text>
+            <rect x="325" y="82" width="42" height="36" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="346" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="10">S3</text>
+            <text x="385" y="104" fill="var(--svg-muted)" font-size="11">Ends</text>
+            <text x="215" y="185" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">• Less cable; easy fault finding</text>
+            <text x="215" y="205" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">• Lower current capacity per cable size</text>
+
+            <!-- Right: Ring -->
+            <text x="660" y="28" text-anchor="middle" fill="var(--svg-ok)" font-size="13" font-weight="700">2. Ring Final Circuit (32 A MCB, Max 100 m²)</text>
+            <rect x="465" y="55" width="75" height="90" rx="5" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="502" y="96" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">DB</text>
+            <text x="502" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="10">32 A MCB</text>
+
+            <path d="M 540 72 L 820 72 L 820 132 L 540 132" fill="none" stroke="var(--svg-ok)" stroke-width="2.2"/>
+            <rect x="600" y="56" width="40" height="30" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="620" y="75" text-anchor="middle" fill="var(--svg-text)" font-size="10">S1</text>
+            <rect x="705" y="56" width="40" height="30" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="725" y="75" text-anchor="middle" fill="var(--svg-text)" font-size="10">S2</text>
+            <rect x="705" y="117" width="40" height="30" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="725" y="136" text-anchor="middle" fill="var(--svg-text)" font-size="10">S3</text>
+            <rect x="600" y="117" width="40" height="30" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="620" y="136" text-anchor="middle" fill="var(--svg-text)" font-size="10">S4</text>
+
+            <text x="660" y="185" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">• Dual current path (2.5 mm² carries 32 A)</text>
+            <text x="660" y="205" text-anchor="middle" fill="var(--svg-warn)" font-size="10.5">• Broken ring creates hidden overload risk!</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 5.1:</strong> Radial vs. Ring final socket outlet circuits (BS 7671 allows a 32 A ring circuit to serve up to <strong>100 m²</strong> floor area).
+          </div>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Independent RCBO for Smoke Detectors</div>
+          <p>
+            In a split-load consumer unit (100 A Main Switch → Dual 30 mA RCDs), smoke detectors are placed on their own <strong>independent 6 A RCBO</strong> rather than sharing an RCD with sockets. That way, a faulty kettle tripping the socket RCD will never silently turn off the building's fire alarms!
+          </p>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If a 32 A Ring Circuit Has a Broken Wire?</div>
+          <p>
+            If one leg of a 32 A ring breaks, every socket continues to work normally because the other leg feeds it—turning the ring into two overloaded radials where a 2.5 mm² cable (rated ~27 A) can be forced to carry 32 A without tripping the MCB! That is why 3-stage ring continuity testing (Chapter 9) is mandatory.
+          </p>
+        </div>
+
+        <h3>3.1 Ring vs. Radial &amp; Split-Load Consumer Unit Schedule</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature</th><th>Ring Final Circuit</th><th>Radial Circuit</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Standard OCPD &amp; Cable</strong></td><td class="nowrap">32 A MCB · 2.5 mm² Live / 1.5 mm² CPC</td><td class="nowrap">20 A MCB · 2.5 mm² (or 32 A · 4.0 mm²)</td></tr>
+              <tr><td class="nowrap"><strong>Max Floor Area</strong></td><td class="nowrap">100 m²</td><td class="nowrap">50 m² (20 A) / 75 m² (32 A)</td></tr>
+              <tr><td class="nowrap"><strong>Fault Behaviour</strong></td><td>Open ring stays live (hidden overload risk)</td><td>Open circuit stops downstream sockets (fail-safe)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Two-Way Staircase Switching</div>
+          <p>
+            Two-way switching uses two SPDT switches linked by two strappers (L1–L1, L2–L2). Live enters COM of Switch 1, and COM of Switch 2 feeds the lamp. Flipping either switch toggles the lamp regardless of the other switch's position.
+          </p>
+        </div>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-Way Staircase Switching Circuit">
+            <rect width="880" height="155" rx="8" fill="var(--svg-bg)"/>
+            <text x="440" y="24" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Two-Way Staircase Switching (COM – L1/L2 Strappers – COM)</text>
+            <line x1="40" y1="78" x2="170" y2="78" stroke="var(--svg-danger)" stroke-width="2.2"/>
+            <text x="80" y="68" fill="var(--svg-danger)" font-size="11" font-weight="700">Live (L)</text>
+
+            <rect x="170" y="42" width="130" height="72" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="235" y="60" text-anchor="middle" fill="var(--svg-text)" font-size="10.5" font-weight="700">Switch 1 (Downstairs)</text>
+            <text x="188" y="83" fill="var(--svg-accent)" font-size="10">COM</text>
+            <text x="275" y="72" fill="var(--svg-muted)" font-size="10">L1</text>
+            <text x="275" y="102" fill="var(--svg-muted)" font-size="10">L2</text>
+
+            <line x1="300" y1="68" x2="500" y2="68" stroke="var(--svg-warn)" stroke-width="2"/>
+            <line x1="300" y1="98" x2="500" y2="98" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="400" y="60" text-anchor="middle" fill="var(--svg-warn)" font-size="10">Strapper 1</text>
+            <text x="400" y="114" text-anchor="middle" fill="var(--svg-ok)" font-size="10">Strapper 2</text>
+
+            <rect x="500" y="42" width="130" height="72" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="565" y="60" text-anchor="middle" fill="var(--svg-text)" font-size="10.5" font-weight="700">Switch 2 (Upstairs)</text>
+            <text x="510" y="72" fill="var(--svg-muted)" font-size="10">L1</text>
+            <text x="510" y="102" fill="var(--svg-muted)" font-size="10">L2</text>
+            <text x="595" y="83" fill="var(--svg-accent)" font-size="10">COM</text>
+
+            <line x1="630" y1="78" x2="725" y2="78" stroke="var(--svg-danger)" stroke-width="2.2"/>
+            <circle cx="745" cy="78" r="16" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="2"/>
+            <text x="745" y="82" text-anchor="middle" fill="var(--svg-warn)" font-size="11" font-weight="700">⊗</text>
+            <line x1="761" y1="78" x2="840" y2="78" stroke="var(--svg-accent)" stroke-width="2.2"/>
+            <text x="805" y="68" fill="var(--svg-accent)" font-size="11" font-weight="700">Neutral (N)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 5.2:</strong> Two-way switching wiring diagram required for staircases and corridors.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Standard Symbols -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Standard Electrical &amp; Architectural Symbols</h2>
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Standard Electrical Installation Symbols Gallery">
+            <rect width="880" height="265" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Row 1 -->
+            <rect x="20" y="18" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <circle cx="100" cy="58" r="10" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <line x1="107" y1="51" x2="122" y2="36" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="100" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">1-Way Switch</text>
+
+            <rect x="190" y="18" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <circle cx="270" cy="58" r="10" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <line x1="277" y1="51" x2="292" y2="36" stroke="var(--svg-accent)" stroke-width="2"/>
+            <line x1="263" y1="65" x2="248" y2="80" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="270" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">2-Way Switch</text>
+
+            <rect x="360" y="18" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <path d="M 418 65 A 22 22 0 0 1 462 65 Z" fill="none" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="412" y1="65" x2="468" y2="65" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="440" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Socket Outlet (Single)</text>
+
+            <rect x="530" y="18" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <circle cx="610" cy="56" r="16" fill="none" stroke="var(--svg-warn)" stroke-width="2"/>
+            <line x1="599" y1="45" x2="621" y2="67" stroke="var(--svg-warn)" stroke-width="2"/>
+            <line x1="621" y1="45" x2="599" y2="67" stroke="var(--svg-warn)" stroke-width="2"/>
+            <text x="610" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Lamp / Luminaire</text>
+
+            <rect x="700" y="18" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <line x1="780" y1="35" x2="780" y2="56" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="762" y1="56" x2="798" y2="56" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="768" y1="63" x2="792" y2="63" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="774" y1="70" x2="786" y2="70" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="780" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Earth Electrode</text>
+
+            <!-- Row 2 -->
+            <rect x="20" y="140" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <rect x="75" y="172" width="50" height="20" fill="none" stroke="var(--svg-danger)" stroke-width="2"/>
+            <line x1="60" y1="182" x2="140" y2="182" stroke="var(--svg-danger)" stroke-width="2"/>
+            <text x="100" y="224" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Fuse (IEC)</text>
+
+            <rect x="190" y="140" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <line x1="230" y1="182" x2="255" y2="182" stroke="var(--svg-accent)" stroke-width="2"/>
+            <line x1="255" y1="182" x2="285" y2="165" stroke="var(--svg-accent)" stroke-width="2"/>
+            <line x1="285" y1="182" x2="310" y2="182" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="255" y="182" text-anchor="middle" dominant-baseline="central" fill="var(--svg-danger)" font-size="13" font-weight="700">×</text>
+            <text x="270" y="224" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Circuit Breaker (MCB)</text>
+
+            <rect x="360" y="140" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <circle cx="430" cy="180" r="16" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <circle cx="450" cy="180" r="16" fill="none" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="440" y="224" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Transformer (IEC)</text>
+
+            <rect x="530" y="140" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <circle cx="610" cy="180" r="18" fill="none" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="610" y="184" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">M 3~</text>
+            <text x="610" y="224" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">3-Phase Motor</text>
+
+            <rect x="700" y="140" width="160" height="105" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <rect x="760" y="164" width="40" height="32" fill="none" stroke="var(--svg-warn)" stroke-width="2"/>
+            <line x1="760" y1="173" x2="800" y2="173" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="780" y="191" text-anchor="middle" fill="var(--svg-warn)" font-size="11" font-weight="700">Wh</text>
+            <text x="780" y="224" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Energy Meter</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 5.3:</strong> Core architectural and schematic symbols (IEEE Std 315 / IEC 617) used in installation CAD drawings.
+          </div>
+        </div>
+
+        <h3>Reference Designation Class Letters (ANSI vs. IEC)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Letter</th><th>Component</th><th>Letter</th><th>Component</th><th>Letter</th><th>Component</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>CB / Q</strong></td><td>Circuit Breaker</td><td class="nowrap"><strong>F</strong></td><td>Fuse / Protective Device</td><td class="nowrap"><strong>K</strong></td><td>Contactor / Relay</td></tr>
+              <tr><td class="nowrap"><strong>M</strong></td><td>Motor</td><td class="nowrap"><strong>S</strong></td><td>Switch / Thermostat</td><td class="nowrap"><strong>T</strong></td><td>Transformer (CT/VT)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">5. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2025</span><span class="pp-pill">Q3(h) &amp; Q3(i)</span><span class="pp-pill">3 Marks</span></div>
+          <p><strong>Question:</strong> (h) Sketch the ring and radial arrangements of socket outlets and discuss advantages and disadvantages (2m). (i) What is the maximum area that can fix 13 A socket outlets in a 'ring' arrangement with a 32 A protective device? (1m)</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(h)</strong> Draw Figure 5.1. <strong>Ring Pros:</strong> Uses smaller 2.5 mm² cable for a 32 A circuit (dual return path), lower voltage drop. <strong>Ring Cons:</strong> A broken ring leaves sockets working while overloading one leg; harder to test. <strong>Radial Pros:</strong> Simpler wiring, easy fault testing, safer if broken (downstream sockets simply stop). <strong>Radial Cons:</strong> Needs thicker cable (4 mm²) for 32 A or lower MCB rating (20 A).</p>
+              <p><strong>(i)</strong> Maximum floor area = <strong>100 m²</strong> (BS 7671 standard limit for a 32 A 13 A-socket ring circuit).</p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 6: Quiz & Cheat Sheet -->
+      <section id="sec-6" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">6. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 4 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="BS 7671 permits a 32 A ring final circuit of 13 A sockets to serve a maximum floor area of 100 m².">
+          <div class="quiz-question">1. What is the maximum floor area allowed for a 32 A ring final circuit with 13 A socket outlets?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) 50 m²</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) 75 m²</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) 100 m²</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Wall switches and accessories must be at least 600 mm away from the shower spray zone.">
+          <div class="quiz-question">2. How far from a shower must wall switches and accessories be installed?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) 200 mm</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) 600 mm</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) 1500 mm</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Switches and socket outlets are mounted between 400 mm and 1200 mm above finished floor level.">
+          <div class="quiz-question">3. What is the standard mounting height range for domestic switches and socket outlets above FFL?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) 400 mm to 1200 mm</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) 100 mm to 300 mm</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) 1500 mm to 2000 mm</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="A standard lighting circuit allows 100 W per lamp holder and a maximum of 8 to 9 lamp points.">
+          <div class="quiz-question">4. How many lamp points are typically allowed on a standard 5 A / 6 A lighting circuit?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) 2 to 3</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) 8 to 9</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) 25 to 30</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>Domestic Rules</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li>Height: <strong>400–1200 mm</strong> FFL</li>
+              <li>Bathroom: <strong>≥ 600 mm</strong> from shower; BS EN 61558-2 shaver only</li>
+              <li>Ring (32 A): <strong>100 m²</strong> max area</li>
+            </ul>
+          </div>
+          <div class="cheat-card">
+            <h4>CAD &amp; Circuits</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li>Tool: <strong>ProfiCAD</strong> (Working Area + Title Block)</li>
+              <li>Smoke alarms: Dedicated <strong>6 A RCBO</strong></li>
+              <li>AC circuits: <strong>13 A</strong> socket-outlet circuits</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch04-demand-and-cable-sizing.html">← Previous: Chapter 4 — Demand &amp; Cables</a>
+        <a class="btn btn-primary" href="ch06-artificial-lighting.html">Next: Chapter 6 — Artificial Lighting →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 2: Earthing Systems &amp; Electrode Resistance — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 02 · Earthing Systems &amp; Electrode Resistance</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. Fundamentals of Earthing</a>
+        <a href="#sec-2">2. Classification Code (TT, TN, IT)</a>
+        <a href="#sec-3">3. TT, TN-C, TN-S, TN-C-S &amp; IT</a>
+        <a href="#sec-4">4. Electrodes &amp; Derivations</a>
+        <a href="#sec-5">5. Soil Resistivity &amp; Megger Tests</a>
+        <a href="#sec-6">6. Step-by-Step Worked Examples</a>
+        <a href="#past-papers">7. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-8">8. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 02 · EARTHING &amp; GROUNDING</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch02" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Earthing Systems, Fault Loops &amp; Earth Electrode Resistance</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Understand how source and installation earthing combine to form TT, TN-C, TN-S, TN-C-S, and IT systems,
+          derive rod and hemispherical earth electrode resistance formulas from first principles, and master 3-pole/4-pole megger testing.
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 2:</strong> Distinguish the characteristics of different earthing arrangements and estimate and measure earth electrode resistance of different types of earth electrodes.</li>
+            <li>Compare Neutral Earthing vs. Equipment Earthing, and explain why Sri Lanka uses the TT system with RCDs.</li>
+            <li><strong>Source Material:</strong> <code>EE2309_2-Earthing Systems_1.pdf</code>, <code>_2.pdf</code>, <code>_HO.pdf</code> · <strong>Past Papers:</strong> Feb 2024 Q1(b–e), Feb 2025 Q1(d–g), Mar 2026 Q1(b–c).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. Fundamentals of Earthing: Neutral vs. Equipment Earthing</h2>
+        <p>
+          In any electrical installation, <strong>earthing (grounding)</strong> serves two fundamental purposes:
+        </p>
+        <ol>
+          <li><strong>Establish a 0 V reference point</strong> for the electrical system so phase-to-earth voltages remain bounded and predictable.</li>
+          <li><strong>Provide a direct, low-impedance path to earth for fault currents</strong> (leakage or earth-fault currents) so protective devices (circuit breakers, RCDs, or fuses) trip rapidly while keeping touch voltage below <strong>50 V AC</strong>.</li>
+        </ol>
+
+        <h3>Neutral Earthing vs. Equipment Earthing</h3>
+        <p>A common exam question (<strong>Feb 2024 Q1(b)(ii)</strong>) asks you to differentiate these two terms:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Neutral Earthing (System / Source Earthing)</th>
+                <th>Equipment Earthing (Installation / Protective Earthing)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>What is earthed?</strong></td>
+                <td>The <strong>neutral star point</strong> (current-carrying conductor) of the supply transformer (Dyn11 secondary) or generator.</td>
+                <td><strong>Non-current-carrying metallic parts</strong> (exposed conductive parts: motor frames, DB enclosures, metal conduits) via the Protective Earth (PE) conductor.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Primary purpose</strong></td>
+                <td>Stabilizes system voltage relative to earth, prevents floating neutral potentials, and provides a return reference for earth faults.</td>
+                <td>Prevents dangerous touch voltages on metal enclosures during an insulation fault and safely diverts fault current to trip protective devices.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Normal current?</strong></td>
+                <td>May carry unbalanced load current (in Neutral) and transient fault current.</td>
+                <td>Carries <strong>zero current</strong> under healthy conditions; carries current only during a fault or leakage.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why Distribution Transformers Are Dyn11</div>
+          <p>
+            Sri Lankan distribution transformers are typically three-phase <strong>Dyn11</strong> (Delta primary, Star/Wye secondary with Neutral brought out). The Star point <i>N</i> on the secondary side gives both <strong>400 V</strong> (line-to-line) and <strong>230 V</strong> (line-to-neutral), and allows the supply authority to solidly earth the neutral point—stabilizing all three phase voltages at 230 V above earth.
+          </p>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If Equipment Is Not Earthed?</div>
+          <p>
+            Suppose a live wire (<i>L</i>) chafes and touches the metal casing of a washing machine that has no earth connection. The casing immediately rises to <strong>230 V</strong>, yet no current flows to earth—so the MCB does <strong>not</strong> trip. The first person to touch the casing completes the circuit through their body to the floor, suffering a potentially fatal electric shock.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. Classification of Earthing Arrangements (Letter Code)</h2>
+        <p>
+          IEC 60364 and BS 7671 classify every earthing arrangement using a two- to four-letter code:
+        </p>
+        <ul>
+          <li><strong>First Letter (Supply / Source Earthing):</strong>
+            <ul>
+              <li><strong>T (Terra):</strong> Source neutral point is <em>solidly earthed</em> directly to earth.</li>
+              <li><strong>I (Isolated):</strong> Source neutral is either <em>isolated</em> from earth or earthed through a <em>very high impedance</em>.</li>
+            </ul>
+          </li>
+          <li><strong>Second Letter (Installation Exposed Conductive Parts):</strong>
+            <ul>
+              <li><strong>T (Terra):</strong> Exposed conductive parts are <em>solidly earthed separately</em> at the installation via a local earth electrode.</li>
+              <li><strong>N (Neutral):</strong> Exposed conductive parts are connected directly to the <em>neutral point of the supply</em>.</li>
+            </ul>
+          </li>
+          <li><strong>Additional Letters for TN Systems (How N and PE are arranged):</strong>
+            <ul>
+              <li><strong>C (Combined):</strong> Neutral and Protective Earth share one combined <strong>PEN</strong> conductor throughout.</li>
+              <li><strong>S (Separate):</strong> Neutral (<strong>N</strong>) and Protective Earth (<strong>PE</strong>) are separate conductors throughout.</li>
+              <li><strong>C-S (Combined–Separate):</strong> Combined as <strong>PEN</strong> in the supply cable, then separated into <strong>N</strong> and <strong>PE</strong> inside the consumer's installation.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Earthing Arrangement Classification Matrix">
+            <rect width="880" height="250" rx="8" fill="var(--svg-bg)"/>
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
+              </marker>
+            </defs>
+
+            <text x="170" y="32" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">1st Letter: SUPPLY / SOURCE</text>
+            <text x="480" y="32" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">2nd Letter: INSTALLATION</text>
+            <text x="760" y="32" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">RESULTING SYSTEM</text>
+
+            <!-- Source T -->
+            <rect x="45" y="55" width="250" height="65" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="170" y="82" text-anchor="middle" fill="var(--svg-ok)" font-size="12.5" font-weight="700">T — Solidly Earthed Neutral</text>
+            <text x="170" y="102" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Transformer star point → Earth</text>
+
+            <!-- Source I -->
+            <rect x="45" y="155" width="250" height="65" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="170" y="182" text-anchor="middle" fill="var(--svg-warn)" font-size="12.5" font-weight="700">I — Isolated / High-Z Neutral</text>
+            <text x="170" y="202" text-anchor="middle" fill="var(--svg-muted)" font-size="11">No solid earth at source</text>
+
+            <!-- Installation T -->
+            <rect x="370" y="55" width="220" height="65" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="480" y="82" text-anchor="middle" fill="var(--svg-text)" font-size="12.5" font-weight="700">T — Local Earth Electrode</text>
+            <text x="480" y="102" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Exposed metal → Local earth</text>
+
+            <!-- Installation N -->
+            <rect x="370" y="155" width="220" height="65" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="480" y="182" text-anchor="middle" fill="var(--svg-text)" font-size="12.5" font-weight="700">N — Supply Neutral Link</text>
+            <text x="480" y="202" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Exposed metal → Supply N</text>
+
+            <!-- Valid Links -->
+            <line x1="295" y1="78" x2="365" y2="78" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="295" y1="102" x2="365" y2="178" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="295" y1="175" x2="365" y2="98" stroke="var(--svg-warn)" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <!-- Invalid I -> N -->
+            <line x1="295" y1="195" x2="365" y2="195" stroke="var(--svg-danger)" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="330" y="213" text-anchor="middle" fill="var(--svg-danger)" font-size="11" font-weight="700">✗ Invalid</text>
+
+            <!-- Results -->
+            <rect x="650" y="48" width="210" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="755" y="68" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">TT System (Sri Lanka)</text>
+            <text x="755" y="83" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">Independent source &amp; load earths</text>
+
+            <rect x="650" y="103" width="210" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="755" y="123" text-anchor="middle" fill="var(--svg-warn)" font-size="12" font-weight="700">IT System (Hospitals / Labs)</text>
+            <text x="755" y="138" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">Negligible 1st-fault current</text>
+
+            <rect x="650" y="158" width="210" height="62" rx="6" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.5"/>
+            <text x="755" y="178" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">TN Systems</text>
+            <text x="755" y="196" text-anchor="middle" fill="var(--svg-text)" font-size="11">TN-C  |  TN-S  |  TN-C-S</text>
+            <text x="755" y="211" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Metallic fault return path</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 2.1:</strong> Derivation of TT, IT, and TN (TN-C, TN-S, TN-C-S) earthing systems from source and installation rules.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. Detailed Analysis: TT, TN-C, TN-S, TN-C-S &amp; IT Systems</h2>
+
+        <h3>3.1 The TT Arrangement (Standard in Sri Lanka)</h3>
+        <p>
+          In a <strong>TT system</strong>, the supply transformer neutral is solidly earthed at the substation, and the consumer's exposed conductive parts are connected to a <strong>separate local earth electrode</strong> at the premises. There is <em>no metallic return conductor</em> between the consumer's earth terminal and the transformer's earth.
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TT Earthing System Fault Loop">
+            <rect width="880" height="270" rx="8" fill="var(--svg-bg)"/>
+            <defs>
+              <marker id="redArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-danger)"/>
+              </marker>
+            </defs>
+
+            <!-- Transformer Source -->
+            <rect x="30" y="35" width="130" height="115" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="95" y="55" text-anchor="middle" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Dyn11 Source</text>
+            <circle cx="95" cy="88" r="24" fill="none" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <text x="95" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="10.5" font-weight="700">U₀=230V</text>
+            <text x="95" y="130" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Source Impedance Zs</text>
+
+            <!-- Source Earth -->
+            <line x1="65" y1="150" x2="65" y2="195" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="48" y1="195" x2="82" y2="195" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="54" y1="201" x2="76" y2="201" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="60" y1="207" x2="70" y2="207" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="65" y="224" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">Zd (Source Earth)</text>
+
+            <!-- Lines L & N -->
+            <line x1="160" y1="65" x2="560" y2="65" stroke="var(--svg-danger)" stroke-width="2"/>
+            <text x="340" y="57" text-anchor="middle" fill="var(--svg-text)" font-size="11">L₁ (Phase) — Z₁</text>
+            <line x1="160" y1="115" x2="560" y2="115" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="340" y="107" text-anchor="middle" fill="var(--svg-text)" font-size="11">N (Neutral)</text>
+
+            <!-- RCD Box -->
+            <rect x="440" y="48" width="75" height="82" rx="5" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="2"/>
+            <text x="477" y="85" text-anchor="middle" fill="var(--svg-warn)" font-size="11.5" font-weight="700">RCD /</text>
+            <text x="477" y="101" text-anchor="middle" fill="var(--svg-warn)" font-size="11.5" font-weight="700">RCCB</text>
+
+            <!-- Load Enclosure -->
+            <rect x="560" y="42" width="160" height="108" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+            <text x="640" y="62" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="700">Consumer Equipment</text>
+            <path d="M 560 65 L 620 65 L 640 95 L 640 135 L 720 135" fill="none" stroke="var(--svg-danger)" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="648" y="114" text-anchor="start" fill="var(--svg-danger)" font-size="10.5" font-weight="700">Fault (I_f)</text>
+            <circle cx="720" cy="135" r="4" fill="var(--svg-ok)"/>
+            <text x="732" y="139" fill="var(--svg-ok)" font-size="11" font-weight="700">E</text>
+
+            <!-- Local Earth -->
+            <line x1="720" y1="135" x2="770" y2="135" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="770" y1="135" x2="770" y2="195" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="753" y1="195" x2="787" y2="195" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="759" y1="201" x2="781" y2="201" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="765" y1="207" x2="775" y2="207" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="770" y="224" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">Za (Local Electrode)</text>
+
+            <!-- Soil Return Path -->
+            <path d="M 755 236 Q 415 262 80 236" fill="none" stroke="var(--svg-danger)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#redArr)"/>
+            <text x="415" y="242" text-anchor="middle" fill="var(--svg-danger)" font-size="11.5" font-weight="700">Ground / Soil Return Path (Z₆ — Very High Impedance)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 2.2:</strong> TT earthing arrangement used in Sri Lanka. Fault current must return through the soil, making loop impedance <i>Z</i><sub>l</sub> high and <i>I</i><sub>f</sub> low.
+          </div>
+        </div>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Why TT Systems Require an RCD / RCCB</div>
+          <p>
+            In a TT system, total earth fault loop impedance is <i>Z</i><sub>l</sub> = <i>Z</i><sub>s</sub> + <i>Z</i><sub>1</sub> + <i>Z</i><sub>a</sub> + <i>Z</i><sub>soil</sub> + <i>Z</i><sub>d</sub>. Because the soil path (<i>Z</i><sub>soil</sub>) has high resistance (often 10–100 Ω), the fault current
+            <i>I</i><sub>f</sub> = <span class="frac"><span class="num"><i>U</i><sub>0</sub></span><span class="den"><i>Z</i><sub>l</sub></span></span>
+            is only a few amperes—<strong>too small to trip a 16 A or 32 A MCB</strong>! However, during an earth fault, the live current <i>I</i><sub>L</sub> splits (part returns via Neutral <i>I</i><sub>N</sub> and part leaks to earth <i>I</i><sub>f</sub>), so <strong><i>I</i><sub>L</sub> ≠ <i>I</i><sub>N</sub></strong>. A <strong>Residual Current Device (RCD / RCCB)</strong> detects this 30 mA imbalance and trips in milliseconds.
+          </p>
+        </div>
+
+        <h3>3.2 The Three TN Variants (TN-C, TN-S, TN-C-S)</h3>
+        <p>
+          In all <strong>TN</strong> systems, the fault returns to the transformer neutral through a <strong>continuous metallic conductor</strong> rather than through the soil. Therefore, <i>Z</i><sub>l</sub> is very small and the earth fault current <i>I</i><sub>f</sub> is very large (hundreds or thousands of amperes), allowing overcurrent devices (MCBs/fuses) to trip fast.
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TN-C, TN-S, and TN-C-S Comparison">
+            <rect width="880" height="285" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Panel 1: TN-C -->
+            <rect x="18" y="18" width="270" height="250" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="153" y="42" text-anchor="middle" fill="var(--svg-warn)" font-size="13" font-weight="700">1. TN-C (Combined PEN)</text>
+            <line x1="36" y1="80" x2="180" y2="80" stroke="var(--svg-danger)" stroke-width="2"/>
+            <text x="55" y="72" fill="var(--svg-text)" font-size="10.5">L</text>
+            <line x1="36" y1="130" x2="180" y2="130" stroke="var(--svg-accent)" stroke-width="2.5"/>
+            <text x="85" y="122" fill="var(--svg-accent)" font-size="10.5" font-weight="700">PEN (N + PE)</text>
+            <rect x="180" y="65" width="85" height="90" rx="5" fill="var(--svg-bg)" stroke="var(--svg-stroke)"/>
+            <text x="222" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Load</text>
+            <path d="M 180 130 L 222 130 L 222 155" fill="none" stroke="var(--svg-ok)" stroke-width="2"/>
+            <circle cx="222" cy="155" r="3.5" fill="var(--svg-ok)"/>
+            <text x="234" y="159" fill="var(--svg-ok)" font-size="10">E</text>
+            <text x="153" y="192" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">• Lowest cost (fewer wires)</text>
+            <text x="153" y="210" text-anchor="middle" fill="var(--svg-danger)" font-size="10.5">• RCD CANNOT detect earth fault</text>
+            <text x="153" y="228" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">  (L &amp; PEN carry same current)</text>
+            <text x="153" y="246" text-anchor="middle" fill="var(--svg-warn)" font-size="10.5">• Broken PEN = live casings!</text>
+
+            <!-- Panel 2: TN-S -->
+            <rect x="305" y="18" width="270" height="250" rx="8" fill="var(--svg-surface)" stroke="var(--svg-ok)"/>
+            <text x="440" y="42" text-anchor="middle" fill="var(--svg-ok)" font-size="13" font-weight="700">2. TN-S (Separate N &amp; PE)</text>
+            <line x1="323" y1="80" x2="467" y2="80" stroke="var(--svg-danger)" stroke-width="2"/>
+            <text x="342" y="72" fill="var(--svg-text)" font-size="10.5">L</text>
+            <line x1="323" y1="115" x2="467" y2="115" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="342" y="107" fill="var(--svg-text)" font-size="10.5">N</text>
+            <line x1="323" y1="150" x2="467" y2="150" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="372" y="143" fill="var(--svg-ok)" font-size="10.5" font-weight="700">PE (Separate)</text>
+            <rect x="467" y="65" width="85" height="95" rx="5" fill="var(--svg-bg)" stroke="var(--svg-stroke)"/>
+            <text x="509" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Load</text>
+            <circle cx="467" cy="150" r="3.5" fill="var(--svg-ok)"/>
+            <text x="440" y="192" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">• Safest TN variant</text>
+            <text x="440" y="210" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">• RCD works cleanly (I_L ≠ I_N)</text>
+            <text x="440" y="228" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">• Very low Zl &amp; high If</text>
+            <text x="440" y="246" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">• Higher cable cost (extra wire)</text>
+
+            <!-- Panel 3: TN-C-S -->
+            <rect x="592" y="18" width="270" height="250" rx="8" fill="var(--svg-surface)" stroke="var(--svg-accent)"/>
+            <text x="727" y="42" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">3. TN-C-S (PME)</text>
+            <line x1="610" y1="80" x2="754" y2="80" stroke="var(--svg-danger)" stroke-width="2"/>
+            <text x="625" y="72" fill="var(--svg-text)" font-size="10.5">L</text>
+            <!-- PEN splits at x=695 -->
+            <line x1="610" y1="115" x2="754" y2="115" stroke="var(--svg-accent)" stroke-width="2.2"/>
+            <text x="645" y="107" fill="var(--svg-accent)" font-size="10.5">PEN</text>
+            <line x1="695" y1="115" x2="695" y2="150" stroke="var(--svg-ok)" stroke-width="2"/>
+            <line x1="695" y1="150" x2="754" y2="150" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="725" y="143" fill="var(--svg-ok)" font-size="10">PE</text>
+            <line x1="695" y1="58" x2="695" y2="165" stroke="var(--svg-muted)" stroke-dasharray="3 3"/>
+            <text x="695" y="54" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Intake</text>
+            <rect x="754" y="65" width="85" height="95" rx="5" fill="var(--svg-bg)" stroke="var(--svg-stroke)"/>
+            <text x="796" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Load</text>
+            <text x="727" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">• Supply: Combined PEN</text>
+            <text x="727" y="210" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">• Installation: Separate N &amp; PE</text>
+            <text x="727" y="228" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5">• RCD works inside installation</text>
+            <text x="727" y="246" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">• Balances cost &amp; safety</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 2.3:</strong> Side-by-side comparison of TN-C, TN-S, and TN-C-S (Protective Multiple Earthing) arrangements.
+          </div>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If the PEN Conductor Breaks in TN-C / TN-C-S?</div>
+          <p>
+            In a TN-C or TN-C-S supply, if the combined PEN conductor breaks upstream of the consumer intake, load neutral current has no return path—pulling all earthed metal casings up toward <strong>230 V</strong>! Meanwhile, in a <strong>TT system</strong>, to keep touch voltage below 50 V, the local earth resistance must satisfy <i>R</i><sub>a</sub> × <i>I</i><sub>Δn</sub> ≤ 50 V (BS 7671 recommends <i>R</i><sub>a</sub> ≤ 200 Ω for seasonal soil stability).
+          </p>
+        </div>
+
+        <h3>3.3 IT Arrangement &amp; Electric Shock Equivalent Circuit</h3>
+        <p>
+          In an <strong>IT system</strong>, the supply neutral is <em>isolated</em> or earthed through a <em>high impedance</em>, while exposed conductive parts are solidly earthed locally. On a first earth fault, fault current is negligible (micro-amperes/milli-amperes), so the circuit keeps running without tripping—ideal for <strong>hospital operating theatres (Medical IT), laboratories, and continuous industrial processes</strong> where sudden power loss is critical.
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Touch Voltage and Body Current Equivalent Circuit">
+            <rect width="880" height="220" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: Equivalent Circuit -->
+            <text x="230" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Touch Voltage Equivalent Circuit</text>
+            <circle cx="75" cy="115" r="22" fill="var(--svg-surface)" stroke="var(--svg-accent)" stroke-width="1.8"/>
+            <text x="75" y="119" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="700">U₀</text>
+            <line x1="75" y1="93" x2="75" y2="55" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="75" y1="55" x2="145" y2="55" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <!-- Zs box -->
+            <rect x="145" y="42" width="80" height="26" rx="4" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="185" y="59" text-anchor="middle" fill="var(--svg-warn)" font-size="11" font-weight="700">Zs + Z₁</text>
+            <line x1="225" y1="55" x2="340" y2="55" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="340" y1="55" x2="340" y2="85" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <!-- Ra box -->
+            <rect x="315" y="85" width="50" height="58" rx="4" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="340" y="118" text-anchor="middle" fill="var(--svg-ok)" font-size="11.5" font-weight="700">Ra</text>
+            <line x1="340" y1="143" x2="340" y2="175" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="75" y1="137" x2="75" y2="175" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <line x1="75" y1="175" x2="340" y2="175" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <text x="392" y="118" fill="var(--svg-danger)" font-size="12" font-weight="700">V (Touch)</text>
+
+            <!-- Right: Equations & Shock Rule -->
+            <rect x="480" y="30" width="375" height="165" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="667" y="56" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Touch Voltage &amp; Shock Condition</text>
+            <text x="505" y="88" fill="var(--svg-text)" font-size="12">Touch Voltage:   V = [ Ra / (Ra + Zs) ] × U₀</text>
+            <text x="505" y="118" fill="var(--svg-text)" font-size="12">Body Current:    I_B = V / R_B</text>
+            <text x="505" y="148" fill="var(--svg-danger)" font-size="12" font-weight="700">Shock occurs if: I_B ≥ I_threshold</text>
+            <text x="505" y="175" fill="var(--svg-ok)" font-size="11">Safety target: Keep V &lt; 50 V AC</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 2.4:</strong> Voltage divider model showing how local earth resistance <i>R</i><sub>a</sub> determines touch voltage <i>V</i> and body current <i>I</i><sub>B</sub>.
+          </div>
+        </div>
+
+        <h3>3.4 Master Comparison Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Loop Impedance (<i>Z</i><sub>l</sub>)</th>
+                <th>Fault Current (<i>I</i><sub>f</sub>)</th>
+                <th>Required Protection</th>
+                <th>Key Pros / Cons</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>TT</strong></td>
+                <td>Very High (soil return)</td>
+                <td>Very Low (few A)</td>
+                <td><strong>RCD / RCCB compulsory</strong></td>
+                <td>Simple, used in Sri Lanka; requires reliable RCD &amp; local earth electrode.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>TN-C</strong></td>
+                <td>Very Low (metallic)</td>
+                <td>Very High</td>
+                <td>Overcurrent (MCB/Fuse)</td>
+                <td>Cheapest (3-ph 4-wire); <strong>RCD cannot detect earth faults</strong>; broken PEN is hazardous.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>TN-S</strong></td>
+                <td>Very Low (metallic)</td>
+                <td>Very High</td>
+                <td>Overcurrent + RCD</td>
+                <td>Safest TN variant, clean RCD operation; higher cable cost (separate PE).</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>TN-C-S</strong></td>
+                <td>Very Low (metallic)</td>
+                <td>Very High</td>
+                <td>Overcurrent + RCD</td>
+                <td>Economical supply (PEN) + safe installation (separate N &amp; PE); PME bonding needed.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>IT</strong></td>
+                <td>Extremely High</td>
+                <td>Negligible (1st fault)</td>
+                <td>Insulation Monitor + 2nd fault trip</td>
+                <td>Uninterrupted supply on 1st fault; used in hospitals (Medical IT), labs, continuous processes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Earth Electrodes &amp; Resistance Derivations</h2>
+        <p>
+          Common earth electrode types include: <strong>Rod type, Hemisphere type, Tapes, Plate type, Cables, and Mesh</strong>.
+          The total earth electrode resistance <i>R</i><sub>e</sub> (resistance between the metal electrode and absolute zero potential at infinity) has three components:
+        </p>
+        <ol>
+          <li><strong>Resistance of the electrode itself</strong> and its connections — <em>negligible</em> (metal cross-section is large).</li>
+          <li><strong>Contact resistance</strong> between electrode and adjacent soil — <em>negligible</em> if free from paint/grease and firmly packed (even iron rust absorbs moisture and conducts well unless rusted through).</li>
+          <li><strong>Resistance of the surrounding earth shells</strong> — <strong>dominant component!</strong> Shells closest to the electrode have the smallest surface area and therefore contribute most of <i>R</i><sub>e</sub>.</li>
+        </ol>
+
+        <h3>Typical Soil Resistivity (<i>ρ</i>) Values</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Soil Type</th>
+                <th>Marsh</th>
+                <th>Clay</th>
+                <th>Hard Clay</th>
+                <th>Sand</th>
+                <th>Granite</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Resistivity <i>ρ</i> (Ωm)</strong></td>
+                <td class="nowrap">2 – 3 Ωm</td>
+                <td class="nowrap">4 – 25 Ωm</td>
+                <td class="nowrap">25 – 150 Ωm</td>
+                <td class="nowrap">100 – 1000 Ωm</td>
+                <td class="nowrap">&gt; 1000 Ωm</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rod and Hemisphere Concentric Earth Shells">
+            <rect width="880" height="240" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: Rod Electrode -->
+            <text x="160" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Rod Electrode Shell (radius x, thickness dx)</text>
+            <line x1="40" y1="60" x2="280" y2="60" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <rect x="155" y="45" width="10" height="115" fill="var(--svg-warn)"/>
+            <path d="M 120 60 L 120 160 A 40 40 0 0 0 200 160 L 200 60" fill="none" stroke="var(--svg-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M 105 60 L 105 160 A 55 55 0 0 0 215 160 L 215 60" fill="none" stroke="var(--svg-accent)" stroke-width="1.2" opacity="0.6"/>
+            <text x="225" y="105" fill="var(--svg-text)" font-size="10.5">Cylinder: 2πlx</text>
+            <text x="225" y="175" fill="var(--svg-text)" font-size="10.5">Hemisphere: 2πx²</text>
+            <text x="160" y="222" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">Length l, Rod radius r</text>
+
+            <!-- Middle: Hemisphere Electrode -->
+            <text x="455" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Hemisphere Electrode (radius R)</text>
+            <line x1="340" y1="60" x2="570" y2="60" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <path d="M 420 60 A 35 35 0 0 0 490 60 Z" fill="var(--svg-warn)" opacity="0.75"/>
+            <path d="M 395 60 A 60 60 0 0 0 515 60" fill="none" stroke="var(--svg-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M 378 60 A 77 77 0 0 0 532 60" fill="none" stroke="var(--svg-accent)" stroke-width="1.2" opacity="0.6"/>
+            <text x="455" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11">Shell area A = 2πx²</text>
+            <text x="455" y="180" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">Current radiates radially</text>
+
+            <!-- Right: Rx vs x curve -->
+            <text x="730" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Resistance Rₓ vs. Distance x</text>
+            <line x1="620" y1="185" x2="850" y2="185" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <line x1="620" y1="185" x2="620" y2="55" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <line x1="620" y1="78" x2="840" y2="78" stroke="var(--svg-ok)" stroke-dasharray="4 4"/>
+            <text x="612" y="82" text-anchor="end" fill="var(--svg-ok)" font-size="10.5">Rₑ</text>
+            <path d="M 620 185 Q 655 88 835 80" fill="none" stroke="var(--svg-accent)" stroke-width="2.2"/>
+            <line x1="715" y1="78" x2="715" y2="185" stroke="var(--svg-warn)" stroke-dasharray="3 3"/>
+            <text x="668" y="203" text-anchor="middle" fill="var(--svg-warn)" font-size="10">Effective distance</text>
+            <text x="845" y="200" fill="var(--svg-text)" font-size="11">x</text>
+            <text x="608" y="55" fill="var(--svg-text)" font-size="11">Rₓ</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 2.5:</strong> Concentric soil shell geometry for rod and hemispherical electrodes, and saturation of resistance <i>R</i><sub>x</sub> beyond the effective distance.
+          </div>
+        </div>
+
+        <h3>4.1 Derivation 1: Rod-Type Earth Electrode Resistance (Exam Favorite)</h3>
+        <div class="worked-example">
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Surface Area of a Concentric Soil Shell at Radius <i>x</i></div>
+              <div>
+                Model the soil around a rod of length <i>l</i> and radius <i>r</i> as concentric shells of thickness <i>dx</i>. Each shell consists of a cylindrical side wall (area = 2π<i>lx</i>) plus a hemispherical bottom cap (area = 2π<i>x</i><sup>2</sup>):
+                <div class="formula-box">
+                  <span><i>A</i>(<i>x</i>) = 2π<i>lx</i> + 2π<i>x</i><sup>2</sup> = 2π<i>x</i>(<i>l</i> + <i>x</i>)</span>
+                </div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Elemental Resistance <i>dR</i> of Thickness <i>dx</i></div>
+              <div class="formula-box">
+                <span><i>dR</i> =</span>
+                <span class="frac"><span class="num"><i>ρ</i> · <i>dx</i></span><span class="den">2π<i>x</i>(<i>l</i> + <i>x</i>)</span></span>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 3 — Integrate from <i>x</i> = <i>r</i> to <i>x</i> = ∞ Using Partial Fractions</div>
+              <div>
+                Split <span class="frac"><span class="num">1</span><span class="den"><i>x</i>(<i>l</i> + <i>x</i>)</span></span> = <span class="frac"><span class="num">1</span><span class="den"><i>l</i></span></span> ( <span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span> − <span class="frac"><span class="num">1</span><span class="den"><i>x</i> + <i>l</i></span></span> ):
+                <div class="formula-box">
+                  <span><i>R</i><sub>e</sub> = ∫<sub>r</sub><sup>∞</sup> <i>dR</i> =</span>
+                  <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span>
+                  <span>∫<sub>r</sub><sup>∞</sup> (</span>
+                  <span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>
+                  <span>−</span>
+                  <span class="frac"><span class="num">1</span><span class="den"><i>x</i> + <i>l</i></span></span>
+                  <span>) <i>dx</i> =</span>
+                  <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span>
+                  <span>[ ln |</span>
+                  <span class="frac"><span class="num"><i>x</i></span><span class="den"><i>x</i> + <i>l</i></span></span>
+                  <span>| ]<sub>r</sub><sup>∞</sup></span>
+                </div>
+                As <i>x</i> → ∞, <span class="frac"><span class="num"><i>x</i></span><span class="den"><i>x</i> + <i>l</i></span></span> → 1 and ln(1) = 0. Evaluating the lower limit gives:
+                <div class="formula-box">
+                  <span><i>R</i><sub>e</sub> = −</span>
+                  <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span>
+                  <span>ln (</span>
+                  <span class="frac"><span class="num"><i>r</i></span><span class="den"><i>r</i> + <i>l</i></span></span>
+                  <span>) =</span>
+                  <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span>
+                  <span>ln (</span>
+                  <span class="frac"><span class="num"><i>r</i> + <i>l</i></span><span class="den"><i>r</i></span></span>
+                  <span>)</span>
+                </div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 4 — Thin-Rod Approximation (<i>r</i> ≪ <i>l</i> ⇒ <i>r</i> + <i>l</i> ≈ <i>l</i>)</div>
+              <div class="formula-box">
+                <span><i>R</i><sub>e</sub> =</span>
+                <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span>
+                <span>ln (</span>
+                <span class="frac"><span class="num"><i>l</i></span><span class="den"><i>r</i></span></span>
+                <span>)</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <h3>4.2 Derivation 2: Hemispherical Earth Electrode Resistance</h3>
+        <div class="worked-example">
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Elemental Hemispherical Shell of Radius <i>x</i></div>
+              <div>
+                The surface area of a hemisphere of radius <i>x</i> is <i>A</i>(<i>x</i>) = 2π<i>x</i><sup>2</sup>. Thus, for a shell of thickness <i>dx</i>:
+                <div class="formula-box">
+                  <span><i>dR</i> =</span>
+                  <span class="frac"><span class="num"><i>ρ</i> · <i>dx</i></span><span class="den">2π<i>x</i><sup>2</sup></span></span>
+                </div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Integrate from Electrode Radius <i>R</i> to ∞ (and to finite <i>x</i>)</div>
+              <div class="formula-box">
+                <span><i>R</i><sub>e</sub> = ∫<sub>R</sub><sup>∞</sup></span>
+                <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>x</i><sup>2</sup></span></span>
+                <span><i>dx</i> =</span>
+                <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π</span></span>
+                <span>[ −</span>
+                <span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>
+                <span>]<sub>R</sub><sup>∞</sup> =</span>
+                <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>R</i></span></span>
+                <span class="formula-sep">and at finite distance <i>x</i>:</span>
+                <span><i>R</i><sub>x</sub> =</span>
+                <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π</span></span>
+                <span>(</span>
+                <span class="frac"><span class="num">1</span><span class="den"><i>R</i></span></span>
+                <span>−</span>
+                <span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>
+                <span>)</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <h3>4.3 How to Reduce Earth Electrode Resistance (<i>R</i><sub>e</sub>)</h3>
+        <ul>
+          <li><strong>Lengthen the earth electrode</strong> (drive deeper into moister, lower-resistivity soil layers).</li>
+          <li><strong>Connect multiple rods in parallel</strong> (spaced beyond their effective resistance areas).</li>
+          <li><strong>Treat or replace the soil</strong> within the effective distance using chemicals (<strong>charcoal, salt</strong>) or bentonite/backfill.</li>
+          <li><strong>Use concrete-encased electrodes</strong> (Ufer ground).</li>
+        </ul>
+      </section>
+
+      <!-- Section 5 -->
+      <section id="sec-5" class="content-section">
+        <h2>5. Measuring Soil Resistivity (Wenner) &amp; Earth Resistance (Megger)</h2>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wenner 4-Pole Soil Resistivity and Fall-of-Potential Earth Resistance Test">
+            <rect width="880" height="260" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: Wenner 4-pole -->
+            <text x="215" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">1. Wenner 4-Pole Soil Resistivity Test</text>
+            <rect x="115" y="45" width="200" height="44" rx="6" fill="var(--svg-surface)" stroke="var(--svg-accent)"/>
+            <text x="215" y="65" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="700">4-Pole Earth Megger</text>
+            <text x="215" y="81" text-anchor="middle" fill="var(--svg-accent)" font-size="10.5">C₁      P₁      P₂      C₂</text>
+            <!-- Ground line -->
+            <line x1="35" y1="150" x2="395" y2="150" stroke="var(--svg-stroke)" stroke-width="2"/>
+            <!-- 4 Spikes -->
+            <line x1="75" y1="138" x2="75" y2="178" stroke="var(--svg-warn)" stroke-width="3"/>
+            <line x1="168" y1="138" x2="168" y2="178" stroke="var(--svg-ok)" stroke-width="3"/>
+            <line x1="262" y1="138" x2="262" y2="178" stroke="var(--svg-ok)" stroke-width="3"/>
+            <line x1="355" y1="138" x2="355" y2="178" stroke="var(--svg-warn)" stroke-width="3"/>
+            <!-- Wires -->
+            <path d="M 145 89 L 145 110 L 75 110 L 75 138" fill="none" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <path d="M 192 89 L 192 122 L 168 122 L 168 138" fill="none" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <path d="M 238 89 L 238 122 L 262 122 L 262 138" fill="none" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <path d="M 285 89 L 285 110 L 355 110 L 355 138" fill="none" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <!-- Labels -->
+            <text x="75" y="196" text-anchor="middle" fill="var(--svg-text)" font-size="11">A (C₁)</text>
+            <text x="168" y="196" text-anchor="middle" fill="var(--svg-text)" font-size="11">B (P₁)</text>
+            <text x="262" y="196" text-anchor="middle" fill="var(--svg-text)" font-size="11">C (P₂)</text>
+            <text x="355" y="196" text-anchor="middle" fill="var(--svg-text)" font-size="11">D (C₂)</text>
+            <text x="121" y="216" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">← a →</text>
+            <text x="215" y="216" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">← a →</text>
+            <text x="308" y="216" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">← a →</text>
+            <text x="215" y="240" text-anchor="middle" fill="var(--svg-ok)" font-size="11.5" font-weight="700">ρ = 2π a R   (where R = V / I)</text>
+
+            <!-- Right: Fall of Potential -->
+            <text x="655" y="28" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">2. Fall-of-Potential Method (61.8% Rule)</text>
+            <line x1="485" y1="190" x2="835" y2="190" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <line x1="485" y1="190" x2="485" y2="55" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <path d="M 485 190 Q 545 125 655 125 Q 765 125 820 62" fill="none" stroke="var(--svg-accent)" stroke-width="2.5"/>
+            <line x1="690" y1="125" x2="690" y2="190" stroke="var(--svg-ok)" stroke-dasharray="4 4"/>
+            <text x="690" y="112" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">61.8% of d (Flat Plateau)</text>
+            <text x="485" y="207" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">X (Test)</text>
+            <text x="820" y="207" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">C (Current)</text>
+            <text x="655" y="240" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Verify at 40%, 50%, 60% of distance d and average</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 2.6:</strong> (Left) Wenner 4-pole soil resistivity setup. (Right) Fall-of-potential curve showing the 61.8% plateau outside overlapping resistance zones.
+          </div>
+        </div>
+
+        <h3>5.1 Wenner 4-Pole Formula Proof</h3>
+        <p>
+          Current +<i>I</i> enters at outer spike <i>A</i> and −<i>I</i> leaves at outer spike <i>D</i>. Using the finite-distance hemispherical potential formula <i>R</i><sub>x</sub> = <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π</span></span>(<span class="frac"><span class="num">1</span><span class="den"><i>r</i></span></span> − <span class="frac"><span class="num">1</span><span class="den"><i>x</i></span></span>) with equal spacing <i>a</i> (so <i>AB</i> = <i>CD</i> = <i>a</i> and <i>AC</i> = <i>BD</i> = 2<i>a</i>):
+        </p>
+        <div class="formula-box">
+          <span><i>V</i><sub>B</sub> =</span>
+          <span class="frac"><span class="num"><i>Iρ</i></span><span class="den">2π</span></span>
+          <span>(</span>
+          <span class="frac"><span class="num">1</span><span class="den"><i>a</i></span></span>
+          <span>−</span>
+          <span class="frac"><span class="num">1</span><span class="den">2<i>a</i></span></span>
+          <span>) ,</span>
+          <span class="formula-sep"></span>
+          <span><i>V</i><sub>C</sub> =</span>
+          <span class="frac"><span class="num"><i>Iρ</i></span><span class="den">2π</span></span>
+          <span>(</span>
+          <span class="frac"><span class="num">1</span><span class="den">2<i>a</i></span></span>
+          <span>−</span>
+          <span class="frac"><span class="num">1</span><span class="den"><i>a</i></span></span>
+          <span>)</span>
+          <span class="formula-sep">⇒</span>
+          <span><i>V</i> = |<i>V</i><sub>B</sub> − <i>V</i><sub>C</sub>| =</span>
+          <span class="frac"><span class="num"><i>Iρ</i></span><span class="den">2π<i>a</i></span></span>
+          <span class="formula-sep">⇒</span>
+          <span><strong><i>ρ</i> = 2π<i>a</i><i>R</i></strong></span>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why Earth Meggers Inject AC &amp; Why 61.8% Works</div>
+          <p>
+            Earth testers inject <strong>AC</strong> (not DC) so soil moisture does not undergo electrolysis/polarization and stray DC earth currents are rejected. The <strong>61.8% flat plateau</strong> occurs where the potential probe <i>P</i> sits completely outside the overlapping hemispherical resistance zones of both the test electrode <i>X</i> and the outer current spike <i>C</i>.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Diameter vs. Radius &amp; 4-Pole Lead Shorting</div>
+          <p>
+            Always check whether the exam gives <strong>diameter</strong> (e.g., <i>d</i> = 20 mm ⇒ <i>r</i> = 10 mm = 0.01 m) or <strong>radius</strong>, and convert mm to metres before computing ln(<i>l</i>/<i>r</i>). In 4-pole earth resistance testing, shorting <i>C</i><sub>1</sub> and <i>P</i><sub>1</sub> at the electrode cancels out test-lead resistance.
+          </p>
+        </div>
+
+        <h3>5.2 Measuring Earth Resistance: 3-Pole vs. 4-Pole Megger</h3>
+        <ul>
+          <li><strong>3-Pole Earth Megger:</strong> Terminals <i>C</i><sub>1</sub> (Green) → Earth Electrode under test; <i>P</i> (Yellow) → Potential probe; <i>C</i><sub>2</sub> (Red) → Current probe placed far away (outside resistance zones). Take readings with <i>P</i> at <strong>50%, 40%, and 60%</strong> of distance <i>C</i><sub>1</sub>–<i>C</i><sub>2</sub> (or at <strong>61.8%</strong>) and average them.</li>
+          <li><strong>4-Pole Earth Megger:</strong> Short terminals <strong><i>C</i><sub>1</sub> and <i>P</i><sub>1</sub> together</strong> at the earth electrode under test (which eliminates test-lead resistance), connect <i>P</i><sub>2</sub> to the middle potential spike, and connect <i>C</i><sub>2</sub> to the outer current spike. The meter injects AC current between <i>C</i><sub>1</sub>–<i>C</i><sub>2</sub>, measures voltage between <i>P</i><sub>1</sub>–<i>P</i><sub>2</sub>, and displays <i>R</i><sub>e</sub> = <span class="frac"><span class="num"><i>V</i></span><span class="den"><i>I</i></span></span>.</li>
+        </ul>
+      </section>
+
+      <!-- Section 6 -->
+      <section id="sec-6" class="content-section">
+        <h2>6. Step-by-Step Worked Examples</h2>
+
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 2.1 — Series Earth Rods &amp; Diminishing Returns (Lecture Problem)</h3>
+            <span class="example-badge">CALCULATION</span>
+          </div>
+          <p>
+            Soil resistivity is <strong><i>ρ</i> = 80 Ωm</strong>. Market earth rods have radius <strong><i>r</i> = 16 mm</strong> and length <strong>1.2 m</strong>, and can be coupled in series to increase total length <i>l</i> = 1.2<i>n</i>. How many rods in series are needed to achieve <strong><i>R</i><sub>e</sub> ≤ 10 Ω</strong>?
+          </p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Convert Radius to Metres &amp; Write Formula</div>
+              <div>
+                <i>r</i> = 16 mm = 0.016 m, <i>l</i> = 1.2<i>n</i> m. Using the rod electrode formula:
+                <div class="formula-box">
+                  <span><i>R</i><sub>e</sub> =</span>
+                  <span class="frac"><span class="num">80</span><span class="den">2π<i>l</i></span></span>
+                  <span>ln (</span>
+                  <span class="frac"><span class="num"><i>l</i></span><span class="den">0.016</span></span>
+                  <span>) ≤ 10 Ω</span>
+                </div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Evaluate Iteratively for <i>n</i> = 1 to 7 Rods</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rods (<i>n</i>)</th>
+                      <th>1</th>
+                      <th>2</th>
+                      <th>3</th>
+                      <th>4</th>
+                      <th>5</th>
+                      <th>6</th>
+                      <th>7</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="nowrap"><strong>Length <i>l</i> (m)</strong></td>
+                      <td class="nowrap">1.2 m</td>
+                      <td class="nowrap">2.4 m</td>
+                      <td class="nowrap">3.6 m</td>
+                      <td class="nowrap">4.8 m</td>
+                      <td class="nowrap">6.0 m</td>
+                      <td class="nowrap">7.2 m</td>
+                      <td class="nowrap">8.4 m</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><strong><i>R</i><sub>e</sub> (Ω)</strong></td>
+                      <td class="nowrap">45.81 Ω</td>
+                      <td class="nowrap">26.58 Ω</td>
+                      <td class="nowrap">19.16 Ω</td>
+                      <td class="nowrap">15.13 Ω</td>
+                      <td class="nowrap">12.58 Ω</td>
+                      <td class="nowrap">10.80 Ω</td>
+                      <td class="nowrap"><strong>9.49 Ω</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+          </ol>
+          <div class="final-answer">
+            Answer: <strong>7 earth rods</strong> (total length 8.4 m) are required to bring <i>R</i><sub>e</sub> = 9.49 Ω ≤ 10 Ω. Notice the diminishing returns: going from 1→2 rods drops resistance by 19.23 Ω, whereas 6→7 drops it by only 1.31 Ω!
+          </div>
+        </div>
+
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 2.2 — Soil Resistivity via Wenner Test (Lecture Problem)</h3>
+            <span class="example-badge">CALCULATION</span>
+          </div>
+          <p>Four equally spaced electrodes are driven in a straight line with spacing <strong><i>a</i> = 4 m</strong>. The instrument reads <strong><i>R</i> = 10 Ω</strong>. Calculate soil resistivity <i>ρ</i>.</p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Apply Wenner Formula</div>
+              <div class="formula-box">
+                <span><i>ρ</i> = 2π<i>aR</i> = 2 × π × 4 × 10 = 80π = <strong>251.33 Ωm</strong></span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 7: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">7. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <!-- Feb 2024 Q1(b) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2024</span>
+            <span class="pp-pill">Q1(b)(i–iii)</span>
+            <span class="pp-pill">7 Marks</span>
+          </div>
+          <p><strong>Question:</strong> (i) Briefly explain the importance of an earthing system (2m). (ii) Differentiate "Neutral Earthing" and "Equipment Earthing" (2m). (iii) Draw the block diagram of the earthing system used in Sri Lanka and state what protective device detects fault current in it (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i) Importance:</strong> Provides a 0 V reference point and a direct, low-impedance path to divert fault/leakage current to earth so protective devices operate quickly, keeping touch voltage below 50 V AC and preventing electric shock or equipment damage.</p>
+              <p><strong>(ii) Difference:</strong> <em>Neutral Earthing</em> earths the current-carrying neutral star point of the supply transformer/source to stabilize system voltage. <em>Equipment Earthing</em> earths non-current-carrying exposed metallic parts of the installation to prevent dangerous touch voltages during insulation faults.</p>
+              <p><strong>(iii) Sri Lanka System:</strong> <strong>TT Earthing System</strong> (draw Figure 2.2: solidly earthed transformer neutral + separate local earth electrode at installation). Because loop impedance through soil is high and fault current is low, an <strong>RCD / RCCB</strong> is compulsory to detect the residual fault current.</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2024 Q1(c) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2024</span>
+            <span class="pp-pill">Q1(c)</span>
+            <span class="pp-pill">4 Marks</span>
+          </div>
+          <p><strong>Question:</strong> Derive an expression for earth electrode resistance of a rod type earth electrode. Calculate the electrode resistance for a grounding electrode with length 1.2 m and radius 15 mm, given soil resistivity is 80 Ωm.</p>
+          <details class="solution-box">
+            <summary>Show Model Answer &amp; Step-by-Step Calculation</summary>
+            <div class="solution-body">
+              <p>Include the 4-step integration derivation from Section 4.1 to obtain <i>R</i><sub>e</sub> = <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span> ln(<span class="frac"><span class="num"><i>l</i></span><span class="den"><i>r</i></span></span>).</p>
+              <p><strong>Given:</strong> <i>ρ</i> = 80 Ωm, <i>l</i> = 1.2 m, <i>r</i> = 15 mm = 0.015 m.</p>
+              <div class="formula-box">
+                <span><i>R</i><sub>e</sub> =</span>
+                <span class="frac"><span class="num">80</span><span class="den">2π × 1.2</span></span>
+                <span>ln (</span>
+                <span class="frac"><span class="num">1.2</span><span class="den">0.015</span></span>
+                <span>) = 10.6103 × ln(80) = 10.6103 × 4.3820 = <strong>46.49 Ω</strong></span>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2024 Q1(d) & (e) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2024</span>
+            <span class="pp-pill">Q1(d) &amp; Q1(e)</span>
+            <span class="pp-pill">5 Marks</span>
+          </div>
+          <p><strong>Question:</strong> (d) In a geotechnical survey, an earth megger measures soil resistivity with four electrodes spaced 2 m apart and a measured resistance of 20 Ω. Calculate the resistivity (2m). (e) Briefly explain how a 4-pole earth megger is used to measure earth resistance (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(d)</strong> Given <i>a</i> = 2 m, <i>R</i> = 20 Ω:</p>
+              <div class="formula-box">
+                <span><i>ρ</i> = 2π<i>aR</i> = 2 × π × 2 × 20 = 80π = <strong>251.33 Ωm</strong></span>
+              </div>
+              <p><strong>(e)</strong> Short terminals <i>C</i><sub>1</sub> and <i>P</i><sub>1</sub> together and connect to the earth electrode under test. Drive auxiliary spikes <i>P</i><sub>2</sub> (potential) and <i>C</i><sub>2</sub> (current) in a straight line (with <i>C</i><sub>2</sub> far outside the resistance zone and <i>P</i><sub>2</sub> at ~61.8% or averaged at 40%, 50%, 60%). The megger injects AC current through <i>C</i><sub>1</sub>–<i>C</i><sub>2</sub>, measures voltage across <i>P</i><sub>1</sub>–<i>P</i><sub>2</sub>, and displays <i>R</i><sub>e</sub> = <span class="frac"><span class="num"><i>V</i></span><span class="den"><i>I</i></span></span>.</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q1(d)-(f) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2025</span>
+            <span class="pp-pill">Q1(d), (e), (f)</span>
+            <span class="pp-pill">10 Marks</span>
+          </div>
+          <p><strong>Question:</strong> (d) Importance of an earthing system (2m). (e) State and sketch three variations of "TN" earthing systems (6m). (f) Briefly explain how you can use a 3-pole earth megger to measure soil resistivity / earth resistance (2m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(d)</strong> Same as Feb 2024 Q1(b)(i).</p>
+              <p><strong>(e)</strong> State and sketch <strong>TN-C</strong> (combined PEN throughout), <strong>TN-S</strong> (separate N and PE throughout), and <strong>TN-C-S</strong> (combined PEN in supply, separated into N and PE at consumer intake) as shown in Figure 2.3.</p>
+              <p><strong>(f)</strong> Connect terminal <i>C</i><sub>1</sub> (G) to the electrode under test, <i>P</i> (Y) to the middle potential spike, and <i>C</i><sub>2</sub> (R) to the outer current spike. Take readings at 50%, 40%, and 60% of the distance to <i>C</i><sub>2</sub> and average them. <em>(Note: Standard soil resistivity uses the 4-pole Wenner method; a 3-pole megger directly measures electrode resistance <i>R</i><sub>e</sub>, from which <i>ρ</i> can be estimated via the electrode formula.)</em></p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q1(g) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Feb 2025</span>
+            <span class="pp-pill">Q1(g)</span>
+            <span class="pp-pill">4 Marks</span>
+          </div>
+          <p><strong>Question:</strong> Soil resistivity is 90 Ωm. What would be the expected earth resistance of a 2.4 m long pipe of diameter 20 mm? (Derive the equations required.)</p>
+          <details class="solution-box">
+            <summary>Show Model Answer &amp; Step-by-Step Calculation</summary>
+            <div class="solution-body">
+              <p>Derive <i>R</i><sub>e</sub> = <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span> ln(<span class="frac"><span class="num"><i>l</i></span><span class="den"><i>r</i></span></span>).</p>
+              <p><strong>Watch the trap — Diameter vs. Radius!</strong> Diameter <i>d</i> = 20 mm ⇒ radius <i>r</i> = <span class="frac"><span class="num">20 mm</span><span class="den">2</span></span> = 10 mm = <strong>0.01 m</strong>, <i>l</i> = 2.4 m, <i>ρ</i> = 90 Ωm.</p>
+              <div class="formula-box">
+                <span><i>R</i><sub>e</sub> =</span>
+                <span class="frac"><span class="num">90</span><span class="den">2π × 2.4</span></span>
+                <span>ln (</span>
+                <span class="frac"><span class="num">2.4</span><span class="den">0.01</span></span>
+                <span>) = 5.9683 × ln(240) = 5.9683 × 5.4806 = <strong>32.71 Ω</strong></span>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q1(b) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Mar 2026</span>
+            <span class="pp-pill">Q1(b)(i–ii)</span>
+            <span class="pp-pill">7 Marks</span>
+          </div>
+          <p><strong>Question:</strong> (i) Briefly describe the difference between the TN earthing system variants with block diagrams (4m). (ii) Compare the advantages and disadvantages of the TN-C system and the TN-S system (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> Distinguish TN-C (PEN), TN-S (separate N &amp; PE), and TN-C-S (PEN in supply, separate N &amp; PE in installation) with block diagrams (Figure 2.3).</p>
+              <p><strong>(ii) TN-C vs TN-S:</strong></p>
+              <ul>
+                <li><strong>TN-C:</strong> <em>Advantage:</em> Lower cable/installation cost (one combined PEN wire). <em>Disadvantage:</em> Cannot use RCDs for earth fault detection; broken PEN energizes all exposed metalwork.</li>
+                <li><strong>TN-S:</strong> <em>Advantage:</em> Highest safety, clean RCD/RCCB earth-fault detection, separate PE never carries load current. <em>Disadvantage:</em> Higher cost due to separate PE conductor throughout.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q1(c) -->
+        <article class="past-paper-card">
+          <div class="pp-meta">
+            <span class="pp-pill">Mar 2026</span>
+            <span class="pp-pill">Q1(c)(i–ii)</span>
+            <span class="pp-pill">7 Marks</span>
+          </div>
+          <p><strong>Question:</strong> (i) Derive the expression for the earth electrode resistance of a hemispherical earth electrode (4m). (ii) A hemispherical earth electrode of radius 0.5 m is buried in soil having a resistivity of 80 Ωm. Calculate the earth electrode resistance (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer &amp; Step-by-Step Calculation</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> Include the 2-step derivation from Section 4.2 to get <i>R</i><sub>e</sub> = <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>R</i></span></span>.</p>
+              <p><strong>(ii)</strong> Given <i>R</i> = 0.5 m, <i>ρ</i> = 80 Ωm:</p>
+              <div class="formula-box">
+                <span><i>R</i><sub>e</sub> =</span>
+                <span class="frac"><span class="num">80</span><span class="den">2π × 0.5</span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">80</span><span class="den">π</span></span>
+                <span>= <strong>25.46 Ω</strong></span>
+              </div>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 8: Quiz & Cheat Sheet -->
+      <section id="sec-8" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">8. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 5 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Sri Lanka uses TT (solidly earthed source + separate local installation earth), where high soil loop impedance requires an RCD/RCCB.">
+          <div class="quiz-question">1. Which earthing system is standard for consumer installations in Sri Lanka, and why is an RCD compulsory?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) TN-C, because PEN carries fault current</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) TT, because high soil loop impedance limits fault current below MCB trip levels</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) IT, because source neutral is isolated</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="In TN-C, L and PEN carry equal and opposite currents even during an earth fault, so an RCD sees zero net imbalance.">
+          <div class="quiz-question">2. Why can an RCD NOT detect an earth fault in a pure TN-C system?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) Fault current is too small</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) Loop impedance is too high</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) Live and PEN conductors carry the same current under an earth fault</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="In the Fall-of-Potential method, the true earth resistance lies on the flat plateau around 61.8% (62%) of the distance to the outer current probe.">
+          <div class="quiz-question">3. In the Fall-of-Potential test, at what percentage of the distance to the current probe C does the flat resistance plateau occur?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) 61.8% (approx. 62%)</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) 25%</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) 90%</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="The Wenner 4-pole soil resistivity formula is ρ = 2πaR.">
+          <div class="quiz-question">4. In a 4-pole Wenner soil resistivity test with equal spike spacing <i>a</i> and meter reading <i>R</i>, what is <i>ρ</i>?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) πaR</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) 2πaR</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) 4πaR</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Most of Re comes from the soil shells immediately surrounding the electrode because their surface area is smallest.">
+          <div class="quiz-question">5. Which component dominates the total resistance <i>R</i><sub>e</sub> of an earth electrode?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q5" value="A"> A) Resistance of the surrounding soil shells</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="B"> B) Resistance of the copper/iron rod itself</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="C"> C) Resistance of the terminal bolt</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Formula Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>Electrode Resistance Formulas</h4>
+            <div class="formula-box">
+              <span>Rod: <i>R</i><sub>e</sub> =</span>
+              <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>l</i></span></span>
+              <span>ln (</span>
+              <span class="frac"><span class="num"><i>l</i></span><span class="den"><i>r</i></span></span>
+              <span>)</span>
+            </div>
+            <div class="formula-box">
+              <span>Hemisphere: <i>R</i><sub>e</sub> =</span>
+              <span class="frac"><span class="num"><i>ρ</i></span><span class="den">2π<i>R</i></span></span>
+            </div>
+          </div>
+          <div class="cheat-card">
+            <h4>Measurements &amp; Shock</h4>
+            <div class="formula-box">
+              <span>Wenner Soil: <i>ρ</i> = 2π<i>aR</i></span>
+            </div>
+            <div class="formula-box">
+              <span>Touch Voltage: <i>V</i> =</span>
+              <span class="frac"><span class="num"><i>R</i><sub>a</sub></span><span class="den"><i>R</i><sub>a</sub> + <i>Z</i><sub>s</sub></span></span>
+              <span><i>U</i><sub>0</sub> &lt; 50 V</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch01-wiring-regulations.html">← Previous: Chapter 1 — Wiring Regulations</a>
+        <a class="btn btn-primary" href="ch03-safety-and-shock-protection.html">Next: Chapter 3 — Safety &amp; Shock Protection →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

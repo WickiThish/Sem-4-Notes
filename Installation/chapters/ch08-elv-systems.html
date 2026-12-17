@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 8: Extra Low Voltage (ELV) Systems — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 08 · Extra Low Voltage (ELV) Systems</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. ELV Definition &amp; Subsystems</a>
+        <a href="#sec-2">2. PABX Telephone Systems</a>
+        <a href="#sec-3">3. CCTV Surveillance Systems</a>
+        <a href="#sec-4">4. Public Address (PA) &amp; Data/ACS</a>
+        <a href="#sec-5">5. Fire Alarm &amp; BS 5839 Spacing</a>
+        <a href="#past-papers">6. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-7">7. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 08 · ELV SYSTEMS</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch08" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Extra Low Voltage (ELV) Building Systems</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Design and specify auxiliary building systems operating below 50 V rms AC / 120 V DC:
+          PABX (Hosted vs. On-Site), CCTV (Analog DVR vs. IP NVR), Public Address (100 V line), Data/Access Control, and Fire Alarm systems (BS 5839 smoke detector spacing).
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 7:</strong> Design an ELV system according to the given conditions.</li>
+            <li>Compare Hosted vs. On-Site PBX, Analog vs. IP CCTV, and calculate smoke detector spacing for open rooms &amp; corridors.</li>
+            <li><strong>Source Material:</strong> <code>Lec 7_ELV Systems.pdf</code> · <strong>Past Papers:</strong> Feb 24 Q5(b), Feb 25 Q5(a–g), Mar 26 Q5(b).</li>
+          </ul>
+        </div>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. Definition &amp; Scope of ELV Systems</h2>
+        <p>
+          An <strong>Extra Low Voltage (ELV) system</strong> is an electrical system operating at a voltage <strong>less than 50 V rms AC</strong> or <strong>120 V DC</strong>. In buildings, ELV covers all communication, security, and life-safety systems that require electricity but are <strong>not</strong> part of the main LV power distribution.
+        </p>
+        <p><strong>Six Main ELV Subsystems:</strong> (1) PABX, (2) CCTV, (3) Public Address (PAS/PAGA), (4) Data Networks (LAN/WLAN/WAN), (5) Access Control (ACS), and (6) Fire Alarm Systems.</p>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. PABX (Private Automatic Branch Exchange)</h2>
+        <p>A PABX acts as an internal switchboard connecting internal extensions (3- or 4-digit numbers) to shared external PSTN/VoIP trunks, supporting auto-attendant, call recording, conferencing, and voicemail.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Parameter</th><th>Hosted (Cloud) PBX</th><th>On-Site PBX</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Hardware &amp; Space</strong></td><td>Only internet router &amp; VoIP phones/apps; no server room needed.</td><td>Physical PBX box, dedicated server space, landline wiring.</td></tr>
+              <tr><td class="nowrap"><strong>Upfront Cost</strong></td><td>Free or very low.</td><td>High (~$1,000/user + hardware).</td></tr>
+              <tr><td class="nowrap"><strong>Maintenance</strong></td><td>Handled by cloud provider (99.99% uptime).</td><td>Requires on-call IT/telecom specialist; offline during maintenance.</td></tr>
+              <tr><td class="nowrap"><strong>Scalability &amp; Remote</strong></td><td>Instant scaling in clicks; full remote/mobile support; CRM integration.</td><td>Requires new physical wiring/cards; no native remote support.</td></tr>
+              <tr><td class="nowrap"><strong>Dependency</strong></td><td>Requires reliable broadband internet.</td><td>Works without internet (analog POTS stays live on backup power).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. CCTV Surveillance Systems</h2>
+        <ul>
+          <li><strong>Main Camera Types:</strong> <strong>Bullet</strong> (long cylindrical, directional fixed view, weatherproof), <strong>Dome</strong> (wide angle, vandal-resistant, hides lens direction, 24/7 IR), <strong>PTZ</strong> (360° pan, 180° tilt, optical zoom for large areas).</li>
+          <li><strong>Selection Criteria:</strong> Image clarity/resolution, Field of View (FOV), indoor vs. outdoor rating (<strong>IP66 / IP67</strong>), night vision, and scalability.</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Parameter</th><th>Analog CCTV (DVR)</th><th>IP CCTV (NVR)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Signal &amp; Recorder</strong></td><td>Analog video → <strong>DVR</strong> (Digital Video Recorder)</td><td>Digital IP stream → <strong>NVR</strong> (Network Video Recorder)</td></tr>
+              <tr><td class="nowrap"><strong>Cabling &amp; Power</strong></td><td>RG59 Coaxial (BNC) + separate DC power cable</td><td>Cat5e/Cat6 Ethernet (RJ45) with <strong>PoE</strong> (single cable!)</td></tr>
+              <tr><td class="nowrap"><strong>Max Cable Distance</strong></td><td class="nowrap">50 m</td><td class="nowrap">250 m (Extended PoE / switches; 100 m std IEEE 802.3)</td></tr>
+              <tr><td class="nowrap"><strong>Resolution &amp; Smarts</strong></td><td>Up to 8 MP (4K); minimal analytics</td><td>Up to 30 MP+; built-in AI/motion analytics &amp; remote access</td></tr>
+              <tr><td class="nowrap"><strong>Scalability &amp; Cost</strong></td><td>Fixed DVR channels; lower upfront cost</td><td>Highly scalable over LAN; higher upfront cost</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Public Address (PA), Data Networks &amp; Access Control</h2>
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Public Address System Block Diagram">
+            <rect width="880" height="140" rx="8" fill="var(--svg-bg)"/>
+            <defs>
+              <marker id="arr8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
+              </marker>
+            </defs>
+            <rect x="20" y="30" width="145" height="75" rx="6" fill="var(--svg-surface)" stroke="var(--svg-accent)"/>
+            <text x="92" y="62" text-anchor="middle" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Microphones</text>
+            <text x="92" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Sound → Electrical</text>
+
+            <line x1="165" y1="67" x2="198" y2="67" stroke="var(--svg-accent)" stroke-width="1.8" marker-end="url(#arr8)"/>
+
+            <rect x="200" y="30" width="145" height="75" rx="6" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="272" y="62" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="700">Mixer &amp; Preamp</text>
+            <text x="272" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Combines &amp; cleans</text>
+
+            <line x1="345" y1="67" x2="378" y2="67" stroke="var(--svg-accent)" stroke-width="1.8" marker-end="url(#arr8)"/>
+
+            <rect x="380" y="30" width="165" height="75" rx="6" fill="var(--svg-surface)" stroke="var(--svg-warn)"/>
+            <text x="462" y="62" text-anchor="middle" fill="var(--svg-warn)" font-size="11.5" font-weight="700">Power Amplifier</text>
+            <text x="462" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="10">100 V / 70 V Step-Up</text>
+
+            <line x1="545" y1="67" x2="578" y2="67" stroke="var(--svg-accent)" stroke-width="1.8" marker-end="url(#arr8)"/>
+
+            <rect x="580" y="30" width="280" height="75" rx="6" fill="var(--svg-surface)" stroke="var(--svg-ok)"/>
+            <text x="720" y="60" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">Line Xfmrs (5–15 W taps) → Speakers</text>
+            <text x="720" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Woofer · Subwoofer · Squawker · Tweeter</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 8.1:</strong> Public Address (PA) system signal chain with 100 V / 70 V constant-voltage bus and step-down speaker transformers.
+          </div>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why PA Systems Use a 100 V / 70 V Constant-Voltage Line</div>
+          <p>
+            Running low-impedance (4 Ω / 8 Ω) speakers over long building corridors causes severe <i>I</i><sup>2</sup><i>R</i> cable losses and tricky series-parallel impedance matching. Stepping the amplifier output up to <strong>100 V (or 70 V)</strong> keeps current low and lets you wire dozens of speakers in parallel using step-down transformers with wattage taps (5 W, 10 W, 15 W).
+          </p>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If Internet Fails on a Hosted PBX vs. On-Site PBX?</div>
+          <p>
+            A <strong>Cloud-Hosted PBX</strong> loses external calling if broadband drops (unless backed by 4G/LTE failover), whereas an <strong>On-Site Analog PBX</strong> keeps internal extensions and PSTN lines running on local UPS power even without internet.
+          </p>
+        </div>
+
+        <ul>
+          <li><strong>Data Networks:</strong> <strong>LAN</strong> (building-scale Ethernet, high speed, low delay/cost), <strong>WLAN</strong> (wireless Access Points), <strong>WAN</strong> (interconnected LANs across cities/regions).</li>
+          <li><strong>Access Control System (ACS):</strong> Secures, monitors, and logs personnel entry using RFID cards or biometrics (fingerprints), networked over the building LAN.</li>
+        </ul>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5: Fire Alarm -->
+      <section id="sec-5" class="content-section">
+        <h2>5. Fire Alarm Systems &amp; BS 5839 Detector Spacing</h2>
+        <p>
+          Input devices (<strong>Smoke detectors</strong> [ionization, optical/light-scattering, beam], <strong>Heat detectors</strong> [fixed-temp, rate-of-rise], <strong>Manual call points</strong>) feed the <strong>Fire Alarm Control Panel (FACP)</strong>, which triggers bells/sounders, flashing strobes, elevator recall, and HVAC/electrical shutdown.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>BS 5839 Parameter</th><th>Specification</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Max Coverage Radius</strong></td><td>Smoke detector: <strong>7.5 m</strong> · Heat detector: <strong>5.3 m</strong></td></tr>
+              <tr><td class="nowrap"><strong>Open Room Grid (Smoke)</strong></td><td><strong>10.6 m × 10.6 m</strong> (112 m² actual area); max <strong>5.3 m</strong> from wall, <strong>10.6 m</strong> between detectors</td></tr>
+              <tr><td class="nowrap"><strong>Corridors (≤ 2 m wide)</strong></td><td>Overlap not needed: max <strong>7.5 m</strong> from end wall, max <strong>15 m</strong> between smoke detectors</td></tr>
+              <tr><td class="nowrap"><strong>Ceiling Clearance</strong></td><td>Smoke: <strong>25–600 mm</strong> below ceiling · Heat: <strong>25–150 mm</strong> below ceiling</td></tr>
+              <tr><td class="nowrap"><strong>Obstructions &amp; Vents</strong></td><td><strong>&gt; 1 m</strong> from air vents; <strong>≥ 500 mm</strong> from partitions/deep beams; <strong>≥ 2 × <i>Z</i></strong> from light fittings of depth <i>Z</i></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">6. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2024</span><span class="pp-pill">Q5(b)(i–iv)</span><span class="pp-pill">10 Marks</span></div>
+          <p><strong>Question:</strong> (i) Define ELV and give 3 examples (2m). (ii) Pros and cons of hosted PBX vs. on-site PBX (3m). (iii) Draw PA system block diagram &amp; explain each component (3m). (iv) Factors for optimal spacing between smoke detectors (2m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> ELV operates below <strong>50 V rms AC / 120 V DC</strong>. Examples: CCTV, Fire Alarm, PABX/Telephone, PA, Access Control, LAN.</p>
+              <p><strong>(ii)</strong> See Section 2 table (Hosted = low upfront, 99.99% uptime, scalable, needs internet; On-site = works offline, no monthly VoIP fee, high upfront &amp; maintenance cost).</p>
+              <p><strong>(iii)</strong> Draw Figure 8.1: Microphone (acoustic → electrical), Mixer (combines sources), Amplifier (boosts power for 100 V line), Loudspeakers (electrical → acoustic).</p>
+              <p><strong>(iv)</strong> Detector type (smoke 7.5 m vs. heat 5.3 m radius), ceiling height/beam depth, room geometry (open room 10.6 m grid vs. narrow corridor 15 m), air vents (&gt; 1 m), and walls/partitions (500 mm clearance).</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2025</span><span class="pp-pill">Q5(a–g)</span><span class="pp-pill">15 Marks</span></div>
+          <p><strong>Question:</strong> (a–f) ELV, PA, PBX, CCTV selection &amp; 3 camera types, Access Control (13m). (g) Calculate required number of smoke detectors for a <strong>2 m wide × 60 m long corridor</strong> assuming 7.5 m radius circular coverage (2m).</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p><strong>(g) Corridor Smoke Detectors:</strong> For a narrow corridor (width = 2 m), BS 5839 Cl. 22.3 allows detectors along the centerline up to <strong>2 × 7.5 m = 15 m</strong> apart (and max 7.5 m from each end wall).</p>
+              <div class="formula-box">
+                <span><i>N</i> =</span>
+                <span class="frac"><span class="num">Corridor Length</span><span class="den">Max Spacing (2<i>r</i>)</span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">60 m</span><span class="den">15 m</span></span>
+                <span>= <strong>4 smoke detectors</strong></span>
+              </div>
+              <p>Placed at <strong>7.5 m, 22.5 m, 37.5 m, and 52.5 m</strong> along the 60 m corridor centerline (leaving 7.5 m to each end wall).</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Mar 2026</span><span class="pp-pill">Q5(b)(i–iii)</span><span class="pp-pill">10 Marks</span></div>
+          <p><strong>Question:</strong> Shopping mall CCTV: (i) Identify 4 main components (3m). (ii) Explain differences between Analog and IP CCTV (4m). (iii) Recommend which is better for the shopping mall with 2 reasons (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> Cameras (Bullet/Dome/PTZ), Transmission cabling (RG59/Cat6), Recorder (DVR/NVR + storage), Monitor &amp; Power/PoE supply.</p>
+              <p><strong>(ii)</strong> See Section 3 comparison table (Analog/DVR/RG59/50 m/8 MP vs. IP/NVR/Cat6 PoE/250 m/30 MP+).</p>
+              <p><strong>(iii) Recommendation:</strong> <strong>IP CCTV</strong> is much better for a shopping mall because: (1) it supports long cable runs (250 m) and high camera counts/scalability over existing LAN/PoE, and (2) it delivers higher resolution (up to 30 MP+) with smart analytics (crowd/motion/face tracking) and remote monitoring.</p>
+            </div>
+          </details>
+        </article>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7: Quiz & Cheat Sheet -->
+      <section id="sec-7" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">7. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 4 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="BS 5839 specifies 7.5 m max coverage radius for smoke detectors (5.3 m for heat).">
+          <div class="quiz-question">1. What is the maximum coverage radius of a point smoke detector under BS 5839?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) 5.3 m</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) 7.5 m</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) 15.0 m</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="IP CCTV uses Cat5e/Cat6 Ethernet with PoE and an NVR, reaching up to 250 m.">
+          <div class="quiz-question">2. Which CCTV technology uses an NVR and Power over Ethernet (PoE) cabling?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) Analog CCTV</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) RG59 DVR CCTV</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) IP CCTV</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Detectors must be sited > 1 m away from air conditioning inlets or air vents.">
+          <div class="quiz-question">3. How far from an air-conditioning vent must a smoke detector be mounted?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) &gt; 1 m</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) 100 mm</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) Directly underneath</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="PA systems distribute audio at 100 V or 70 V constant voltage with parallel speaker taps.">
+          <div class="quiz-question">4. What constant-voltage bus levels are standard for distributed PA loudspeaker lines?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) 230 V / 400 V</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) 100 V / 70 V</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) 5 V / 12 V</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>ELV &amp; CCTV</h4>
+            <p style="font-size: 0.88rem; margin: 0;">ELV: <strong>&lt; 50 V AC / 120 V DC</strong> · IP CCTV: NVR + PoE (250 m) · Analog: DVR + RG59 (50 m)</p>
+          </div>
+          <div class="cheat-card">
+            <h4>Fire Alarm Spacing</h4>
+            <p style="font-size: 0.88rem; margin: 0;">Smoke: <i>r</i> = 7.5 m (10.6 × 10.6 m room; 15 m corridor) · Heat: <i>r</i> = 5.3 m</p>
+          </div>
+        </div>
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Open-Room Grid vs. Corridor Smoke Detector Spacing</div>
+          <p>
+            In an <strong>open room</strong>, circular 7.5 m coverage areas must overlap to eliminate blind spots—inscribing a <strong>10.6 m × 10.6 m</strong> square inside each circle (since √(5.3² + 5.3²) = 7.5 m). Example: a 25 m × 18 m office needs ⌈25/10.6⌉ × ⌈18/10.6⌉ = 3 × 2 = <strong>6 smoke detectors</strong>. In a <strong>narrow corridor (≤ 2 m wide)</strong>, full diameter spacing (<strong>15 m</strong>) is allowed along the centerline.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Air Vents &amp; Dead-Air Corners</div>
+          <p>
+            Never mount a smoke detector within <strong>1 m</strong> of an AC air supply vent (airflow blows smoke away from the sensor) or within <strong>500 mm</strong> of walls/partitions/deep beams (dead-air pockets trap smoke below the ceiling).
+          </p>
+        </div>
+
+        <h3>5.1 Fire Classes &amp; Extinguisher Selection Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Extinguisher</th><th>Suitable Fire Classes</th><th>Never Use On</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Water</strong></td><td class="nowrap">Class A (Wood, Paper)</td><td>Live Electrical, Class B/F</td></tr>
+              <tr><td class="nowrap"><strong>Foam</strong></td><td class="nowrap">Class A, Class B (Liquids)</td><td>Live Electrical, Class F</td></tr>
+              <tr><td class="nowrap"><strong>CO₂</strong></td><td class="nowrap">Class B &amp; Electrical Fires</td><td>Class A / D (leaves no cooling)</td></tr>
+              <tr><td class="nowrap"><strong>Dry Powder</strong></td><td class="nowrap">Class A, B, C &amp; Electrical (&lt; 1000 V)</td><td>Enclosed server rooms (residue)</td></tr>
+              <tr><td class="nowrap"><strong>Wet Chemical</strong></td><td class="nowrap">Class A &amp; Class F (Cooking Oils)</td><td>Live Electrical</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch07-lightning-protection.html">← Previous: Chapter 7 — Lightning Protection</a>
+        <a class="btn btn-primary" href="ch09-documentation-testing-certification.html">Next: Chapter 9 — Testing &amp; Certification →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

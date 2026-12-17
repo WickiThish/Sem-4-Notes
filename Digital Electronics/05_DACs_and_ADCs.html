@@ -186,18 +186,18 @@
         <div class="grid-2">
           <div class="mini-card">
             <h4>Weighted-Resistor DAC (Slide 7)</h4>
-            <p style="margin:0;">Uses resistors scaled as <code>R, 2R, 4R, …, 2ⁿ⁻¹R</code>. Simple, <strong>but</strong> for 8+ bits the resistor ratio becomes huge (<code>128:1</code> at 8 bits, <code>2048:1</code> at 12 bits), making precision resistors expensive and sensitive to switch resistance and op-amp bias current (limited to ~8 bits).</p>
+            <p style="margin:0;">Uses binary-weighted resistors (<code>R, 2R, 4R, …, 2ⁿ⁻¹R</code>) feeding an op-amp summing node so total current is <code>I_total = Vref · (D3/R + D2/2R + D1/4R + D0/8R)</code>. Simple, <strong>but</strong> for 8+ bits the resistor ratio becomes huge (<code>128:1</code> at 8 bits, <code>2048:1</code> at 12 bits), making precision resistors expensive and sensitive to transistor switch resistance and op-amp bias current (limited to ~8 bits).</p>
           </div>
           <div class="mini-card">
             <h4>R/2R Ladder DAC (Slide 8)</h4>
-            <p style="margin:0;">Uses <strong>only TWO resistor values (<code>R</code> and <code>2R</code>)</strong> regardless of bit count! Easy to match accurately on silicon, cheap, and effortlessly scales to 12, 16, or 24 bits.</p>
+            <p style="margin:0;">Uses <strong>only TWO resistor values (<code>R</code> and <code>2R</code>)</strong> regardless of bit count! By Thevenin's theorem, looking into every ladder node gives an equivalent resistance of <code>2R || 2R = R</code>, cleanly halving the current/voltage weight at each stage. Easy to match accurately on silicon, cheap, and effortlessly scales to 12, 16, or 24 bits.</p>
           </div>
         </div>
 
-        <!-- INTERACTIVE SVG 1: 4-BIT DAC -->
+        <!-- INTERACTIVE SVG 1: 4-BIT DAC + STAIRCASE -->
         <div class="interactive-box">
           <div class="interactive-header">
-            <span class="interactive-title">Interactive 1: 4-Bit DAC Calculator</span>
+            <span class="interactive-title">Interactive 1: 4-Bit DAC &amp; Live Staircase Transfer Curve</span>
             <div class="btn-group">
               <button class="ctrl-btn" id="dacB3" type="button" onclick="toggleDac(3)">D3 (MSB) = 0</button>
               <button class="ctrl-btn" id="dacB2" type="button" onclick="toggleDac(2)">D2 = 0</button>
@@ -206,7 +206,10 @@
               <label style="font-weight:600;font-size:0.88rem;margin-left:0.5rem;">Full Scale (V): <input id="dacFs" type="number" step="0.5" min="1" max="20" value="15" style="width:58px;padding:0.2rem;" oninput="renderDac()"></label>
             </div>
           </div>
-          <div class="status-strip" id="dacExplain" style="margin-top:0;"></div>
+          <div class="svg-frame">
+            <svg id="dacSvg" viewBox="0 0 580 190" width="580" height="190" role="img" aria-label="4-Bit DAC Staircase Transfer Curve"></svg>
+          </div>
+          <div class="status-strip" id="dacExplain"></div>
         </div>
 
         <div class="callout callout-example">
@@ -231,6 +234,27 @@
       <section class="card" id="adc-arch">
         <h2>3. The 5 Main ADC Architectures (Slides 12–16)</h2>
 
+        <h3>3.1 How Each ADC Works</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>1. Counter (Digital Ramp) ADC (Slide 12)</h4>
+            <p style="margin:0;">An up-counter starts from <code>0</code> on every <code>START</code> pulse and feeds an internal DAC. A comparator compares <code>V_DAC</code> with <code>VA</code>; as soon as <code>V_DAC ≥ VA</code>, the comparator stops the clock and latches the count. Simple, but slow (takes up to <code>2ⁿ − 1</code> cycles), and conflicts arise if a new input is sampled before finishing.</p>
+          </div>
+          <div class="mini-card">
+            <h4>2. Tracking (Up/Down Ramp) ADC (Slide 13)</h4>
+            <p style="margin:0;">Replaces the up-counter with an <strong>up/down counter</strong> so it counts up or down from its <em>previous</em> value instead of resetting to 0. Much faster for slowly changing signals, but its output <strong>oscillates (<code>±1 LSB</code>)</strong> around a fixed DC input.</p>
+          </div>
+          <div class="mini-card">
+            <h4>3. Successive-Approximation (SAR) ADC (Slide 14)</h4>
+            <p style="margin:0;">The most widely used architecture. Uses a <strong>binary search</strong> from MSB to LSB: sets each bit to <code>1</code> one at a time, checks if <code>V_DAC &gt; VA</code> (if so, resets bit to <code>0</code>; otherwise keeps <code>1</code>). Always finishes in a <strong>fixed <code>n</code> clock cycles</strong> regardless of <code>VA</code>, with low power.</p>
+          </div>
+          <div class="mini-card">
+            <h4>4. Parallel (Flash) ADC (Slide 15)</h4>
+            <p style="margin:0;">The <strong>fastest</strong> ADC. Uses a resistor divider ladder and <strong><code>2ⁿ − 1</code> comparators</strong> simultaneously comparing <code>VA</code> against every quantization threshold, feeding a priority encoder. Converts in 1 step, but requires huge hardware, high cost, and considerable power.</p>
+          </div>
+        </div>
+        <p><strong>5. Dual-Slope Integrating ADC (Slide 16):</strong> Integrates the unknown <code>VA</code> for a fixed time <code>T1</code>, then switches to a known <code>−Vref</code> and counts clock pulses for time <code>T2</code> until the integrator returns to 0 V. Low cost, needs no precision DAC or VCO, and resists noise and temperature drift—though its conversion time is long.</p>
+
         <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="cap-adc">
           <table>
             <caption id="cap-adc" style="text-align:left;padding:0.6rem 0.8rem;font-weight:700;">Comparison of the 5 ADC Architectures</caption>
@@ -247,17 +271,20 @@
           </table>
         </div>
 
-        <!-- INTERACTIVE SVG 2: SAR ADC SIMULATOR -->
+        <!-- INTERACTIVE SVG 2: SAR ADC SIMULATOR + CONVERGENCE GRAPH -->
         <div class="interactive-box">
           <div class="interactive-header">
-            <span class="interactive-title">Interactive 2: 4-Bit Successive-Approximation (SAR) ADC Simulator (Slide 14)</span>
+            <span class="interactive-title">Interactive 2: 4-Bit SAR ADC Simulator &amp; Convergence Graph (Slide 14)</span>
             <div class="btn-group">
               <label style="font-weight:600;font-size:0.88rem;">Vin (0–15.5V): <input id="sarVin" type="number" step="0.5" min="0" max="15.5" value="10.5" style="width:65px;padding:0.2rem;" oninput="resetSar()"></label>
               <button class="ctrl-btn" type="button" onclick="stepSar()" style="background:var(--green-soft);border-color:var(--green);color:var(--green);">Next Bit Step &rarr;</button>
               <button class="ctrl-btn" type="button" onclick="resetSar()">Reset</button>
             </div>
           </div>
-          <div class="status-strip" id="sarExplain" style="margin-top:0;"></div>
+          <div class="svg-frame">
+            <svg id="sarSvg" viewBox="0 0 580 185" width="580" height="185" role="img" aria-label="4-Bit SAR Binary Search Convergence Graph"></svg>
+          </div>
+          <div class="status-strip" id="sarExplain"></div>
         </div>
 
         <div class="callout callout-why">
@@ -342,15 +369,40 @@
       const step = fs / 15;
       const pct = (100 / 15).toFixed(2);
       const vout = val * step;
+
+      // Staircase Transfer Curve SVG
+      const x0 = 60, y0 = 155, w = 480, h = 125;
+      let pts = [];
+      for (let i = 0; i <= 15; i++) {
+        const px = x0 + (i / 15) * w;
+        const py = y0 - (i / 15) * h;
+        const nx = x0 + ((i + 0.85) / 15) * w;
+        pts.push(`${px.toFixed(1)},${py.toFixed(1)} ${nx.toFixed(1)},${py.toFixed(1)}`);
+      }
+      const ax = x0 + (val / 15) * w;
+      const ay = y0 - (val / 15) * h;
+      document.getElementById("dacSvg").innerHTML = `
+        <text x="290" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">4-Bit DAC Staircase Transfer Curve (Step K = ${step.toFixed(2)} V)</text>
+        <line x1="${x0}" y1="25" x2="${x0}" y2="${y0}" stroke="var(--text-muted)" stroke-width="1.5"/>
+        <line x1="${x0}" y1="${y0}" x2="${x0+w+15}" y2="${y0}" stroke="var(--text-muted)" stroke-width="1.5"/>
+        <text x="${x0-8}" y="30" text-anchor="end" font-size="10" fill="var(--text-muted)">${fs.toFixed(1)}V</text>
+        <text x="${x0-8}" y="${y0+4}" text-anchor="end" font-size="10" fill="var(--text-muted)">0V</text>
+        <text x="${x0+w/2}" y="180" text-anchor="middle" font-size="10" fill="var(--text-muted)">Digital Input (0 to 15)</text>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
+        <line x1="${x0}" y1="${ay}" x2="${ax}" y2="${ay}" stroke="var(--wire-on)" stroke-dasharray="4 3"/>
+        <line x1="${ax}" y1="${ay}" x2="${ax}" y2="${y0}" stroke="var(--wire-on)" stroke-dasharray="4 3"/>
+        <circle cx="${ax}" cy="${ay}" r="5.5" fill="var(--wire-on)" stroke="#fff" stroke-width="1.5"/>
+        <text x="${ax+8}" y="${ay-6}" font-size="11" font-weight="700" fill="var(--wire-on)">${vout.toFixed(2)}V</text>`;
+
       document.getElementById("dacExplain").innerHTML =
         `Input: <code>${dacBits[3]}${dacBits[2]}${dacBits[1]}${dacBits[0]}</code> (${val}) &nbsp;|&nbsp; Step Size K = <strong>${step.toFixed(3)} V</strong> (${pct}%) &nbsp;|&nbsp; <strong>VOUT = ${vout.toFixed(3)} V</strong>`;
     }
     renderDac();
 
-    // 2. 4-Bit SAR ADC (Vref = 16 V, step = 1 V)
-    let sarStep = 0, sarBits = [0, 0, 0, 0], sarLog = [];
+    // 2. 4-Bit SAR ADC (Vref = 16 V, step = 1 V) + Convergence Graph
+    let sarStep = 0, sarBits = [0, 0, 0, 0], sarLog = [], sarTrials = [];
     function resetSar() {
-      sarStep = 0; sarBits = [0, 0, 0, 0]; sarLog = [];
+      sarStep = 0; sarBits = [0, 0, 0, 0]; sarLog = []; sarTrials = [];
       renderSar();
     }
     function stepSar() {
@@ -359,12 +411,14 @@
       const bitIdx = 3 - sarStep;
       sarBits[bitIdx] = 1;
       const trialVal = sarBits[3]*8 + sarBits[2]*4 + sarBits[1]*2 + sarBits[0];
-      if (trialVal > vin) {
+      const keep = (trialVal <= vin);
+      if (!keep) {
         sarBits[bitIdx] = 0;
         sarLog.push(`Step ${sarStep+1}: Try D${bitIdx}=1 (V_DAC=${trialVal}V > Vin=${vin}V) → Reset D${bitIdx}=0`);
       } else {
         sarLog.push(`Step ${sarStep+1}: Try D${bitIdx}=1 (V_DAC=${trialVal}V ≤ Vin=${vin}V) → Keep D${bitIdx}=1`);
       }
+      sarTrials.push({ step: sarStep + 1, v: trialVal, keep });
       sarStep++;
       renderSar();
     }
@@ -372,6 +426,36 @@
       const vin = parseFloat(document.getElementById("sarVin").value || 0);
       const out = sarBits[3]*8 + sarBits[2]*4 + sarBits[1]*2 + sarBits[0];
       const bin = `${sarBits[3]}${sarBits[2]}${sarBits[1]}${sarBits[0]}`;
+
+      // Convergence Graph SVG
+      const x0 = 60, y0 = 155, w = 470, h = 120;
+      const yVin = y0 - (vin / 16) * h;
+      let gHtml = `<text x="290" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">4-Bit SAR Binary Search Convergence (Target Vin = ${vin} V)</text>
+        <line x1="${x0}" y1="25" x2="${x0}" y2="${y0}" stroke="var(--text-muted)" stroke-width="1.5"/>
+        <line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="var(--text-muted)" stroke-width="1.5"/>
+        <text x="${x0-8}" y="30" text-anchor="end" font-size="10" fill="var(--text-muted)">16V</text>
+        <text x="${x0-8}" y="${y0+4}" text-anchor="end" font-size="10" fill="var(--text-muted)">0V</text>
+        <line x1="${x0}" y1="${yVin}" x2="${x0+w}" y2="${yVin}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="${x0+w-5}" y="${yVin-5}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)">Vin = ${vin}V</text>`;
+
+      let pathPts = [];
+      for (let i = 1; i <= 4; i++) {
+        const sx = x0 + (i / 4.5) * w;
+        gHtml += `<text x="${sx}" y="${y0+16}" text-anchor="middle" font-size="10" fill="var(--text-muted)">Step ${i} (D${4-i})</text>`;
+      }
+      sarTrials.forEach(t => {
+        const sx = x0 + (t.step / 4.5) * w;
+        const sy = y0 - (t.v / 16) * h;
+        pathPts.push(`${sx},${sy}`);
+        const col = t.keep ? "var(--wire-on)" : "var(--red)";
+        gHtml += `<circle cx="${sx}" cy="${sy}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>
+                  <text x="${sx}" y="${sy-9}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${t.v}V (${t.keep?"Keep":"Reset"})</text>`;
+      });
+      if (pathPts.length > 1) {
+        gHtml = gHtml.replace("</text><circle", `</text><polyline points="${pathPts.join(" ")}" fill="none" stroke="var(--text-muted)" stroke-width="1.5"/><circle`);
+      }
+      document.getElementById("sarSvg").innerHTML = gHtml;
+
       document.getElementById("sarExplain").innerHTML = sarLog.length === 0
         ? `Ready for <strong>Vin = ${vin} V</strong> (1 V/step). Click <strong>Next Bit Step &rarr;</strong> to run binary search.`
         : `<strong>Current SAR Register: <code>${bin}</code> (${out} V)</strong>${sarStep === 4 ? " — <strong>EOC (Done!)</strong>" : ""}<br/>${sarLog.join("<br/>")}`;

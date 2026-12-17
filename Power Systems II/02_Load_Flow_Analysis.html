@@ -46,7 +46,8 @@
         <li><a href="#gs-vs-nr">5. GS vs. NR Comparison</a></li>
         <li><a href="#fdlf-dclf">6. Decoupling: FDLF &amp; DCLF</a></li>
         <li><a href="#past-examples">7. Past Paper Worked Examples</a></li>
-        <li><a href="#quiz">8. Calculator Tips &amp; Quiz</a></li>
+        <li><a href="#exam-templates">8. Full-Mark Exam Answer Templates</a></li>
+        <li><a href="#quiz">9. Calculator Tips &amp; Quiz</a></li>
       </ul>
       <div class="sidebar-actions">
         <button type="button" class="btn btn-primary" data-toggle-all aria-expanded="false">
@@ -64,7 +65,7 @@
         <div class="hero-meta">
           <span class="pill pill-accent">Module 02 &bull; Visual Textbook</span>
           <span class="pill">Exam Weight: 30 Marks (Q4)</span>
-          <span class="pill">9 Visual Diagrams &bull; Full 3-Bus &amp; 5-Bus Solutions</span>
+          <span class="pill">9 Visual Diagrams &bull; Full 3-Bus &amp; 5-Bus Solutions &bull; 5 Exam Templates</span>
         </div>
         <h1>Load Flow Analysis</h1>
         <p>Self-contained visual textbook covering why load flow is non-linear, why we need a Slack bus, $Y_{\text{bus}}$ physics, Gauss-Seidel, Newton-Raphson, FDLF/DCLF decoupling, and full visual walkthroughs of 2024, 2025, and 2026 Q4.</p>
@@ -532,9 +533,144 @@
         </div>
       </section>
 
-      <!-- SECTION 8: CALCULATOR & QUIZ -->
+      <!-- SECTION 8: FULL-MARK EXAM ANSWER TEMPLATES -->
+      <section id="exam-templates">
+        <h2>8. Full-Mark Written Answer Templates (Past Papers 2024&ndash;2026)</h2>
+        <p>Every descriptive Load Flow sub-question from 2024, 2025, and 2026 Q4 formatted to hit every rubric point cleanly.</p>
+
+        <!-- Template 2A -->
+        <div class="template-box">
+          <div class="template-header">
+            <span class="template-title">Template 2A: Bus Classification (Slack, PV, PQ) &amp; Physical Roles</span>
+            <span><span class="badge-past">2024 Q4a</span><span class="badge-past">2025 Q4b</span><span class="badge-past">2026 Q4b(i)</span><span class="mark-pill">3&ndash;5 Marks</span></span>
+          </div>
+          <details class="solution">
+            <summary><span>Show Full-Mark Exam Answer</span></summary>
+            <div class="solution-body">
+              <p>Each bus in a power system has four variables: active power $P_i$, reactive power $Q_i$, voltage magnitude $|V_i|$, and voltage angle $\delta_i$. Two are specified and two are solved:</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Bus Type</th><th>Known (Specified)</th><th>Unknown (Solved)</th><th>Physical Role</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>1. Slack (Swing) Bus</strong></td><td>$|V_i|,\; \delta_i = 0^\circ$</td><td>$P_i,\; Q_i$</td><td>Provides phase-angle reference ($\delta_1=0^\circ$) and balances total system active/reactive power plus unknown $I^2R$ transmission losses.</td></tr>
+                    <tr><td><strong>2. Generator (PV) Bus</strong></td><td>$P_i,\; |V_i|$</td><td>$Q_i,\; \delta_i$</td><td>Generator with AVR holding terminal $|V_i|$ constant and governor fixing $P_i$ (subject to $Q_{\min} \le Q_i \le Q_{\max}$ limits).</td></tr>
+                    <tr><td><strong>3. Load (PQ) Bus</strong></td><td>$P_i,\; Q_i$</td><td>$|V_i|,\; \delta_i$</td><td>Pure load buses (or fixed-$P,Q$ buses with no voltage control); $P, Q$ are negative if net load.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Exam Tip (2025 Q4b, 5m):</strong> When classifying numbered buses from a table, state the bus number, its type, its 2 knowns from the table, and its 2 unknowns explicitly (e.g., <em>"Bus 1: Slack bus ($|V_1|=1.06, \delta_1=0^\circ$ known; $P_1, Q_1$ unknown)"</em>).</p>
+              <div class="mark-scheme"><strong>Mark Scheme:</strong> 1m per bus type with correct knowns/unknowns + 1&ndash;2m explaining why the Slack bus is mandatory (losses unknown a priori + angle reference).</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Template 2B -->
+        <div class="template-box">
+          <div class="template-header">
+            <span class="template-title">Template 2B: Gauss-Seidel (GS) vs. Newton-Raphson (NR) Comparison</span>
+            <span><span class="badge-past">2024 Q4c</span><span class="badge-past">2026 Q4a(i)</span><span class="mark-pill">3&ndash;8 Marks</span></span>
+          </div>
+          <details class="solution">
+            <summary><span>Show Full-Mark Exam Answer</span></summary>
+            <div class="solution-body">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Criterion</th><th>Gauss-Seidel (GS)</th><th>Newton-Raphson (NR)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Convergence Rate</strong></td><td>Linear (slow; zig-zags toward solution).</td><td>Quadratic (fast; error squares each iteration).</td></tr>
+                    <tr><td><strong>Iterations vs. Grid Size ($N$)</strong></td><td>Increases roughly linearly with $N$ (many iterations for large grids).</td><td>Practically independent of $N$ (typically 3&ndash;5 iterations regardless of size).</td></tr>
+                    <tr><td><strong>Computation per Iteration</strong></td><td>Very low (simple scalar/complex bus updates).</td><td>High (must form &amp; factorize $(2N-2-m)\times(2N-2-m)$ Jacobian).</td></tr>
+                    <tr><td><strong>Memory Requirement</strong></td><td>Small (stores only $Y_{\text{bus}}$ and $V$ vector).</td><td>Larger (stores $Y_{\text{bus}}$ plus sparse Jacobian matrix $J$).</td></tr>
+                    <tr><td><strong>Slack Bus &amp; Flat-Start Sensitivity</strong></td><td>Sensitive to slack bus choice; needs acceleration factor $\alpha \approx 1.4\text{–}1.6$.</td><td>Much less sensitive to slack bus selection; robust from flat start.</td></tr>
+                    <tr><td><strong>Ill-Conditioned / Heavy Loading</strong></td><td>May diverge or stall.</td><td>Converges reliably even on stressed systems.</td></tr>
+                    <tr><td><strong>Best Use Case</strong></td><td>Small networks or generating initial guess for NR.</td><td>Large commercial/transmission networks.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mark-scheme"><strong>Mark Scheme:</strong> For 3 marks give 3 clear comparative rows; for 8 marks give 6&ndash;8 distinct rows covering convergence, $N$-scaling, computation, memory, slack sensitivity, and use cases.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Template 2C -->
+        <div class="template-box">
+          <div class="template-header">
+            <span class="template-title">Template 2C: Formulation of $P_i, Q_i$ Equations in GS and NR (with All Notations)</span>
+            <span><span class="badge-past">2026 Q4a(ii)</span><span class="badge-past">2026 Q4a(iii)</span><span class="mark-pill">4 + 4 Marks</span></span>
+          </div>
+          <details class="solution">
+            <summary><span>Show Full-Mark Exam Answer</span></summary>
+            <div class="solution-body">
+              <p><strong>1. Gauss-Seidel Formulation (2026 Q4a-ii, 4 marks):</strong><br>
+              Starting from $S_i^* = P_i - jQ_i = V_i^* \sum_{j=1}^N Y_{ij} V_j$, isolate $V_i$ to get the iterative update:</p>
+              <div class="math-block">$$V_i^{(k+1)} = \frac{1}{Y_{ii}}\left[\frac{P_i^{\text{sch}} - jQ_i^{\text{sch}}}{\left(V_i^{(k)}\right)^*} - \sum_{j=1}^{i-1} Y_{ij} V_j^{(k+1)} - \sum_{j=i+1}^{N} Y_{ij} V_j^{(k)}\right]$$</div>
+              <p>For a PV bus, reactive power is first evaluated from $Q_i^{(k+1)} = -\text{Im}\!\left\{\left(V_i^{(k)}\right)^*\left[\sum_{j<i} Y_{ij}V_j^{(k+1)} + \sum_{j\ge i} Y_{ij}V_j^{(k)}\right]\right\}$, clamped if outside $[Q_{\min}, Q_{\max}]$, and $|V_i|$ is reset to $|V_i^{\text{spec}}|$.</p>
+
+              <p><strong>2. Newton-Raphson Polar Formulation (2026 Q4a-iii, 4 marks):</strong><br>
+              Writing $V_i = |V_i|\angle\delta_i$ and $Y_{ij} = |Y_{ij}|\angle\theta_{ij}$, real and reactive power injections at bus $i$ are:</p>
+              <div class="math-block">$$P_i = \sum_{j=1}^{N} |V_i||V_j||Y_{ij}|\cos(\theta_{ij} - \delta_i + \delta_j), \qquad Q_i = -\sum_{j=1}^{N} |V_i||V_j||Y_{ij}|\sin(\theta_{ij} - \delta_i + \delta_j)$$</div>
+              <p>Linearizing mismatches $\Delta P_i = P_i^{\text{sch}} - P_i$ and $\Delta Q_i = Q_i^{\text{sch}} - Q_i$ via Taylor series gives $\begin{bmatrix}\Delta \mathbf{P} \\ \Delta \mathbf{Q}\end{bmatrix} = \begin{bmatrix}\mathbf{J}_1 & \mathbf{J}_2 \\ \mathbf{J}_3 & \mathbf{J}_4\end{bmatrix}\begin{bmatrix}\Delta \boldsymbol{\delta} \\ \Delta |\mathbf{V}|\end{bmatrix}$.</p>
+
+              <p><strong>Required Notations:</strong> $V_i, \delta_i$ = voltage magnitude &amp; phase angle at bus $i$; $Y_{ij}, \theta_{ij}$ = magnitude &amp; angle of $(i,j)$ element of $Y_{\text{bus}}$; $P_i^{\text{sch}}, Q_i^{\text{sch}}$ = scheduled net active &amp; reactive power ($P_{Gi}-P_{Di}$); $k$ = iteration count; $N$ = total number of buses.</p>
+              <div class="mark-scheme"><strong>Mark Scheme:</strong> 2m exact GS/NR equations + 1m PV bus handling / Jacobian mismatch form + 1m complete symbol definitions.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Template 2D -->
+        <div class="template-box">
+          <div class="template-header">
+            <span class="template-title">Template 2D: Modifying NR for Efficiency &mdash; Fast Decoupled Load Flow (FDLF)</span>
+            <span><span class="badge-past">2026 Q4c</span><span class="mark-pill">5 Marks</span></span>
+          </div>
+          <details class="solution">
+            <summary><span>Show Full-Mark Exam Answer</span></summary>
+            <div class="solution-body">
+              <p>In high-voltage transmission networks, active power $P$ couples strongly to angle $\delta$, while reactive power $Q$ couples strongly to voltage magnitude $|V|$. FDLF exploits this using three physical approximations:</p>
+              <ol>
+                <li><strong>Decoupling ($J_2 \approx 0,\; J_3 \approx 0$):</strong> Ignoring weak cross-coupling ($\partial P/\partial |V| = 0$ and $\partial Q/\partial \delta = 0$) splits one large Jacobian into two smaller independent equations.</li>
+                <li><strong>High $X/R$ Ratio &amp; Small Angles:</strong> $G_{ij} \ll B_{ij}$ ($G_{ij}\approx 0$), $\delta_i - \delta_j$ is small ($\cos\delta_{ij} \approx 1$, $\sin\delta_{ij} \approx 0$), and $Q_i \ll B_{ii}|V_i|^2$.</li>
+                <li><strong>Constant Matrices $B', B''$:</strong> Factorizing $B'$ and $B''$ only <em>once</em> before iteration starts removes the need to recompute and invert $J$ every iteration:</li>
+              </ol>
+              <div class="math-block">$$\frac{\Delta \mathbf{P}}{|\mathbf{V}|} = -\mathbf{B}'\,\Delta\boldsymbol{\delta}, \qquad \frac{\Delta \mathbf{Q}}{|\mathbf{V}|} = -\mathbf{B}''\,\Delta|\mathbf{V}|$$</div>
+              <p><strong>Efficiency Gain:</strong> Reduces memory and per-iteration CPU time dramatically (roughly 5&times; faster per iteration than full NR) while still converging reliably on large transmission systems.</p>
+              <div class="mark-scheme"><strong>Mark Scheme:</strong> 1.5m physical $P\text{–}\delta / Q\text{–}|V|$ decoupling &amp; $J_2=J_3=0$ + 1.5m simplifying assumptions ($G_{ij}\approx 0, \cos\delta_{ij}\approx 1, Q_i \ll B_{ii}|V_i|^2$) + 2m final decoupled equations &amp; constant-matrix speed benefit.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Template 2E -->
+        <div class="template-box">
+          <div class="template-header">
+            <span class="template-title">Template 2E: DC Load Flow (DCLF) &mdash; Assumptions, Equations &amp; Use Cases</span>
+            <span><span class="badge-past">2024 Q4d</span><span class="badge-past">2026 Q4d</span><span class="mark-pill">3&ndash;6 Marks</span></span>
+          </div>
+          <details class="solution">
+            <summary><span>Show Full-Mark Exam Answer</span></summary>
+            <div class="solution-body">
+              <p><strong>Four Simplifying Assumptions:</strong></p>
+              <ol>
+                <li>Line resistances are neglected ($R_{ij} = 0$, lossless lines).</li>
+                <li>All bus voltage magnitudes are flat at nominal ($|V_i| \approx 1.0\text{ pu}$).</li>
+                <li>Angle differences are small ($\sin(\delta_i - \delta_j) \approx \delta_i - \delta_j$ in radians; $\cos(\delta_i-\delta_j)\approx 1$).</li>
+                <li>Reactive power $Q$ equations are completely ignored.</li>
+              </ol>
+              <p><strong>Linear Equations:</strong> Line flow simplifies to $P_{ij} = \frac{\delta_i - \delta_j}{X_{ij}}$, and bus injections become a single linear matrix system solved <strong>non-iteratively</strong> in one step:</p>
+              <div class="math-block">$$P_i = \sum_{j\neq i} \frac{\delta_i - \delta_j}{X_{ij}} \quad \Longleftrightarrow \quad \mathbf{P} = \mathbf{B}'\boldsymbol{\delta} \implies \boldsymbol{\delta} = (\mathbf{B}')^{-1}\mathbf{P}$$</div>
+              <p><strong>Applications &amp; Limitations:</strong> Used for rapid $N-1$ contingency screening, transmission planning, and electricity market dispatch. Cannot compute reactive power flows, voltage magnitudes, or $I^2R$ losses.</p>
+              <div class="mark-scheme"><strong>Mark Scheme:</strong> 2m for the 4 assumptions + 2m for linear equation $\mathbf{P}=\mathbf{B}'\boldsymbol{\delta}$ (in radians!) + 1&ndash;2m for non-iterative speed &amp; limitations.</div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 9: CALCULATOR & QUIZ -->
       <section id="quiz">
-        <h2>8. Exam Calculator Speed Tips &amp; Self-Check Quiz</h2>
+        <h2>9. Exam Calculator Speed Tips &amp; Self-Check Quiz</h2>
         <div class="callout exam-tip">
           <div class="callout-title">Calculator Speed Tip (Casio fx-991EX / CW)</div>
           <p style="margin:0;">Switch to <strong>Complex Mode</strong> (`MODE &rarr; CMPLX`) and <strong>Degrees</strong> before Q1 &amp; Q4. Use `OPTN &rarr; r&ang;&theta;` to convert Rectangular $\leftrightarrow$ Polar in one keystroke, and store $Y_{22}, Y_{12}$ in memories `A, B, C` so you never re-type 4-digit complex numbers during 3 iterations of Gauss-Seidel!</p>

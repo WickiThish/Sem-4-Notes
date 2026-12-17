@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 7: Lightning Protection Systems — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 07 · Lightning Protection Systems</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. IEC 62305 &amp; Protection Levels</a>
+        <a href="#sec-2">2. LPS Components &amp; Methods</a>
+        <a href="#sec-3">3. Protective Angle &amp; Rolling Sphere</a>
+        <a href="#sec-4">4. Earth Termination (Type A &amp; B)</a>
+        <a href="#past-papers">5. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-6">6. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 07 · LIGHTNING PROTECTION</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch07" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Structural Lightning Protection Systems (BS EN / IEC 62305)</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Design external lightning protection systems (air terminations, down conductors, and earth terminations)
+          using the Rolling Sphere, Protective Angle, and Mesh methods across LPL Classes I–IV.
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 6:</strong> Design a structural lightning protection system according to national and international standards (BS EN / IEC 62305).</li>
+            <li>Calculate air-rod spacing, protective angles, down-conductor counts, and Type A / Type B earth electrode lengths.</li>
+            <li><strong>Source Material:</strong> <code>EE2309_6-Lightning Protection.pdf</code> · <strong>Past Papers:</strong> Feb 24 Q4, Feb 25 Q4, Mar 26 Q4.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. IEC 62305, Lightning Physics &amp; Protection Levels</h2>
+        <p>
+          Structural lightning protection is governed by <strong>BS EN / IEC 62305</strong> (Parts 1–4: General Principles, Risk Management, Physical Damage &amp; Life Hazard, Electrical/Electronic Systems).
+          The standard lightning current impulse waveform is <strong>10/350 μs</strong> (10 μs front rise time, 350 μs decay to 50% peak).
+        </p>
+        <ul>
+          <li><strong>4 Sources of Damage:</strong> (S1) Flashes to a structure, (S2) Flashes near a structure, (S3) Flashes to a service, (S4) Flashes near a service.</li>
+          <li><strong>3 Types of Damage:</strong> (D1) Injury to living beings by electric shock, (D2) Physical damage (fire, explosion, mechanical destruction), (D3) Failure of internal electrical/electronic systems due to LEMP.</li>
+          <li><strong>Lightning Striking Distance (<i>r</i>):</strong> The distance at which the stepped leader's electric field breaks down the air gap to the nearest grounded object:
+            <div class="formula-box"><span><i>r</i> = 10 · <i>I</i><sup>0.65</sup>   (where <i>r</i> in metres, <i>I</i> = peak stroke current in kA)</span></div>
+          </li>
+        </ul>
+
+        <h3>Master IEC 62305 Design Parameters (LPL I–IV)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Class / LPL</th>
+                <th>Peak Current Range (kA)</th>
+                <th>Rolling Sphere Radius <i>r</i> (m)</th>
+                <th>Mesh Size <i>W</i> (m)</th>
+                <th>Down-Conductor Spacing (m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Class I (LPL I)</strong></td><td class="nowrap">3 – 200 kA (99%)</td><td class="nowrap">20 m</td><td class="nowrap">5 × 5 m</td><td class="nowrap">10 m</td></tr>
+              <tr><td class="nowrap"><strong>Class II (LPL II)</strong></td><td class="nowrap">5 – 150 kA (97%)</td><td class="nowrap">30 m</td><td class="nowrap">10 × 10 m</td><td class="nowrap">10 m</td></tr>
+              <tr><td class="nowrap"><strong>Class III (LPL III)</strong></td><td class="nowrap">10 – 100 kA (91%)</td><td class="nowrap">45 m</td><td class="nowrap">15 × 15 m</td><td class="nowrap">15 m</td></tr>
+              <tr><td class="nowrap"><strong>Class IV (LPL IV)</strong></td><td class="nowrap">16 – 100 kA (84%)</td><td class="nowrap">60 m</td><td class="nowrap">20 × 20 m</td><td class="nowrap">20 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. External LPS Components &amp; Air Termination Methods</h2>
+        <ol>
+          <li><strong>Air Termination System:</strong> Intercepts lightning flashes before they strike the building. Three types: <strong>Air rods (finials)</strong>, <strong>Catenary (suspended) wires</strong>, and <strong>Meshed conductors</strong>.</li>
+          <li><strong>Down Conductor System:</strong> Provides multiple low-impedance parallel paths from air termination to earth, uniformly spaced around the perimeter with equipotential interconnecting rings.</li>
+          <li><strong>Earth Termination System:</strong> Disperses lightning current safely into earth. Good earthing traits: <strong>low earth resistance, corrosion resistance, and minimization of step/touch potentials</strong>.</li>
+        </ol>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rolling Sphere and Two-Rod Spacing Geometry">
+            <rect width="880" height="225" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: Rolling Sphere -->
+            <text x="230" y="25" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Rolling Sphere &amp; Two-Rod Spacing</text>
+            <line x1="40" y1="175" x2="420" y2="175" stroke="var(--svg-text)" stroke-width="2"/>
+            <!-- Two rods -->
+            <line x1="120" y1="175" x2="120" y2="115" stroke="var(--svg-ok)" stroke-width="3"/>
+            <line x1="340" y1="175" x2="340" y2="115" stroke="var(--svg-ok)" stroke-width="3"/>
+            <text x="105" y="148" fill="var(--svg-ok)" font-size="11" font-weight="700">h</text>
+            <text x="355" y="148" fill="var(--svg-ok)" font-size="11" font-weight="700">h</text>
+            <!-- Sphere arc touching both tips -->
+            <path d="M 120 115 A 125 125 0 0 0 340 115" fill="none" stroke="var(--svg-warn)" stroke-width="2" stroke-dasharray="5 3"/>
+            <circle cx="230" cy="48" r="3" fill="var(--svg-warn)"/>
+            <line x1="230" y1="48" x2="120" y2="115" stroke="var(--svg-warn)" stroke-width="1.5"/>
+            <text x="170" y="75" fill="var(--svg-warn)" font-size="11" font-weight="700">r</text>
+            <text x="230" y="196" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">←  d = 2√(2rh − h²)  →</text>
+
+            <!-- Right: Protective Angle -->
+            <text x="660" y="25" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">Protective Angle Cone (Valid for h ≤ r)</text>
+            <line x1="490" y1="175" x2="830" y2="175" stroke="var(--svg-text)" stroke-width="2"/>
+            <line x1="660" y1="175" x2="660" y2="70" stroke="var(--svg-ok)" stroke-width="3"/>
+            <polygon points="660,70 535,175 785,175" fill="var(--svg-ok)" opacity="0.16" stroke="var(--svg-ok)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="676" y="112" fill="var(--svg-warn)" font-size="12" font-weight="700">α</text>
+            <text x="646" y="135" fill="var(--svg-ok)" font-size="11" font-weight="700">h</text>
+            <text x="725" y="195" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">Radius R<tspan baseline-shift="sub" font-size="8">p</tspan> = h · tan(α)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 7.1:</strong> Rolling sphere maximum two-rod spacing <i>d</i> and Protective Angle cone radius <i>R</i><sub>p</sub> = <i>h</i> tan(<i>α</i>).
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. Protective Angle Chart Values (BS EN / IEC 62305-3)</h2>
+        <p>
+          The Protective Angle Method is valid <strong>only when rod height <i>h</i> ≤ rolling sphere radius <i>r</i></strong> (above that limit, use Rolling Sphere or Mesh). For heights below 2 m, <i>α</i> stays constant. Note: For a rod of height <i>h</i><sub>1</sub> on a building of height <i>H</i>, use <i>h</i><sub>1</sub> for roof-plane protection and total height <i>h</i><sub>2</sub> = <i>H</i> + <i>h</i><sub>1</sub> for ground-plane protection.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Height <i>h</i> (m)</th>
+                <th>Class I (<i>r</i>=20 m)</th>
+                <th>Class II (<i>r</i>=30 m)</th>
+                <th>Class III (<i>r</i>=45 m)</th>
+                <th>Class IV (<i>r</i>=60 m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>≤ 2 m</strong></td><td class="nowrap">71°</td><td class="nowrap">74°</td><td class="nowrap">77°</td><td class="nowrap">79°</td></tr>
+              <tr><td class="nowrap"><strong>10 m</strong></td><td class="nowrap">45°</td><td class="nowrap">55°</td><td class="nowrap">62°</td><td class="nowrap">66°</td></tr>
+              <tr><td class="nowrap"><strong>20 m</strong></td><td class="nowrap">23° (limit •)</td><td class="nowrap">38°</td><td class="nowrap">48°</td><td class="nowrap">53°</td></tr>
+              <tr><td class="nowrap"><strong>30 m</strong></td><td class="nowrap">—</td><td class="nowrap">23° (limit •)</td><td class="nowrap">38°</td><td class="nowrap">45°</td></tr>
+              <tr><td class="nowrap"><strong>45 m</strong></td><td class="nowrap">—</td><td class="nowrap">—</td><td class="nowrap">23° (limit •)</td><td class="nowrap">33°</td></tr>
+              <tr><td class="nowrap"><strong>60 m</strong></td><td class="nowrap">—</td><td class="nowrap">—</td><td class="nowrap">—</td><td class="nowrap">23° (limit •)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why Protective Angle Fails Above <i>h</i> &gt; <i>r</i></div>
+          <p>
+            When a structure is taller than the rolling sphere radius <i>r</i> (e.g., &gt; 20 m for Class I), lightning can strike the <strong>side wall</strong> of the building below the roof tip. Therefore, the protective angle cone is strictly valid only for <i>h</i> ≤ <i>r</i>; taller buildings require side-wall conductors or the rolling sphere method.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Roof-Plane Height (<i>h</i><sub>1</sub>) vs. Ground-Plane Height (<i>h</i><sub>2</sub> = <i>H</i> + <i>h</i><sub>1</sub>)</div>
+          <p>
+            When checking protection of an object <em>on the roof</em> (Feb 2024 Q4(b)), use the rod height above the roof (<i>h</i><sub>1</sub>). When checking an object <em>on the ground</em> beside the building (Mar 2026 Q4(b)), use total height <i>h</i><sub>2</sub> = <i>H</i><sub>building</sub> + <i>h</i><sub>1</sub>!
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Earth Termination Systems (Type A &amp; Type B)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Soil Resistivity <i>ρ</i> (Ωm)</th>
+                <th>≤ 500</th>
+                <th>800</th>
+                <th>1000</th>
+                <th>1500</th>
+                <th>2000</th>
+                <th>2500</th>
+                <th>3000</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Class I Min Length <i>L</i><sub>1</sub> (m)</strong></td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">14 m</td>
+                <td class="nowrap">20 m</td>
+                <td class="nowrap">35 m</td>
+                <td class="nowrap"><strong>50 m</strong></td>
+                <td class="nowrap">65 m</td>
+                <td class="nowrap">80 m</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Class II Min Length <i>L</i><sub>1</sub> (m)</strong></td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">9 m</td>
+                <td class="nowrap">18 m</td>
+                <td class="nowrap">28 m</td>
+                <td class="nowrap">38 m</td>
+                <td class="nowrap">48 m</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Class III &amp; IV <i>L</i><sub>1</sub> (m)</strong></td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+                <td class="nowrap">5 m</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul>
+          <li><strong>Type A (Radial Electrodes):</strong> Per down conductor: minimum horizontal length = <strong><i>L</i><sub>1</sub></strong>, or minimum vertical length = <strong>0.5 <i>L</i><sub>1</sub></strong> (buried ≥ 0.5 m deep).</li>
+          <li><strong>Type B (Ring Earth Electrode):</strong> Closed ring around building (≥ 0.5 m deep, ~1 m outside walls). Compute equivalent radius <i>R</i> = √(<span class="frac"><span class="num">Area</span><span class="den">π</span></span>). Must satisfy <strong><i>R</i> ≥ <i>L</i><sub>1</sub></strong>; if <i>L</i><sub>1</sub> &gt; <i>R</i>, add supplemental horizontal (<i>L</i><sub>1</sub> − <i>R</i>) or vertical (<span class="frac"><span class="num"><i>L</i><sub>1</sub> − <i>R</i></span><span class="den">2</span></span>) electrodes per down conductor.</li>
+        </ul>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Type A vs. Type B Ring Earth Electrode</div>
+          <p>
+            In high-resistivity soil (e.g., <i>ρ</i> = 1500 Ωm, Class I ⇒ <i>L</i><sub>1</sub> = 35 m), a 40 m × 25 m building (Area = 1000 m²) has Type B ring equivalent radius <i>R</i> = √(<span class="frac"><span class="num">1000</span><span class="den">π</span></span>) = <strong>17.84 m</strong> &lt; 35 m. Each down conductor therefore needs 35 − 17.84 = <strong>17.16 m horizontal</strong> (or <strong>8.58 m vertical</strong>) supplemental electrode!
+          </p>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If Soil Resistivity Is Very High &amp; Electrodes Are Too Short?</div>
+          <p>
+            Insufficient electrode length prevents lightning surge energy from dispersing into earth, causing dangerous <strong>ground potential rise (GPR)</strong>, step/touch voltage hazards around the building perimeter, and side-flashing into internal plumbing or LV/ELV wiring.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 5: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">5. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <!-- Feb 2024 Q4 -->
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2024</span><span class="pp-pill">Q4(a–b)</span><span class="pp-pill">15 Marks</span></div>
+          <p><strong>Question:</strong> (a) LPS importance, 3 components, air termination types, rolling sphere method (10m). (b) Rooftop AC outdoor unit (width 1 m, height 0.5 m, top protrusion 0.2 m wide) protected by a 1.75 m vertical air rod under LPL II. Calculate max allowable separation distance <i>s</i> (5m).</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p><strong>(b) Two-Step Height Analysis (LPL II, <i>r</i> = 30 m):</strong></p>
+              <p>For <i>h</i> = 1.75 m (&lt; 2 m), from the IEC 62305-3 protective angle chart, LPL II gives <strong><i>α</i> ≈ 74°</strong>.</p>
+              <p>At the top of the AC unit (height <i>y</i> = 0.5 m above roof plane), remaining rod height above the unit is Δ<i>h</i> = 1.75 − 0.5 = <strong>1.25 m</strong>.</p>
+              <p>Horizontal protected reach from the rod to the <strong>far corner</strong> of the 0.5 m high AC unit:</p>
+              <div class="formula-box">
+                <span>Reach<sub>far</sub> = Δ<i>h</i> · tan(74°) = 1.25 × 3.4874 = <strong>4.36 m</strong></span>
+              </div>
+              <p>Accounting for the <strong>1 m width</strong> of the AC unit, the maximum separation distance <i>s</i> from the rod to the <strong>near edge</strong> of the unit is: <i>s</i><sub>max</sub> = 4.36 − 1.0 = <strong>3.36 m</strong> (if <i>s</i> is measured to the far edge, it is 4.36 m; the 0.2 m top protrusion is within the 0.5 m height envelope).</p>
+              <p><em>(Alternatively, by exact rolling-sphere tangent geometry with <i>r</i> = 30 m, <i>h</i><sub>1</sub> = 1.75 m, <i>h</i><sub>2</sub> = 0.5 m: Reach<sub>far</sub> = √(2<i>rh</i><sub>1</sub> − <i>h</i><sub>1</sub>²) − √(2<i>rh</i><sub>2</sub> − <i>h</i><sub>2</sub>²) = √101.9375 − √29.75 = 10.0964 − 5.4544 = <strong>4.64 m</strong> ⇒ <i>s</i><sub>max</sub> = 4.64 − 1.0 = <strong>3.64 m</strong>.)</em></p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q4 -->
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2025</span><span class="pp-pill">Q4(a–d)</span><span class="pp-pill">15 Marks</span></div>
+          <p><strong>Question:</strong> (a–e) 4 sources &amp; 3 types of damage, LPS components, rolling sphere (9m). (d) Design a Class I LPS for a 60 × 30 × 30 m (W × L × H) building using 2 m air rods (rolling sphere method). Find: (i) max distance between two air rods, (ii) total air rods, (iii) number of down conductors, (iv) if <i>ρ</i> = 2000 Ωm and electrode length = 20 m, is an additional electrode needed? (6m)</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p>Class I LPS has rolling sphere radius <strong><i>r</i> = 20 m</strong> and down-conductor spacing = <strong>10 m</strong>.</p>
+              <p><strong>(i) Max rod spacing:</strong> <i>d</i> = 2√(2<i>rh</i> − <i>h</i>²) = 2√(2(20)(2) − 2²) = 2√76 = <strong>17.44 m</strong>.</p>
+              <p><strong>(ii) Total air rods on 60 m × 30 m roof:</strong> Along 60 m: ⌈<span class="frac"><span class="num">60</span><span class="den">17.44</span></span>⌉ + 1 = 4 + 1 = 5 rods; along 30 m: ⌈<span class="frac"><span class="num">30</span><span class="den">17.44</span></span>⌉ + 1 = 2 + 1 = 3 rods ⇒ <strong>5 × 3 = 15 air rods</strong> <em>(standard exam grid; note strictly checking the 2D bay diagonal requires spacing ≤ 17.44/√2 = 12.33 m)</em>.</p>
+              <p><strong>(iii) Down conductors:</strong> Building perimeter = 2(60 + 30) = 180 m ⇒ <span class="frac"><span class="num">180 m</span><span class="den">10 m</span></span> = <strong>18 down conductors</strong>.</p>
+              <p><strong>(iv) Earth Electrode Check (<i>ρ</i> = 2000 Ωm):</strong> From chart, Class I requires <strong><i>L</i><sub>1</sub> = 50 m</strong> (horizontal) or <strong>0.5 <i>L</i><sub>1</sub> = 25 m</strong> (vertical) per down conductor. Since the available <strong>20 m</strong> is less than both 50 m (horizontal) and 25 m (vertical), <strong>YES, additional earth electrode length is required</strong> (30 m more if horizontal, or 5 m more if vertical).</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q4 -->
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Mar 2026</span><span class="pp-pill">Q4(a–b)</span><span class="pp-pill">20 Marks</span></div>
+          <p><strong>Question:</strong> (a) IEC 62305 standard, 3 LPS components, striking distance, 3 good earthing traits (12m). (b) 25 m tall building has a 3 m air rod at roof edge; an object 1 m wide is 10 m away from building on the ground. (i) Using protective angle method under Class II, is the object protected? (5m). (ii) Find max spacing between two 3 m air rods on the roof (<i>r</i> = 30 m) (3m).</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p><strong>(b)(i) Protective Angle Check (Class II, <i>r</i> = 30 m):</strong></p>
+              <p>Total height of rod tip above ground: <i>h</i><sub>2</sub> = 25 m + 3 m = <strong>28 m</strong> (&lt; 30 m, so protective angle method is valid). From the Class II curve at <i>h</i><sub>2</sub> = 28 m, <strong><i>α</i> ≈ 26°</strong> (between 38° at 20 m and 23° at 30 m).</p>
+              <p>Protected ground radius: <i>R</i><sub>p</sub> = <i>h</i><sub>2</sub> tan(<i>α</i>) = 28 × tan(26°) = 28 × 0.4877 = <strong>13.66 m</strong>.</p>
+              <p>The far edge of the 1 m wide object is at 10 m + 1 m = <strong>11 m</strong> from the building. Since <strong>11 m &lt; 13.66 m</strong>, <strong>YES, the object is protected!</strong></p>
+              <p><strong>(b)(ii) Max Spacing Between Two 3 m Rods (<i>r</i> = 30 m):</strong></p>
+              <div class="formula-box">
+                <span><i>d</i> = 2√(2<i>rh</i> − <i>h</i>²) = 2√(2 × 30 × 3 − 3²) = 2√(180 − 9) = 2√171 = <strong>26.15 m</strong></span>
+              </div>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 6: Quiz & Cheat Sheet -->
+      <section id="sec-6" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">6. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 4 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Class I = 20 m, Class II = 30 m, Class III = 45 m, Class IV = 60 m.">
+          <div class="quiz-question">1. What is the rolling sphere radius <i>r</i> for a Class II Lightning Protection System?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) 20 m</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) 30 m</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) 45 m</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="The protective angle method is valid only when height h ≤ rolling sphere radius r.">
+          <div class="quiz-question">2. When is the Protective Angle Method valid?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) Only when height <i>h</i> ≤ rolling sphere radius <i>r</i></label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) For all building heights up to 300 m</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) Only when no earth electrode is installed</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="Type A vertical electrode minimum length is 0.5 L1.">
+          <div class="quiz-question">3. In a Type A earth termination, what is the minimum vertical electrode length in terms of <i>L</i><sub>1</sub>?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) 2 <i>L</i><sub>1</sub></label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) <i>L</i><sub>1</sub></label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) 0.5 <i>L</i><sub>1</sub></label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="The standard lightning current impulse waveform is 10/350 μs.">
+          <div class="quiz-question">4. What is the standard lightning current impulse waveform in IEC 62305?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) 1.2/50 μs</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) 10/350 μs</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) 8/20 μs</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>Key Formulas</h4>
+            <p style="font-size: 0.88rem; margin: 0;">
+              • Striking Distance: <i>r</i> = 10 <i>I</i><sup>0.65</sup><br>
+              • Two-Rod Spacing: <i>d</i> = 2√(2<i>rh</i> − <i>h</i>²)<br>
+              • Type B Ring Radius: <i>R</i> = √(<span class="frac"><span class="num">Area</span><span class="den">π</span></span>) ≥ <i>L</i><sub>1</sub>
+            </p>
+          </div>
+          <div class="cheat-card">
+            <h4>Class Radii &amp; Spacing</h4>
+            <p style="font-size: 0.88rem; margin: 0;">
+              • Sphere <i>r</i>: <strong>20 / 30 / 45 / 60 m</strong><br>
+              • Down Conductors: <strong>10 / 10 / 15 / 20 m</strong><br>
+              • Mesh: <strong>5 / 10 / 15 / 20 m</strong>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch06-artificial-lighting.html">← Previous: Chapter 6 — Artificial Lighting</a>
+        <a class="btn btn-primary" href="ch08-elv-systems.html">Next: Chapter 8 — ELV Systems →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

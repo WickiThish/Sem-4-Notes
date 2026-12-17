@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 3: Safety &amp; Protection Against Electric Shock — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 03 · Safety &amp; Protection Against Electric Shock</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. LV Protection &amp; Shock Zones</a>
+        <a href="#sec-2">2. Basic vs. Fault Protection</a>
+        <a href="#sec-3">3. RCCB, ELR (CBCT) &amp; EFR</a>
+        <a href="#sec-4">4. Overcurrent: Fuses, MCB &amp; MCCB</a>
+        <a href="#sec-5">5. Step-by-Step Worked Example</a>
+        <a href="#past-papers">6. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-7">7. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 03 · SAFETY &amp; PROTECTION</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch03" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Safety &amp; Protection Against Electric Shock and Overcurrent</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Master the two pillars of low-voltage protection—human shock protection (basic &amp; fault protection, RCCBs, CBCTs, isolation transformers)
+          and equipment overcurrent protection (fuses, thermal-magnetic MCBs, MCCBs, and tripping Classes B, C, D, K, Z).
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 3:</strong> Assess general characteristics of an installation and select protective measures for electric shock and overcurrent.</li>
+            <li>Explain RCCB/CBCT operation, MCB thermal-magnetic curves, and MCB vs. MCCB / fuse differences.</li>
+            <li><strong>Source Material:</strong> <code>EE2309_3-Safety and Design Criteria...pdf</code>, <code>EE2309_3_Protection against electric shocks_HO.pdf</code> · <strong>Past Papers:</strong> Feb 24 Q2(a), Feb 25 Q2(a–f), Mar 26 Q2(a)(i–iii).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. LV Protection Hierarchy &amp; Physiological Shock Zones</h2>
+        <p>
+          Low-voltage (LV) protection divides into two coordinated branches:
+        </p>
+        <ol>
+          <li><strong>Human Protection:</strong> Protection against <strong>direct contact</strong> (<em>Basic Protection</em>) and protection against <strong>indirect contact</strong> (<em>Fault Protection</em>).</li>
+          <li><strong>Equipment Protection:</strong> Protection against <strong>short circuits</strong> and <strong>overload</strong>.</li>
+        </ol>
+
+        <h3>IEC Time–Current Body Shock Zones</h3>
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IEC Time-Current Shock Effect Zones 1 to 4">
+            <rect width="880" height="250" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Axes -->
+            <line x1="80" y1="205" x2="540" y2="205" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <line x1="80" y1="205" x2="80" y2="25" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <text x="72" y="205" text-anchor="end" fill="var(--svg-muted)" font-size="9.5">10 ms</text>
+            <text x="72" y="34" text-anchor="end" fill="var(--svg-muted)" font-size="9.5">10 s</text>
+            <text x="310" y="232" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Body Current I_B (mA, log scale): 0.5 → 10 → 30 → 100 → 500 → 1000+</text>
+            <text x="26" y="115" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" transform="rotate(-90 26 115)">Time t (ms)</text>
+
+            <!-- Zone Bands -->
+            <rect x="82" y="30" width="55" height="173" fill="var(--svg-ok)" opacity="0.14"/>
+            <text x="109" y="120" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">Zone 1</text>
+
+            <rect x="137" y="30" width="105" height="173" fill="var(--svg-accent)" opacity="0.12"/>
+            <text x="190" y="120" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Zone 2</text>
+
+            <path d="M 242 30 L 345 30 Q 320 120 380 203 L 242 203 Z" fill="var(--svg-warn)" opacity="0.16"/>
+            <text x="292" y="120" text-anchor="middle" fill="var(--svg-warn)" font-size="12" font-weight="700">Zone 3</text>
+
+            <path d="M 345 30 L 535 30 L 535 203 L 380 203 Q 320 120 345 30 Z" fill="var(--svg-danger)" opacity="0.16"/>
+            <text x="445" y="120" text-anchor="middle" fill="var(--svg-danger)" font-size="12" font-weight="700">Zone 4 (c₁–c₃)</text>
+
+            <!-- Key Threshold Markers -->
+            <line x1="137" y1="30" x2="137" y2="205" stroke="var(--svg-ok)" stroke-dasharray="4 3"/>
+            <text x="137" y="218" text-anchor="middle" fill="var(--svg-muted)" font-size="10">0.5 mA</text>
+            <text x="242" y="218" text-anchor="middle" fill="var(--svg-muted)" font-size="10">10 mA</text>
+            <text x="345" y="218" text-anchor="middle" fill="var(--svg-warn)" font-size="10">~40 mA</text>
+            <text x="445" y="218" text-anchor="middle" fill="var(--svg-danger)" font-size="10">500 mA</text>
+
+            <!-- Legend Panel -->
+            <rect x="565" y="25" width="295" height="195" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="582" y="50" fill="var(--svg-ok)" font-size="11.5" font-weight="700">Zone 1 (≤ 0.5 mA): Safe</text>
+            <text x="582" y="66" fill="var(--svg-muted)" font-size="10.5">Slight or no sensation; no harm.</text>
+            <text x="582" y="92" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Zone 2: Painful, Reversible</text>
+            <text x="582" y="108" fill="var(--svg-muted)" font-size="10.5">Muscle contraction; can usually let go.</text>
+            <text x="582" y="134" fill="var(--svg-warn)" font-size="11.5" font-weight="700">Zone 3: Dangerous</text>
+            <text x="582" y="150" fill="var(--svg-muted)" font-size="10.5">Breathing difficulty; heart rhythm risk.</text>
+            <text x="582" y="176" fill="var(--svg-danger)" font-size="11.5" font-weight="700">Zone 4: Fatal Risk</text>
+            <text x="582" y="192" fill="var(--svg-muted)" font-size="10.5">Ventricular fibrillation &amp; severe burns.</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 3.1:</strong> IEC time–current shock zones explaining why 30 mA RCDs must trip within milliseconds before entering Zone 4.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. Basic Protection vs. Fault Protection</h2>
+
+        <h3>2.1 Basic Protection (Against Direct Contact — BS 7671 Sec. 416)</h3>
+        <p>Prevents accidental contact with <em>normally live</em> conductive parts under healthy operating conditions using four methods:</p>
+        <ol>
+          <li><strong>Basic Insulation:</strong> Covering live conductors with durable insulating material (PVC, XLPE).</li>
+          <li><strong>Enclosures:</strong> Housing live terminals inside IP-rated distribution boards or equipment cabinets.</li>
+          <li><strong>Barriers:</strong> Physical guards in switchrooms or substations preventing inadvertent reach.</li>
+          <li><strong>Placing Out of Reach:</strong> Elevating bare overhead conductors or busbars beyond arm's reach.</li>
+        </ol>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five Protective Layers of an Armoured Electrical Cable">
+            <rect width="880" height="175" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Stepped Cutaway -->
+            <rect x="40" y="38" width="160" height="90" rx="4" fill="#1f2937" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="120" y="88" text-anchor="middle" fill="#e5e7eb" font-size="11.5" font-weight="700">5. PVC Outer Sheath</text>
+
+            <rect x="200" y="46" width="160" height="74" fill="#64748b" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="280" y="88" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">4. Armour (SWA / AWA)</text>
+
+            <rect x="360" y="54" width="150" height="58" fill="#334155" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="435" y="88" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">3. Inner Sheath</text>
+
+            <rect x="510" y="62" width="160" height="42" fill="var(--svg-accent)" opacity="0.85" stroke="var(--svg-stroke)"/>
+            <text x="590" y="87" text-anchor="middle" fill="#0b101b" font-size="11.5" font-weight="700">2. Insulation (XLPE/PVC)</text>
+
+            <rect x="670" y="71" width="170" height="24" fill="#d97706" stroke="var(--svg-stroke)"/>
+            <text x="755" y="87" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">1. Conductor (Cu / Al)</text>
+
+            <text x="440" y="154" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Example Designation: 25 mm² Cu / XLPE / AWA / PVC  (AWA = single-core AC; SWA = multicore)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 3.2:</strong> The 5 protective layers of an armoured electrical cable (Mar 2026 Q2(a)(iii)).
+          </div>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why Single-Core AC Cables Use AWA (Not SWA)</div>
+          <p>
+            Armouring a single-core AC cable with magnetic steel wire (SWA) creates a closed magnetic loop around one phase conductor—inducing heavy eddy currents and hysteresis heating. Non-magnetic <strong>Aluminium Wire Armour (AWA)</strong> prevents this heating, whereas multicore cables (where phase + neutral fluxes cancel) safely use SWA.
+          </p>
+        </div>
+
+        <h3>2.2 Fault Protection (Against Indirect Contact)</h3>
+        <p>Protects persons if basic insulation fails under a <strong>single fault condition</strong> (making an exposed metal frame live):</p>
+        <ul>
+          <li><strong>Protective Earthing + Automatic Disconnection of Supply (ADS):</strong> Connects exposed conductive parts to earth so a fault trips the protective device within <strong>0.4 s</strong> (TN) or <strong>0.2 s</strong> (TT).</li>
+          <li><strong>Protective Equipotential Bonding:</strong> Links exposed conductive parts to <em>extraneous conductive parts</em> (water pipes, gas pipes, HVAC ducts, structural steel) so no dangerous touch voltage difference can develop between them.</li>
+          <li><strong>Double / Reinforced Insulation (Non-Conductive Layer):</strong> Class II appliances with no exposed metalwork.</li>
+          <li><strong>Isolation Transformer (Electrical Separation):</strong> Secondary winding is completely <em>isolated from earth</em>. Touching one secondary conductor gives no return path to earth through the human body!</li>
+          <li><strong>SELV / PELV (Extra Low Voltage):</strong> Limits operating voltage below <strong>50 V AC</strong> / <strong>120 V DC</strong>.</li>
+        </ul>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Isolation Transformer &amp; Equipotential Bonding</div>
+          <p>
+            In a normal earthed supply, touching a live wire while standing on the ground completes a circuit back to the earthed transformer neutral. An <strong>isolation transformer</strong> has a 1:1 turns ratio with its secondary winding <strong>ungrounded (floating)</strong>, so touching one secondary wire gives no closed return loop through earth. Meanwhile, <strong>equipotential bonding</strong> ties all nearby metalwork to the same potential so touching two metal surfaces simultaneously produces ≈ 0 V between your hands.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. Residual Current &amp; Earth Fault Devices (RCCB, CBCT, EFR)</h2>
+        <p>Three main devices detect earth leakage / earth faults to disconnect the supply automatically:</p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RCCB and CBCT Toroidal Core Operating Principle">
+            <rect width="880" height="230" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: RCCB Diagram -->
+            <text x="235" y="21" text-anchor="middle" fill="var(--svg-accent)" font-size="12.5" font-weight="700">RCCB / CBCT Operating Principle</text>
+
+            <!-- L and N Lines -->
+            <line x1="40" y1="80" x2="430" y2="80" stroke="var(--svg-danger)" stroke-width="2.5"/>
+            <text x="55" y="72" fill="var(--svg-danger)" font-size="11" font-weight="700">L (I_L)</text>
+            <line x1="40" y1="130" x2="430" y2="130" stroke="var(--svg-accent)" stroke-width="2.5"/>
+            <text x="55" y="122" fill="var(--svg-accent)" font-size="11" font-weight="700">N (I_N)</text>
+
+            <!-- Toroidal Core -->
+            <ellipse cx="235" cy="105" rx="28" ry="52" fill="none" stroke="var(--svg-warn)" stroke-width="5"/>
+            <text x="235" y="176" text-anchor="middle" fill="var(--svg-warn)" font-size="11" font-weight="700">Toroidal Core (CBCT)</text>
+
+            <!-- Sensing Coil & Trip Relay -->
+            <path d="M 235 157 L 235 188 L 315 188" fill="none" stroke="var(--svg-ok)" stroke-width="2"/>
+            <rect x="315" y="168" width="110" height="38" rx="5" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.5"/>
+            <text x="370" y="191" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">Trip Relay (ΔI)</text>
+
+            <!-- Test Button -->
+            <path d="M 165 80 L 165 44 L 305 44 L 305 130" fill="none" stroke="var(--svg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="200" y="34" width="70" height="20" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="235" y="48" text-anchor="middle" fill="var(--svg-text)" font-size="10">Test + R</text>
+
+            <!-- Right: Explanation Box -->
+            <rect x="460" y="25" width="402" height="182" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="478" y="52" fill="var(--svg-ok)" font-size="12" font-weight="700">1. Healthy Circuit: I_L = I_N</text>
+            <text x="478" y="70" fill="var(--svg-muted)" font-size="11">Equal &amp; opposite fluxes cancel → net flux = 0 → no trip.</text>
+            <text x="478" y="102" fill="var(--svg-danger)" font-size="12" font-weight="700">2. Earth Fault: I_L − I_N = I_fault ≠ 0</text>
+            <text x="478" y="120" fill="var(--svg-muted)" font-size="11">Flux imbalance induces coil voltage → trips breaker.</text>
+            <text x="478" y="152" fill="var(--svg-accent)" font-size="11.5" font-weight="700">Ratings:</text>
+            <text x="478" y="170" fill="var(--svg-text)" font-size="11">• Rated I_n: 16, 25, 40, 63, 80, 100, 125 A</text>
+            <text x="478" y="188" fill="var(--svg-text)" font-size="11">• Sensitivity I_Δn: 10, 30 mA (person); 100–500 mA (fire)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 3.3:</strong> Toroidal core flux-balance mechanism used in RCCBs and Core Balance Current Transformers (CBCTs).
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Device</th>
+                <th>Sensing Method</th>
+                <th>Detection Range</th>
+                <th>Primary Application</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>RCCB / RCD</strong></td>
+                <td>Internal toroidal core enclosing L &amp; N (or 3P+N)</td>
+                <td class="nowrap">10 – 500 mA</td>
+                <td>Domestic/commercial shock (30 mA) &amp; fire protection; mandatory in TT systems.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>ELR + CBCT</strong></td>
+                <td>External <strong>Core Balance CT (CBCT)</strong> wrapping all phases + N</td>
+                <td class="nowrap">mA level (30 mA+)</td>
+                <td><strong>Preferred for TT systems</strong> at higher currents (MCCB/ACB) where high soil resistance limits fault current to mA/few A.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>EFR</strong></td>
+                <td>Individual CTs on each phase summed in parallel</td>
+                <td class="nowrap">Ampere level</td>
+                <td>Large equipment &amp; switchgear protection against heavy earth faults.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Overcurrent Protection: Fuses, MCBs &amp; MCCBs</h2>
+
+        <h3>4.1 Overload vs. Short Circuit</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Overload (Healthy Circuit)</th>
+                <th>Short Circuit (Faulty Circuit)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Cause</strong></td>
+                <td>Too many appliances or mechanically overloaded motor; circuit itself is healthy.</td>
+                <td>Direct L–N or L–L contact from damaged insulation or wiring error.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Current &amp; Voltage</strong></td>
+                <td>Gradual moderate rise; system voltage remains normal.</td>
+                <td>Massive instantaneous surge (kA); voltage collapses near fault.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Required Action</strong></td>
+                <td><strong>Inverse-time delay</strong> (allow brief motor starting surges).</td>
+                <td><strong>Instantaneous trip</strong> (milliseconds, before thermal damage).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.2 Thermal-Magnetic MCB Operating Principle &amp; Curves</h3>
+        <p>A Miniature Circuit Breaker (MCB) combines two independent tripping mechanisms in one housing:</p>
+        <ul>
+          <li><strong>Thermal Trip (Bi-metal strip):</strong> Load current heats a bimetallic strip; unequal thermal expansion bends it to unlatch the mechanism with an inverse-time delay (<i>t</i> ∝ <span class="frac"><span class="num">1</span><span class="den"><i>I</i><sup>2</sup></span></span>) for <strong>overloads</strong>.</li>
+          <li><strong>Magnetic Trip (Solenoid coil):</strong> A sudden short-circuit surge generates a strong magnetic field that pulls a plunger <strong>instantaneously</strong> (0.01–0.02 s) to trip the contacts.</li>
+        </ul>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCB Current vs Time Characteristic Curve for Classes B, C, and D">
+            <rect width="880" height="245" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Axes -->
+            <line x1="85" y1="200" x2="540" y2="200" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <line x1="85" y1="200" x2="85" y2="25" stroke="var(--svg-text)" stroke-width="1.5"/>
+            <text x="312" y="228" text-anchor="middle" fill="var(--svg-text)" font-size="11.5">Multiple of Rated Current (I / Iₙ)</text>
+            <text x="38" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" transform="rotate(-90 38 112)">Tripping Time t (s)</text>
+
+            <!-- Thermal Curve -->
+            <path d="M 125 32 Q 145 110 215 150" fill="none" stroke="var(--svg-accent)" stroke-width="3"/>
+            <text x="195" y="78" fill="var(--svg-accent)" font-size="11" font-weight="700">Thermal Region</text>
+            <text x="195" y="94" fill="var(--svg-muted)" font-size="10">(Overload: t ∝ 1/I²)</text>
+
+            <!-- Magnetic Drops B, C, D -->
+            <path d="M 215 150 L 250 150 L 250 185 L 520 185" fill="none" stroke="var(--svg-ok)" stroke-width="2.5"/>
+            <path d="M 215 150 L 325 150 L 325 185" fill="none" stroke="var(--svg-warn)" stroke-width="2.5"/>
+            <path d="M 215 150 L 420 150 L 420 185" fill="none" stroke="var(--svg-danger)" stroke-width="2.5"/>
+
+            <text x="250" y="142" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5" font-weight="700">B (3–5 Iₙ)</text>
+            <text x="325" y="142" text-anchor="middle" fill="var(--svg-warn)" font-size="10.5" font-weight="700">C (5–10 Iₙ)</text>
+            <text x="420" y="142" text-anchor="middle" fill="var(--svg-danger)" font-size="10.5" font-weight="700">D (10–20 Iₙ)</text>
+            <text x="525" y="177" text-anchor="end" fill="var(--svg-muted)" font-size="10">Instantaneous (~0.01–0.02 s)</text>
+
+            <!-- MCB vs MCCB Table Card -->
+            <rect x="565" y="25" width="295" height="190" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="712" y="48" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">MCB vs. MCCB Summary</text>
+            <text x="580" y="74" fill="var(--svg-text)" font-size="10.5">• Rating: MCB ≤ 125 A | MCCB up to 1600 A+</text>
+            <text x="580" y="96" fill="var(--svg-text)" font-size="10.5">• Breaking Cap: MCB ≤ 16 kA | MCCB ≤ 100 kA</text>
+            <text x="580" y="118" fill="var(--svg-text)" font-size="10.5">• Trip Settings: MCB fixed | MCCB adjustable</text>
+            <text x="580" y="140" fill="var(--svg-text)" font-size="10.5">• Shunt/Remote Trip: Standard in MCCB</text>
+            <text x="580" y="168" fill="var(--svg-ok)" font-size="10.5" font-weight="700">MCB Benefits Over Rewireable Fuse:</text>
+            <text x="580" y="186" fill="var(--svg-muted)" font-size="10">Resettable (no wire replacement) + higher</text>
+            <text x="580" y="202" fill="var(--svg-muted)" font-size="10">precision &amp; faster magnetic short-circuit trip.</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 3.4:</strong> Thermal-magnetic MCB characteristic curves (Classes B, C, D) and key differences between MCB and MCCB.
+          </div>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: RCCBs Do NOT Protect Against Overloads or Short Circuits!</div>
+          <p>
+            An RCCB only compares <i>I</i><sub>L</sub> vs. <i>I</i><sub>N</sub>. During a Line-to-Neutral overload or short circuit, <i>I</i><sub>L</sub> = <i>I</i><sub>N</sub>, so an RCCB sees zero imbalance and <strong>will not trip</strong>. Always pair an RCCB with an MCB/fuse, or use an <strong>RCBO</strong> (RCCB + MCB combined in one unit).
+          </p>
+        </div>
+
+        <h3>4.3 Fuses (Pre-Arcing &amp; Total Operating <i>I</i><sup>2</sup><i>t</i>) and MCB vs. MCCB</h3>
+        <p>
+          A <strong>fuse</strong> melts a calibrated element using thermal energy <i>I</i><sup>2</sup><i>t</i>: <strong>Pre-arcing <i>I</i><sup>2</sup><i>t</i></strong> is the energy to heat the element to melting point; <strong>Total operating <i>I</i><sup>2</sup><i>t</i></strong> = Pre-arcing + Arcing energy until complete interruption. Rewireable fuses (BS 3036, ~2 kA breaking capacity) are slow and imprecise compared to HRC cartridge fuses (BS 88, 80 kA) and MCBs.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature</th><th>MCB (Miniature CB)</th><th>MCCB (Moulded Case CB)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Rated Current (<i>I</i><sub>n</sub>)</strong></td><td class="nowrap">1 A – 100 / 125 A</td><td class="nowrap">16 A – 1600 A+</td></tr>
+              <tr><td class="nowrap"><strong>Breaking Capacity</strong></td><td class="nowrap">3 – 16 kA</td><td class="nowrap">25 – 100 kA</td></tr>
+              <tr><td class="nowrap"><strong>Trip Settings</strong></td><td>Fixed thermal &amp; magnetic curve</td><td>Adjustable thermal &amp; magnetic pickup</td></tr>
+              <tr><td class="nowrap"><strong>Application</strong></td><td>Final circuits (lighting, sockets, small motors)</td><td>Main / sub-main distribution boards &amp; heavy industry</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.4 MCB Tripping Classes &amp; Standard Ratings</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>MCB Class</th>
+                <th>Instantaneous Trip (<i>I</i><sub>m</sub>)</th>
+                <th>Typical Applications</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>Class Z</strong></td>
+                <td class="nowrap">2 to 3 × <i>I</i><sub>n</sub></td>
+                <td>Highly sensitive electronic / semiconductor equipment.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Class B</strong></td>
+                <td class="nowrap">3 to 5 × <i>I</i><sub>n</sub></td>
+                <td>Domestic and commercial resistive/lighting circuits with low switching surges.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Class C</strong></td>
+                <td class="nowrap">5 to 10 × <i>I</i><sub>n</sub></td>
+                <td>Inductive loads with moderate switching surges (small motors, fluorescent lighting).</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Class K</strong></td>
+                <td class="nowrap">8 to 12 × <i>I</i><sub>n</sub></td>
+                <td>Inductive and motor loads with high inrush currents.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>Class D</strong></td>
+                <td class="nowrap">10 to 20 × <i>I</i><sub>n</sub></td>
+                <td>Heavy inductive/motor loads, transformers, and welding sets with very high starting currents.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          <strong>Standard MCB Current Ratings:</strong> 1 A, 2 A, 3 A, 4 A, 6 A, 10 A, 13 A, 16 A, 20 A, 25 A, 32 A, 40 A, 50 A, 63 A, 100 A (Available in SP, DP, TP, TPN, 4P).
+        </p>
+      </section>
+
+      <!-- Section 5: Worked Example -->
+      <section id="sec-5" class="content-section">
+        <h2>5. Step-by-Step Worked Example</h2>
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 3.1 — Selecting MCB Rating &amp; Type for a Water Pump (Feb 2025 Q2(f))</h3>
+            <span class="example-badge">EXAM CALCULATION</span>
+          </div>
+          <p>
+            A single-phase <strong>1.5 kW, 230 V, 0.95 p.f.</strong> water pump has <strong>80% efficiency</strong>. Supply impedance is <strong>6 Ω</strong>; supply cable length is <strong>8 m</strong> with resistance <strong>0.04 Ω/m</strong>. Starting current is <strong>3 × nominal current</strong>. Commercially available MCBs: 1 A, 2 A, 6 A, 16 A, 32 A, 63 A, 100 A. Select the MCB rating and type.
+          </p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Convert Mechanical Output Power to Electrical Input Power</div>
+              <div class="formula-box">
+                <span><i>P</i><sub>in</sub> =</span>
+                <span class="frac"><span class="num"><i>P</i><sub>out</sub></span><span class="den"><i>η</i></span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">1500 W</span><span class="den">0.80</span></span>
+                <span>= <strong>1875 W</strong></span>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Calculate Nominal Design Current <i>I</i><sub>B</sub></div>
+              <div class="formula-box">
+                <span><i>I</i><sub>B</sub> =</span>
+                <span class="frac"><span class="num"><i>P</i><sub>in</sub></span><span class="den"><i>V</i> · cos&nbsp;φ</span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">1875</span><span class="den">230 × 0.95</span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">1875</span><span class="den">218.5</span></span>
+                <span>= <strong>8.58 A</strong></span>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 3 — Select MCB Rated Current <i>I</i><sub>n</sub> ≥ <i>I</i><sub>B</sub></div>
+              <div>
+                From the given commercial list (1, 2, 6, 16, 32, 63, 100 A), the smallest rating ≥ 8.58 A is <strong><i>I</i><sub>n</sub> = 16 A</strong>.
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 4 — Check Starting Current &amp; Select MCB Type</div>
+              <div>
+                Starting current: <i>I</i><sub>start</sub> = 3 × 8.58 A = <strong>25.74 A</strong>.<br>
+                Check Class B magnetic lower threshold: 3 × <i>I</i><sub>n</sub> = 3 × 16 A = <strong>48 A</strong>.<br>
+                Since <i>I</i><sub>start</sub> = 25.74 A &lt; 48 A, a <strong>Class B</strong> 16 A MCB will not trip on startup! <em>(Class C [80–160 A] is also acceptable if high motor-switching surges are expected.)</em>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 5 — Verify Earth-Fault Current &amp; RCD Requirement</div>
+              <div>
+                Total cable resistance (out + return): <i>R</i><sub>cable</sub> = 2 × (8 m × 0.04 Ω/m) = 0.64 Ω ⇒ Total loop <i>Z</i><sub>s</sub> = 6 + 0.64 = <strong>6.64 Ω</strong>.<br>
+                <div class="formula-box">
+                  <span><i>I</i><sub>f</sub> =</span>
+                  <span class="frac"><span class="num">230 V</span><span class="den">6.64 Ω</span></span>
+                  <span>= <strong>34.64 A</strong> &lt; 48 A (Class B magnetic trip threshold!)</span>
+                </div>
+                Because <i>I</i><sub>f</sub> = 34.64 A is too low for instantaneous magnetic tripping of the 16 A MCB, a <strong>30 mA RCD / RCCB</strong> must also be installed for rapid earth-fault disconnection.
+              </div>
+            </li>
+          </ol>
+          <div class="final-answer">
+            Selected Device: <strong>16 A, Class B MCB</strong> paired with a <strong>30 mA RCD / RCCB</strong>.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">6. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2024</span><span class="pp-pill">Q2(a)(i–iv)</span><span class="pp-pill">10 Marks</span></div>
+          <p><strong>Question:</strong> (i) Operation of RCCB with illustrations (3m). (ii) How an isolation transformer protects against electric shock (2m). (iii) What is a CBCT and why preferred for TT (2m). (iv) Draw MCB current vs. time curve and differentiate MCB vs. MCCB (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> Draw Figure 3.3: L and N pass through a toroidal core; when <i>I</i><sub>L</sub> = <i>I</i><sub>N</sub> fluxes cancel; during an earth fault <i>I</i><sub>L</sub> ≠ <i>I</i><sub>N</sub> induces a voltage in the sensing coil that trips the relay.</p>
+              <p><strong>(ii)</strong> An isolation transformer's secondary winding is electrically isolated from earth, so touching one secondary conductor while standing on earth creates no closed return path for shock current.</p>
+              <p><strong>(iii)</strong> A <strong>Core Balance Current Transformer (CBCT)</strong> wraps all phase and neutral conductors to sense mA-level residual earth-leakage current. It is preferred in TT systems because high soil loop impedance limits earth-fault current to low values that cannot trip standard overcurrent MCBs.</p>
+              <p><strong>(iv)</strong> Draw Figure 3.4. MCBs are fixed-trip (≤ 100–125 A, ≤ 16 kA) for final circuits; MCCBs handle up to 1600 A+, higher breaking capacities (up to 100 kA), and adjustable trip settings for main/sub-main distribution.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2025</span><span class="pp-pill">Q2(a–e)</span><span class="pp-pill">10 Marks</span></div>
+          <p><strong>Question:</strong> (a) Two LV protection criteria (1m). (b) Three basic protection mechanisms (2m). (c) A 5 A rewireable fuse and 10 A MCB are in series; which operates first on a short circuit and why? (2m). (d) RCCB main components &amp; operation (3m). (e) CBCT &amp; why preferred for TT (2m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(a)</strong> (1) Human protection (basic &amp; fault protection), (2) Equipment protection (overload &amp; short-circuit).</p>
+              <p><strong>(b)</strong> Any three of: Basic insulation, Enclosures, Barriers, Placing out of reach.</p>
+              <p><strong>(c)</strong> Under a massive short-circuit surge, the <strong>10 A MCB operates faster</strong> than a 5 A rewireable fuse because the MCB's magnetic solenoid trips instantaneously (~0.01–0.02 s), whereas a rewireable fuse requires pre-arcing thermal energy (<i>I</i><sup>2</sup><i>t</i>) to melt the wire (unless the fault current is extremely high and melts the 5 A fuse within <span class="frac"><span class="num">1</span><span class="den">2</span></span> cycle before the MCB unlatches—state the magnetic instantaneous vs. thermal melting mechanism clearly).</p>
+              <p><strong>(d) &amp; (e)</strong> Same as Feb 2024 Q2(a)(i) &amp; (iii).</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Mar 2026</span><span class="pp-pill">Q2(a)(i–iii)</span><span class="pp-pill">9 Marks</span></div>
+          <p><strong>Question:</strong> (i) Three methods for fault protection (3m). (ii) Operating principle of a thermal-magnetic circuit breaker for overload and short-circuit protection (4m). (iii) Sketch and label the protective layers of an armoured electrical cable (2m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> Any three of: Protective earthing + ADS, Equipotential bonding, Isolation transformer, SELV/ELV, Double/reinforced insulation.</p>
+              <p><strong>(ii)</strong> Explain the <strong>bi-metal thermal strip</strong> (heats and bends slowly with inverse-time characteristic <i>t</i> ∝ <span class="frac"><span class="num">1</span><span class="den"><i>I</i><sup>2</sup></span></span> for overloads) and the <strong>electromagnetic solenoid</strong> (trips instantaneously on high short-circuit currents).</p>
+              <p><strong>(iii)</strong> Sketch and label Figure 3.2: Conductor → Insulation → Inner Sheath → Armour (SWA/AWA) → PVC Outer Sheath.</p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 7: Quiz & Cheat Sheet -->
+      <section id="sec-7" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">7. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 5 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="Class D MCBs trip magnetically at 10–20 × In, accommodating high motor starting surges.">
+          <div class="quiz-question">1. Which MCB class has an instantaneous magnetic trip range of 10 to 20 × <i>I</i><sub>n</sub> for high-inrush motors?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) Class Z</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) Class B</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) Class D</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Basic insulation, enclosures, barriers, and placing out of reach are Basic Protection (direct contact).">
+          <div class="quiz-question">2. Which of the following is a Basic Protection measure (against direct contact)?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) Enclosures and basic insulation</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) Equipotential bonding</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) Isolation transformer</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Single-core AC cables use AWA (Aluminium Wire Armour) to prevent eddy-current heating.">
+          <div class="quiz-question">3. What does AWA stand for in <code>25 mm² Cu/XLPE/AWA/PVC</code>?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) Armoured Wire Alloy</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) Aluminium Wire Armour</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) Annealed Wire Assembly</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Zone 4 corresponds to dangerous ventricular fibrillation and fatal shock risk.">
+          <div class="quiz-question">4. On the IEC body-current shock chart, which zone represents high probability of ventricular fibrillation?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) Zone 2</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) Zone 4</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) Zone 1</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="Protective bonding equalizes potential between exposed and extraneous conductive parts (pipes, ducts, steelwork).">
+          <div class="quiz-question">5. What is the primary purpose of protective equipotential bonding?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q5" value="A"> A) Increase short-circuit current</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="B"> B) Reduce cable voltage drop</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="C"> C) Equalize potential between exposed and extraneous metal parts</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>MCB Classes (<i>I</i><sub>m</sub>)</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li><strong>Z:</strong> 2–3 <i>I</i><sub>n</sub> · <strong>B:</strong> 3–5 <i>I</i><sub>n</sub> · <strong>C:</strong> 5–10 <i>I</i><sub>n</sub></li>
+              <li><strong>K:</strong> 8–12 <i>I</i><sub>n</sub> · <strong>D:</strong> 10–20 <i>I</i><sub>n</sub></li>
+              <li><strong>Thermal:</strong> Bi-metal strip (overload)</li>
+              <li><strong>Magnetic:</strong> Solenoid (short circuit)</li>
+            </ul>
+          </div>
+          <div class="cheat-card">
+            <h4>Earth Fault Devices</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li><strong>RCCB:</strong> 10/30 mA (person), 100–500 mA (fire)</li>
+              <li><strong>ELR + CBCT:</strong> mA detection (ideal for TT)</li>
+              <li><strong>EFR:</strong> Individual CTs, Ampere-level</li>
+              <li><strong>Isolation Xfmr:</strong> Floating secondary</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch02-earthing-systems.html">← Previous: Chapter 2 — Earthing Systems</a>
+        <a class="btn btn-primary" href="ch04-demand-and-cable-sizing.html">Next: Chapter 4 — Demand &amp; Cable Sizing →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

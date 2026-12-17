@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EE2309: Electrical Installations — Reference Handbook</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>Electrical Installations Handbook</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-container">
+    <section class="hub-hero">
+      <div class="hub-kicker">University of Sri Jayewardenepura · Dept. of Electrical &amp; Electronic Engineering</div>
+      <h1>EE2309: Electrical Installations</h1>
+      <p style="color: var(--text-muted); max-width: 78ch; margin-bottom: 0;">
+        A structured, reference-book-grade study handbook built from your lecture notes, handouts, datasheets, and
+        2024–2026 past examination papers—featuring inline engineering diagrams, <em>Why / How / What Happens If</em> boxes,
+        zero-magic-numbers worked calculations, and interactive self-checks.
+      </p>
+
+      <div class="hub-stats">
+        <span class="stat-pill"><strong>Credits:</strong> 3 (SLQF Level 4)</span>
+        <span class="stat-pill"><strong>Pre-requisite:</strong> EE1201</span>
+        <span class="stat-pill"><strong>End-Semester Exam:</strong> 70%</span>
+        <span class="stat-pill"><strong>Continuous Assessment:</strong> 30% (Labs, Assignments, Quizzes)</span>
+        <span class="stat-pill"><strong>Standard:</strong> BS 7671 (IET Wiring Regulations) / IEC 60364</span>
+      </div>
+
+      <div class="progress-panel">
+        <div class="progress-header">
+          <strong>Course Study Progress</strong>
+          <span class="mono" data-progress-text>0 / 9 chapters completed (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" data-progress-fill></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hub-controls">
+      <h2 style="margin: 0; border: none; padding: 0;">Course Chapters (9 Chunks)</h2>
+      <input type="search" class="search-input" data-hub-search placeholder="Filter chapters by topic, PDF, or keyword (e.g. earthing, lumen, RCD)...">
+    </div>
+
+    <p data-search-empty style="display: none; color: var(--text-muted); padding: 1rem 0;">
+      No chapters match your search filter.
+    </p>
+
+    <section class="chapter-grid" aria-label="Course Chapters">
+      <!-- Chapter 1 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch01" data-keywords="wiring regulations legal framework pucsl ceb leco electricity act 2009 bs 7671 iec 60364 voltage classification lv mv hv elv">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 01</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Wiring Regulations &amp; Legal Framework</h3>
+          <p>Sri Lankan grid structure, Electricity Act No. 20 of 2009, PUCSL/CEB/LECO, voltage bands &amp; risks, BS 7671 hierarchy, and residential installation anatomy.</p>
+          <div class="chapter-sources">Source: EE2309_Lecture1.pdf · Feb 24/25 &amp; Mar 26 Q1(a)</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch01-wiring-regulations.html">Open Chapter 1 →</a>
+      </article>
+
+      <!-- Chapter 2 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch02" data-keywords="earthing systems tn-s tn-c-s tn-c tt it earth fault loop impedance electrode resistance megger 3-pole 4-pole">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 02</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Earthing Systems &amp; Electrode Resistance</h3>
+          <p>Neutral vs. equipment earthing, TN-S/TN-C-S/TN-C/TT/IT schemes, earth fault loop impedance (Z<sub>s</sub>), rod &amp; hemisphere electrode derivations, and 3/4-pole megger testing.</p>
+          <div class="chapter-sources">Sources: Earthing Systems_1, _2, _HO · Feb 24/25 &amp; Mar 26 Q1</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch02-earthing-systems.html">Open Chapter 2 →</a>
+      </article>
+
+      <!-- Chapter 3 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch03" data-keywords="safety electric shock protection rccb rcd cbct mcb mccb fuse selv pelv isolation transformer thermal magnetic">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 03</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Safety &amp; Protection Against Electric Shock</h3>
+          <p>Basic, fault, and additional protection; SELV/PELV; isolation transformers; RCCB, CBCT, MCB (Class B/C/D/K/Z), MCCB, and fuse discrimination.</p>
+          <div class="chapter-sources">Sources: Safety &amp; Design Criteria, Protection against electric shocks_HO</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch03-safety-and-shock-protection.html">Open Chapter 3 →</a>
+      </article>
+
+      <!-- Chapter 4 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch04" data-keywords="maximum demand diversity cable sizing derating voltage drop adiabatic table 4d1a 4d1b">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 04</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Maximum Demand, Diversity &amp; Cable Sizing</h3>
+          <p>Premises diversity tables, design current, derating factors (C<sub>a</sub>, C<sub>g</sub>, C<sub>i</sub>), Table 4D1A/4D1B lookups, voltage drop limits, and adiabatic PE sizing.</p>
+          <div class="chapter-sources">Sources: Demand Calculation, _HO, Sizing of Cables-Data Sheet</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch04-demand-and-cable-sizing.html">Open Chapter 4 →</a>
+      </article>
+
+      <!-- Chapter 5 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch05" data-keywords="cad wiring diagram symbols ring radial socket 2-way intermediate switching">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 05</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>CAD Wiring Diagrams &amp; Standard Symbols</h3>
+          <p>Single-line, schematic, and layout drawings; ring vs. radial socket circuits (32 A / 100 m² rule); 2-way switching; and full standard electrical symbol reference.</p>
+          <div class="chapter-sources">Sources: CAD based wiring diagram design, Standard Electrical symbols</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch05-cad-wiring-and-symbols.html">Open Chapter 5 →</a>
+      </article>
+
+      <!-- Chapter 6 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch06" data-keywords="artificial lighting lumen method illuminance luminance polar intensity utilization maintenance factor shr cct">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 06</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Artificial Lighting Design</h3>
+          <p>Luminous flux, intensity, illuminance, luminance, CCT, inverse square &amp; cosine laws, lumen method (Room Index K, UF, MF), SHR, and room luminaire layouts.</p>
+          <div class="chapter-sources">Sources: Artificial Lighting, Artificial Lighting II-HO</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch06-artificial-lighting.html">Open Chapter 6 →</a>
+      </article>
+
+      <!-- Chapter 7 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch07" data-keywords="lightning protection lps bs en iec 62305 rolling sphere protective angle mesh air rod down conductor">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 07</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Lightning Protection Systems</h3>
+          <p>Sources &amp; types of damage (IEC 62305), LPL I–IV, rolling sphere, protective angle &amp; mesh methods, air terminations, down conductors, and earthing.</p>
+          <div class="chapter-sources">Sources: EE2309_6-Lightning Protection.pdf · Feb 24/25 &amp; Mar 26 Q4</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch07-lightning-protection.html">Open Chapter 7 →</a>
+      </article>
+
+      <!-- Chapter 8 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch08" data-keywords="elv extra low voltage cctv ip analog pabx hosted on-site pa public address smoke detector access control">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 08</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Extra Low Voltage (ELV) Systems</h3>
+          <p>CCTV (Analog vs. IP), fire detection &amp; smoke detector spacing, Public Address (PA), hosted vs. on-site PBX, access control, and LV/ELV segregation.</p>
+          <div class="chapter-sources">Sources: Lec 7_ELV Systems.pdf · Feb 24/25 &amp; Mar 26 Q5(b)</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch08-elv-systems.html">Open Chapter 8 →</a>
+      </article>
+
+      <!-- Chapter 9 -->
+      <article class="chapter-card is-ready" data-chapter-card="ch09" data-keywords="documentation testing certification boq inspection seven everyday tests wandering lead continuity insulation polarity">
+        <div>
+          <div class="chapter-card-top">
+            <span class="chapter-num">CHAPTER 09</span>
+            <span class="status-badge status-ready" data-status-badge>Ready</span>
+          </div>
+          <h3>Documentation, Testing &amp; Certification</h3>
+          <p>Technical documentation, visual inspection, dead &amp; live testing ("Seven Everyday Tests", CPC wandering-lead test), and installation certification.</p>
+          <div class="chapter-sources">Sources: 8-Documentation..., 8_ii-...Handout, 9-Documentation_HO</div>
+        </div>
+        <a class="btn btn-primary" href="chapters/ch09-documentation-testing-certification.html">Open Chapter 9 →</a>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <h2>Past Paper Coverage Matrix (2024–2026)</h2>
+      <p style="color: var(--text-muted);">
+        Every question from your three uploaded End-Semester Examination papers is mapped to its corresponding chapter so you can practice exam questions right after studying each topic.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Exam Question</th>
+              <th>Feb 2024</th>
+              <th>Feb 2025</th>
+              <th>Mar 2026</th>
+              <th>Mapped Chapters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="nowrap"><strong>Q1 (20 Marks)</strong></td>
+              <td>Regulations, voltage bands, earthing importance/types, rod resistance derivation, 4-pole megger</td>
+              <td>Regulations, voltage risks, earthing, TN variants, 3-pole megger, pipe electrode derivation</td>
+              <td>BS 7671 scope/necessity, TN-S vs TN-C-S, hemispherical electrode derivation</td>
+              <td><a href="chapters/ch01-wiring-regulations.html#past-papers">Ch 1 (Q1a)</a> &amp; <a href="chapters/ch02-earthing-systems.html#past-papers">Ch 2 (Q1b–g)</a></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>Q2 (20–25 Marks)</strong></td>
+              <td>RCCB, isolation xfmr, CBCT, MCB vs MCCB, 3-ph 30 kW cable sizing &amp; MCB, jeweler shop demand</td>
+              <td>Protection criteria, fuse vs MCB, RCCB, CBCT, 1-ph 1.5 kW pump MCB rating/type</td>
+              <td>Fault protection methods, thermal-magnetic MCB/MCCB, armoured cable layers, adiabatic PE, 3-ph 50 kW cable sizing</td>
+              <td><a href="chapters/ch03-safety-and-shock-protection.html#past-papers">Ch 3</a> &amp; <a href="chapters/ch04-demand-and-cable-sizing.html#past-papers">Ch 4</a></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>Q3 (20–30 Marks)</strong></td>
+              <td>Illuminance/luminance, polar diagram, street lamp lux, office lumen design &amp; layout</td>
+              <td>Cable selection (24 kW 3-ph &amp; 6 kW 1-ph), office AC &amp; lighting design, demand factors, ring/radial sockets</td>
+              <td>Flux/intensity/illuminance, CCT (3000K vs 5000K), dual street lamps, classroom UF &amp; luminaires</td>
+              <td><a href="chapters/ch04-demand-and-cable-sizing.html#past-papers">Ch 4</a>, <a href="chapters/ch05-cad-wiring-and-symbols.html#past-papers">Ch 5</a> &amp; <a href="chapters/ch06-artificial-lighting.html#past-papers">Ch 6</a></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>Q4 (15–20 Marks)</strong></td>
+              <td>LPS importance, components, air termination types, rolling sphere, AC unit separation distance (LPL II)</td>
+              <td>Lightning damage sources/types (IEC 62305), LPS components, rolling sphere, Class I LPS on 60×30×30 m building</td>
+              <td>IEC 62305 standard, LPS components, striking distance, good earthing traits, protective angle &amp; rolling sphere spacing</td>
+              <td><a href="chapters/ch07-lightning-protection.html#past-papers">Ch 7</a></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>Q5 (15–20 Marks)</strong></td>
+              <td>Inspection/testing procedure, Seven Everyday Tests, CPC continuity, ELV, hosted vs on-site PBX, PA, smoke detectors</td>
+              <td>ELV definition/examples, PA system, PBX comparison, CCTV selection/types, access control, corridor smoke detectors</td>
+              <td>3 stages before energizing, visual inspection items, wandering lead CPC test, CCTV components &amp; Analog vs IP</td>
+              <td><a href="chapters/ch08-elv-systems.html#past-papers">Ch 8</a> &amp; <a href="chapters/ch09-documentation-testing-certification.html#past-papers">Ch 9</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

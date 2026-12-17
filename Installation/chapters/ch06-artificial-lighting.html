@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 6: Artificial Lighting Design — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 06 · Artificial Lighting Design</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. Photometry &amp; Lamps vs. Luminaires</a>
+        <a href="#sec-2">2. Illumination Laws (Point-by-Point)</a>
+        <a href="#sec-3">3. CCT, CRI &amp; Distribution Types</a>
+        <a href="#sec-4">4. Lumen Method &amp; Spacing Design</a>
+        <a href="#sec-5">5. Step-by-Step Worked Examples</a>
+        <a href="#past-papers">6. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-7">7. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 06 · LIGHTING DESIGN</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch06" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Artificial Lighting Design &amp; Photometric Engineering</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Master photometric quantities, Inverse Square &amp; Cosine-Cubed street-lighting laws, CCT/CRI selection,
+          and the complete Lumen Method (Room Index <i>K</i>, Utilization Factor, Maintenance Factor, SHR, and luminaire layout grids).
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 5:</strong> Design an artificial lighting system for a given space.</li>
+            <li>Calculate point-by-point illuminance and full interior luminaire layouts.</li>
+            <li><strong>Source Material:</strong> <code>EE2309_5-Artificial Lighting.pdf</code>, <code>EE2309_5_Artificial Lighting II-HO.pdf</code> · <strong>Past Papers:</strong> Feb 24 Q3, Feb 25 Q3(c–e, g), Mar 26 Q3.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. Photometric Quantities, Polar Diagrams &amp; Lamps vs. Luminaires</h2>
+        <p>
+          Visible light spans <strong>380 nm (violet) to 780 nm (red)</strong>, with human eye sensitivity <i>V</i>(<i>λ</i>) peaking at <strong>555 nm</strong> (green-yellow, max efficacy <strong>680 lm/W</strong>).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Quantity</th>
+                <th>Symbol</th>
+                <th>Unit</th>
+                <th>Definition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Luminous Flux</strong></td><td class="nowrap"><i>Φ</i></td><td class="nowrap">lumen (lm)</td><td>Total visible light power emitted by a source per second.</td></tr>
+              <tr><td class="nowrap"><strong>Luminous Intensity</strong></td><td class="nowrap"><i>I</i></td><td class="nowrap">candela (cd)</td><td>Luminous flux emitted per unit solid angle (1 cd = 1 lm/sr) in a given direction.</td></tr>
+              <tr><td class="nowrap"><strong>Illuminance</strong></td><td class="nowrap"><i>E</i></td><td class="nowrap">lux (lx)</td><td>Luminous flux incident per unit surface area (1 lx = 1 lm/m²).</td></tr>
+              <tr><td class="nowrap"><strong>Luminance</strong></td><td class="nowrap"><i>L</i></td><td class="nowrap">cd/m²</td><td>Luminous intensity per unit projected area (perceived surface brightness).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul>
+          <li><strong>Polar Intensity Diagram:</strong> A polar plot showing luminous intensity <i>I</i> (cd per 1000 lm) as a function of angle around a luminaire—used to visualize beam spread and compute vertical/horizontal illuminance.</li>
+          <li><strong>Lamp vs. Luminaire:</strong> A <strong>lamp</strong> is the replaceable light-emitting source itself (e.g., LED tube, CFL, HPSV bulb). A <strong>luminaire</strong> is the complete lighting fixture housing the lamp(s), sockets, ballast/driver, reflectors, and diffusers/louvers.</li>
+        </ul>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. Point-by-Point Illumination Laws</h2>
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inverse Square and Cosine-Cubed Law Geometry">
+            <rect width="880" height="215" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Pole & Lamp -->
+            <line x1="120" y1="180" x2="120" y2="38" stroke="var(--svg-stroke)" stroke-width="3"/>
+            <circle cx="120" cy="38" r="10" fill="var(--svg-warn)"/>
+            <text x="120" y="22" text-anchor="middle" fill="var(--svg-warn)" font-size="11" font-weight="700">Lamp (I cd)</text>
+
+            <!-- Ground -->
+            <line x1="60" y1="180" x2="460" y2="180" stroke="var(--svg-text)" stroke-width="1.5"/>
+
+            <!-- Vertical Ray h -->
+            <line x1="120" y1="48" x2="120" y2="180" stroke="var(--svg-ok)" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="106" y="115" text-anchor="end" fill="var(--svg-ok)" font-size="11" font-weight="700">h</text>
+            <text x="120" y="198" text-anchor="middle" fill="var(--svg-ok)" font-size="11" font-weight="700">Point A (Directly Below)</text>
+
+            <!-- Slant Ray y -->
+            <line x1="127" y1="45" x2="360" y2="180" stroke="var(--svg-accent)" stroke-width="2"/>
+            <text x="260" y="102" fill="var(--svg-accent)" font-size="11" font-weight="700">Slant y = √(h² + x²)</text>
+            <text x="155" y="88" fill="var(--svg-warn)" font-size="11" font-weight="700">θ</text>
+            <text x="240" y="198" text-anchor="middle" fill="var(--svg-text)" font-size="11">Horizontal distance x</text>
+            <text x="360" y="198" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">Point B</text>
+
+            <!-- Formulas Panel -->
+            <rect x="495" y="25" width="365" height="165" rx="8" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <text x="515" y="55" fill="var(--svg-ok)" font-size="12" font-weight="700">Directly Below (Point A): E<tspan baseline-shift="sub" font-size="8">A</tspan> = I / h²</text>
+            <text x="515" y="88" fill="var(--svg-accent)" font-size="12" font-weight="700">Horizontal Plane (Point B):</text>
+            <text x="515" y="112" fill="var(--svg-text)" font-size="11.5">cos θ = h / y     where y = √(h² + x²)</text>
+            <text x="515" y="138" fill="var(--svg-text)" font-size="11.5">E<tspan baseline-shift="sub" font-size="8">B</tspan> = (I cos θ) / y² = (I cos³ θ) / h²</text>
+            <text x="515" y="168" fill="var(--svg-muted)" font-size="10.5">For multiple lamps: add E<tspan baseline-shift="sub" font-size="7.5">B</tspan> from each lamp!</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 6.1:</strong> Inverse Square Law and Lambert's Cosine-Cubed Law for horizontal road/walkway illuminance.
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <span>Inverse Square: <i>E</i><sub>A</sub> =</span>
+          <span class="frac"><span class="num"><i>I</i></span><span class="den"><i>h</i><sup>2</sup></span></span>
+          <span class="formula-sep">|</span>
+          <span>Cosine-Cubed: <i>E</i><sub>B</sub> =</span>
+          <span class="frac"><span class="num"><i>I</i> · cos&nbsp;<i>θ</i></span><span class="den"><i>y</i><sup>2</sup></span></span>
+          <span>=</span>
+          <span class="frac"><span class="num"><i>I</i> · cos<sup>3</sup>&nbsp;<i>θ</i></span><span class="den"><i>h</i><sup>2</sup></span></span>
+          <span>=</span>
+          <span class="frac"><span class="num"><i>I</i> · <i>h</i></span><span class="den">(<i>h</i><sup>2</sup> + <i>x</i><sup>2</sup>)<sup>3/2</sup></span></span>
+        </div>
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why Horizontal Road Illuminance Follows cos³ θ</div>
+          <p>
+            One factor of cos&nbsp;<i>θ</i> comes from Lambert's Cosine Law (tilted beam spreading over a larger horizontal area), and two more factors come from the slant distance <i>y</i> = <span class="frac"><span class="num"><i>h</i></span><span class="den">cos&nbsp;<i>θ</i></span></span> in the Inverse Square Law (<span class="frac"><span class="num">1</span><span class="den"><i>y</i><sup>2</sup></span></span> = <span class="frac"><span class="num">cos<sup>2</sup>&nbsp;<i>θ</i></span><span class="den"><i>h</i><sup>2</sup></span></span>)—combining to give <strong>cos³&nbsp;<i>θ</i></strong>!
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. Lamp Technologies, CCT, CRI &amp; Light Distribution</h2>
+        <ul>
+          <li><strong>Correlated Colour Temperature (CCT, K):</strong>
+            <ul>
+              <li><strong>Warm White (2700–3000 K):</strong> Relaxing, cozy, yellowish-warm; good for lounges/bedrooms, can induce drowsiness during intense reading.</li>
+              <li><strong>Neutral / Cool White (3300–5300 K, e.g., 4000–5000 K):</strong> Crisp, alert, mimics daylight—improves visual clarity, contrast, and concentration in <strong>libraries, classrooms, and offices</strong>.</li>
+            </ul>
+          </li>
+          <li><strong>Colour Rendering Index (CRI / <i>R</i><sub>a</sub>):</strong> 85–100 Excellent (LED, Incandescent), 65–75 Good, 0–55 Poor (LPSV/HPSV street lamps).</li>
+          <li><strong>5 Distribution Types:</strong> <strong>Direct</strong> (≥ 90% down), <strong>Semi-Direct</strong> (60% down / 40% up), <strong>Diffused</strong> (equal), <strong>Semi-Indirect</strong> (40% down / 60% up), <strong>Indirect</strong> (≥ 90% up).</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Lamp Type</th><th>Efficacy (lm/W)</th><th>CRI</th><th>Lifespan (hrs)</th><th>Typical Use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>Incandescent</strong></td><td class="nowrap">10 – 15</td><td class="nowrap">100</td><td class="nowrap">~1,000</td><td>Obsolete residential (high IR heat)</td></tr>
+              <tr><td class="nowrap"><strong>Fluorescent / CFL</strong></td><td class="nowrap">40 – 90</td><td class="nowrap">80 – 85</td><td class="nowrap">8,000 – 12,000</td><td>Offices, classrooms (contains Hg)</td></tr>
+              <tr><td class="nowrap"><strong>HPSV / LPSV (HID)</strong></td><td class="nowrap">90 – 180</td><td class="nowrap">0 – 25</td><td class="nowrap">15,000 – 24,000</td><td>Street lighting (yellow/orange)</td></tr>
+              <tr><td class="nowrap"><strong>LED (Solid-State)</strong></td><td class="nowrap">100 – 160+</td><td class="nowrap">80 – 95</td><td class="nowrap">40,000 – 100,000</td><td>Modern indoor, industrial &amp; street</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Lumen Method &amp; Room Layout Design</h2>
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Room Cavity Height Hm and Symmetrical Luminaire Layout Grid">
+            <rect width="880" height="205" rx="8" fill="var(--svg-bg)"/>
+
+            <!-- Left: Heights -->
+            <text x="190" y="25" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Room Cavity Geometry</text>
+            <rect x="65" y="42" width="250" height="130" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <line x1="65" y1="138" x2="315" y2="138" stroke="var(--svg-warn)" stroke-dasharray="4 3" stroke-width="1.8"/>
+            <text x="190" y="132" text-anchor="middle" fill="var(--svg-warn)" font-size="10.5">Working Plane (H₀)</text>
+            <rect x="160" y="42" width="60" height="10" fill="var(--svg-accent)"/>
+            <line x1="330" y1="52" x2="330" y2="138" stroke="var(--svg-ok)" stroke-width="2"/>
+            <text x="342" y="98" fill="var(--svg-ok)" font-size="11" font-weight="700">H<tspan baseline-shift="sub" font-size="8">m</tspan> = H₁ − H₀</text>
+
+            <!-- Right: Symmetrical Grid -->
+            <text x="645" y="25" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Symmetrical Layout (S and S/2)</text>
+            <rect x="465" y="42" width="360" height="130" fill="var(--svg-surface)" stroke="var(--svg-stroke)"/>
+            <!-- 3x2 luminaires -->
+            <rect x="515" y="65" width="34" height="14" rx="2" fill="var(--svg-warn)"/>
+            <rect x="628" y="65" width="34" height="14" rx="2" fill="var(--svg-warn)"/>
+            <rect x="741" y="65" width="34" height="14" rx="2" fill="var(--svg-warn)"/>
+            <rect x="515" y="128" width="34" height="14" rx="2" fill="var(--svg-warn)"/>
+            <rect x="628" y="128" width="34" height="14" rx="2" fill="var(--svg-warn)"/>
+            <rect x="741" y="128" width="34" height="14" rx="2" fill="var(--svg-warn)"/>
+            <text x="490" y="108" text-anchor="middle" fill="var(--svg-muted)" font-size="10">S/2</text>
+            <text x="588" y="108" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5" font-weight="700">← S →</text>
+            <text x="702" y="108" text-anchor="middle" fill="var(--svg-ok)" font-size="10.5" font-weight="700">← S →</text>
+            <text x="800" y="108" text-anchor="middle" fill="var(--svg-muted)" font-size="10">S/2</text>
+            <text x="645" y="190" text-anchor="middle" fill="var(--svg-muted)" font-size="10.5">Spacing S ≤ SHR × H<tspan baseline-shift="sub" font-size="8">m</tspan>   (Wall-to-first-row = S / 2)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 6.2:</strong> Mounting height above working plane (<i>H</i><sub>m</sub>) and symmetrical luminaire spacing rule (<i>S</i> and <i>S</i>/2).
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <span>Room Index: <i>K</i> =</span>
+          <span class="frac"><span class="num"><i>L</i> × <i>W</i></span><span class="den">(<i>L</i> + <i>W</i>) · <i>H</i><sub>m</sub></span></span>
+          <span class="formula-sep">|</span>
+          <span>Luminaires: <i>N</i> =</span>
+          <span class="frac"><span class="num"><i>E</i> × <i>L</i> × <i>W</i></span><span class="den"><i>N</i><sub>L</sub> × <i>φ</i> × <i>MF</i> × <i>UF</i></span></span>
+          <span class="formula-sep">|</span>
+          <span><i>S</i><sub>max</sub> = <i>SHR</i> × <i>H</i><sub>m</sub></span>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          <strong>Maintenance Factor:</strong> <i>MF</i> = <i>LLMF</i> (Lamp Lumen Maintenance) × <i>LSF</i> (Lamp Survival) × <i>LMF</i> (Luminaire dirt) × <i>RSMF</i> (Room Surface dirt).
+          <strong>Uniformity:</strong> <i>u</i> = <span class="frac"><span class="num"><i>E</i><sub>min</sub></span><span class="den"><i>E</i><sub>avg</sub></span></span> (CIBSE &gt; 0.8; DIN &gt; 0.6).
+        </p>
+
+        <h3>Utilization Factor (UF) Reference Table (Philips 7 W LED)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Room Index <i>K</i></th><th>80/50/30</th><th>70/50/30</th><th>70/50/20</th><th>70/30/10</th><th>50/30/10</th><th>30/10/10</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>0.60</strong></td><td class="nowrap">0.33</td><td class="nowrap">0.30</td><td class="nowrap">0.29</td><td class="nowrap">0.21</td><td class="nowrap">0.17</td><td class="nowrap">0.09</td></tr>
+              <tr><td class="nowrap"><strong>0.80</strong></td><td class="nowrap">0.42</td><td class="nowrap">0.37</td><td class="nowrap">0.36</td><td class="nowrap">0.28</td><td class="nowrap">0.22</td><td class="nowrap">0.13</td></tr>
+              <tr><td class="nowrap"><strong>1.00</strong></td><td class="nowrap">0.49</td><td class="nowrap">0.44</td><td class="nowrap">0.42</td><td class="nowrap">0.33</td><td class="nowrap">0.27</td><td class="nowrap">0.16</td></tr>
+              <tr><td class="nowrap"><strong>1.25</strong></td><td class="nowrap">0.56</td><td class="nowrap">0.50</td><td class="nowrap">0.48</td><td class="nowrap">0.39</td><td class="nowrap">0.31</td><td class="nowrap">0.20</td></tr>
+              <tr><td class="nowrap"><strong>1.50</strong></td><td class="nowrap">0.62</td><td class="nowrap">0.55</td><td class="nowrap">0.53</td><td class="nowrap">0.44</td><td class="nowrap">0.35</td><td class="nowrap">0.23</td></tr>
+              <tr><td class="nowrap"><strong>2.00</strong></td><td class="nowrap">0.70</td><td class="nowrap">0.63</td><td class="nowrap">0.60</td><td class="nowrap">0.50</td><td class="nowrap">0.40</td><td class="nowrap">0.28</td></tr>
+              <tr><td class="nowrap"><strong>3.00</strong></td><td class="nowrap">0.81</td><td class="nowrap">0.72</td><td class="nowrap">0.68</td><td class="nowrap">0.59</td><td class="nowrap">0.48</td><td class="nowrap">0.34</td></tr>
+              <tr><td class="nowrap"><strong>5.00</strong></td><td class="nowrap">0.92</td><td class="nowrap">0.82</td><td class="nowrap">0.76</td><td class="nowrap">0.67</td><td class="nowrap">0.55</td><td class="nowrap">0.40</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: Linear UF Interpolation</div>
+          <p>
+            If your Room Index <i>K</i> falls between two rows (e.g., <i>K</i> = 1.92 between 1.50 and 2.00), interpolate linearly: <i>UF</i> = <i>UF</i><sub>low</sub> + <span class="frac"><span class="num"><i>K</i> − <i>K</i><sub>low</sub></span><span class="den"><i>K</i><sub>high</sub> − <i>K</i><sub>low</sub></span></span> × (<i>UF</i><sub>high</sub> − <i>UF</i><sub>low</sub>).
+          </p>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If You Ignore the Maintenance Factor (Set MF = 1)?</div>
+          <p>
+            Over 2–3 years, lamp lumen output decays and dust coats reflectors and walls. Designing with <i>MF</i> = 1 causes room illuminance to drop 25–40% below the required lux level—failing workplace standards.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: Working Plane Height <i>H</i><sub>0</sub> &amp; Twin-Lamp Flux</div>
+          <p>
+            Always use mounting height above the working plane <i>H</i><sub>m</sub> = <i>H</i><sub>1</sub> − <i>H</i><sub>0</sub> (not ceiling height <i>H</i><sub>1</sub>), and remember to multiply single-lamp lumens by <i>N</i><sub>L</sub> = 2 for twin-lamp luminaires!
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 5: Worked Example -->
+      <section id="sec-5" class="content-section">
+        <h2>5. Step-by-Step Worked Example</h2>
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 6.1 — Philips 7 W LED Lumen Method (Lecture Problem)</h3>
+            <span class="example-badge">CALCULATION</span>
+          </div>
+          <p>
+            Room <i>L</i> = 6 m, <i>W</i> = 5 m, <i>H</i><sub>1</sub> = 3.5 m, <i>H</i><sub>0</sub> = 1.0 m (<i>H</i><sub>m</sub> = 2.5 m), reflectances 80/50/30, target <i>E</i> = 100 lx, single-lamp 7 W LED (<i>φ</i> = 806 lm, <i>LLMF</i> = 0.70 = <i>MF</i>). UF table (80/50/30): <i>K</i>=1.00 → 0.49; <i>K</i>=1.25 → 0.56.
+          </p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Room Index <i>K</i> &amp; Linear UF Interpolation</div>
+              <div class="formula-box">
+                <span><i>K</i> =</span>
+                <span class="frac"><span class="num">6 × 5</span><span class="den">(6 + 5) × 2.5</span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">30</span><span class="den">27.5</span></span>
+                <span>= <strong>1.09</strong></span>
+                <span class="formula-sep">⇒</span>
+                <span><i>UF</i> = 0.49 +</span>
+                <span class="frac"><span class="num">1.09 − 1.00</span><span class="den">1.25 − 1.00</span></span>
+                <span>(0.56 − 0.49) = <strong>0.515</strong></span>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Number of Luminaires</div>
+              <div class="formula-box">
+                <span><i>N</i> =</span>
+                <span class="frac"><span class="num">100 × 6 × 5</span><span class="den">1 × 806 × 0.70 × 0.515</span></span>
+                <span>=</span>
+                <span class="frac"><span class="num">3000</span><span class="den">290.56</span></span>
+                <span>= 10.33 ⇒ <strong>12 luminaires</strong> (3 × 4 symmetrical grid)</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 6: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">6. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <!-- Feb 2024 Q3 -->
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2024</span><span class="pp-pill">Q3(a–c)</span><span class="pp-pill">20 Marks</span></div>
+          <p><strong>Question:</strong> (a) Define Illuminance &amp; Luminance, Polar intensity diagram, Lamp vs. Luminaire (6m). (b) 250 W sodium lamp (22,500 cd) at <i>h</i> = 5 m above road: find illuminance directly below and at 6 m horizontal distance (5m). (c) Office 20×10×3 m, 250 lx, twin-lamp 32 W CFL (85 lm/W), UF = 0.69, MF = 0.63, SHR = 1.25: find number of luminaires, max spacing, and draw layout (9m).</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p><strong>(a) Definitions &amp; Concepts (6 Marks):</strong><br>
+              • <strong>Illuminance (<i>E</i>):</strong> Luminous flux incident per unit surface area (lux = lm/m²).<br>
+              • <strong>Luminance (<i>L</i>):</strong> Luminous intensity per unit projected area in a given direction (cd/m², perceived brightness).<br>
+              • <strong>Polar Intensity Diagram:</strong> Polar plot of luminous intensity (cd/1000 lm) vs. angle around a luminaire.<br>
+              • <strong>Lamp vs. Luminaire:</strong> A <em>lamp</em> is the light-emitting source; a <em>luminaire</em> is the complete fixture (lamp + driver/ballast + reflector + diffuser + housing).</p>
+              <p><strong>(b) Street Lamp:</strong> (i) Directly below: <i>E</i><sub>A</sub> = <span class="frac"><span class="num">22,500</span><span class="den">5<sup>2</sup></span></span> = <strong>900 lx</strong>.<br>
+              (ii) At <i>x</i> = 6 m: <i>y</i> = √(5² + 6²) = √61 = 7.810 m; cos&nbsp;<i>θ</i> = <span class="frac"><span class="num">5</span><span class="den">7.810</span></span> = 0.6402.<br>
+              <i>E</i><sub>B</sub> = <i>E</i><sub>A</sub> cos³&nbsp;<i>θ</i> = 900 × (0.6402)³ = <strong>236.1 lx</strong>.</p>
+              <p><strong>(c) Office Lighting:</strong><br>
+              • Flux per twin-lamp luminaire: <i>N</i><sub>L</sub> × <i>φ</i> = 2 × (32 W × 85 lm/W) = <strong>5,440 lm</strong>.<br>
+              • (i) <i>N</i> = <span class="frac"><span class="num">250 × 20 × 10</span><span class="den">5440 × 0.69 × 0.63</span></span> = <span class="frac"><span class="num">50,000</span><span class="den">2,364.77</span></span> = 21.14 ⇒ <strong>24 luminaires</strong> (e.g., <strong>6 × 4 grid</strong> along 20 m × 10 m).<br>
+              • (ii) Assuming working plane <i>H</i><sub>0</sub> = 0.8 m (or 0.85 m): <i>H</i><sub>m</sub> = 3 − 0.8 = 2.2 m ⇒ <i>S</i><sub>max</sub> = 1.25 × 2.2 = <strong>2.75 m</strong> (note: if <i>H</i><sub>0</sub> = 0, <i>S</i><sub>max</sub> = 3.75 m—state <i>H</i><sub>0</sub> assumption clearly!).<br>
+              • (iii) For a 6 × 4 grid in 20 m × 10 m: length spacing = <span class="frac"><span class="num">20</span><span class="den">6</span></span> = 3.33 m (1.67 m from walls); width spacing = <span class="frac"><span class="num">10</span><span class="den">4</span></span> = 2.50 m (1.25 m from walls). (To strictly satisfy <i>S</i> ≤ 2.75 m along length too, an 8 × 4 = 32 luminaire grid gives 2.5 m × 2.5 m spacing.)</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Feb 2025 Q3(c-e, g) -->
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2025</span><span class="pp-pill">Q3(c–e, g)</span><span class="pp-pill">15 Marks</span></div>
+          <p><strong>Question:</strong> (c) 4 lighting considerations (2m). (d) Lamp vs. luminaire (2m). (e) Office 12×8×3 m, 35 people, 400 lx, 6700 lm/lamp, MF = 0.8, UF = 0.75, luminaire size 1.26×0.19×0.09 m: (i) AC capacity, (ii) number of lamps/luminaires, (iii–iv) lighting + AC layout (9m). (g) 4 types of axial flow fans (2m).</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p><strong>(c) 4 Lighting Design Considerations:</strong> Task illuminance level (lux), room dimensions &amp; surface reflectances, glare/uniformity &amp; CCT/CRI, and maintenance/energy efficiency.<br>
+              <strong>(d) Lamp vs. Luminaire:</strong> Lamp = light source; Luminaire = complete fixture housing lamp, ballast/driver, optics, and mounting.<br>
+              <strong>(e)(ii) Lighting:</strong> Area = 12 × 8 = 96 m².<br>
+              <i>N</i> = <span class="frac"><span class="num">400 × 96</span><span class="den">6700 × 0.8 × 0.75</span></span> = <span class="frac"><span class="num">38,400</span><span class="den">4,020</span></span> = 9.55 ⇒ <strong>10 or 12 luminaires</strong> (e.g., <strong>4 × 3 symmetrical grid = 12</strong>, spacing 3.0 m × 2.67 m, wall offset 1.5 m × 1.33 m).<br>
+              <strong>(e)(i) AC Cooling Capacity:</strong> Area = 96 m² ≈ 1033 ft². Base (~6,200 BTU/hr) + 35 occupants × 550 BTU/hr (19,250 BTU/hr) + lighting/equipment (~7,000 BTU/hr) ≈ <strong>32,450 BTU/hr</strong> → e.g., <strong>2 × 18,000 BTU/hr</strong> split units (36,000 BTU/hr total thermal cooling ≈ 3.0 TR; ~3.6 kW total electrical input).<br>
+              <strong>(e)(iii–iv) Layout:</strong> Draw 12 m × 8 m rectangle showing the 4 × 3 luminaire grid (each 1.26 × 0.19 m) and 2 indoor AC split units mounted on opposite/long walls for uniform airflow.</p>
+              <p><strong>(g) Axial Flow Fans:</strong> Propeller fans, Tube-axial fans, Vane-axial fans, Bifurcated axial fans.</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- Mar 2026 Q3 -->
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Mar 2026</span><span class="pp-pill">Q3(a–c)</span><span class="pp-pill">20 Marks</span></div>
+          <p><strong>Question:</strong> (a)(i) Define flux, intensity, illuminance (3m). (iii) Library reading area: Luminaire A (3000 K) vs Luminaire B (5000 K) — which is better? (3m). (b) Two 300 cd lamps at heights 6 m and 10 m, spaced 12 m apart: calculate illuminance on ground directly below the 6 m lamp (7m). (c) Classroom 12×8×3.5 m, <i>H</i><sub>0</sub> = 1 m, 500 lx, twin 18 W LED (85 lm/W), MF = 0.6, reflectances 0.7 / 0.5 / 0.2: find (i) UF (3m) and (ii) number of luminaires (4m).</p>
+          <details class="solution-box">
+            <summary>Show Step-by-Step Solution</summary>
+            <div class="solution-body">
+              <p><strong>(a)(i) Definitions (3 Marks):</strong> <strong>Luminous Flux (<i>Φ</i>, lm):</strong> Total visible light emitted per second; <strong>Luminous Intensity (<i>I</i>, cd):</strong> Flux per unit solid angle in a given direction; <strong>Illuminance (<i>E</i>, lx):</strong> Flux incident per unit surface area.</p>
+              <p><strong>(a)(iii) CCT:</strong> <strong>Luminaire B (5000 K)</strong> is more suitable for a library reading area because cool/daylight white (5000 K) improves visual contrast on text, reduces eye strain, and promotes alertness and concentration compared to warm 3000 K light.</p>
+              <p><strong>(b) Dual Street Lamps:</strong> Directly below Lamp 1 (<i>h</i><sub>1</sub> = 6 m):<br>
+              • From Lamp 1: <i>E</i><sub>1</sub> = <span class="frac"><span class="num">300</span><span class="den">6<sup>2</sup></span></span> = <strong>8.333 lx</strong>.<br>
+              • From Lamp 2 (<i>h</i><sub>2</sub> = 10 m, <i>x</i> = 12 m): <i>y</i><sub>2</sub> = √(10² + 12²) = √244 = 15.620 m; cos&nbsp;<i>θ</i><sub>2</sub> = <span class="frac"><span class="num">10</span><span class="den">15.620</span></span> = 0.6402.<br>
+              <i>E</i><sub>2</sub> = <span class="frac"><span class="num">300 × (0.6402)<sup>3</sup></span><span class="den">10<sup>2</sup></span></span> = <strong>0.787 lx</strong>.<br>
+              • <strong>Total Illuminance:</strong> <i>E</i><sub>total</sub> = 8.333 + 0.787 = <strong>9.12 lx</strong>.</p>
+              <p><strong>(c) Classroom:</strong> <i>H</i><sub>m</sub> = 3.5 − 1.0 = 2.5 m.<br>
+              • (i) Room Index: <i>K</i> = <span class="frac"><span class="num">12 × 8</span><span class="den">(12 + 8) × 2.5</span></span> = <span class="frac"><span class="num">96</span><span class="den">50</span></span> = <strong>1.92</strong>. From the datasheet UF table (70/50/20 column): <i>K</i>=1.50 → 0.53; <i>K</i>=2.00 → 0.60. Interpolating: <i>UF</i> = 0.53 + <span class="frac"><span class="num">1.92 − 1.50</span><span class="den">2.00 − 1.50</span></span>(0.60 − 0.53) = <strong>0.589</strong> (≈ 0.59).<br>
+              • (ii) Flux per luminaire = 2 × (18 × 85) = 3,060 lm.<br>
+              <i>N</i> = <span class="frac"><span class="num">500 × 12 × 8</span><span class="den">3060 × 0.6 × 0.589</span></span> = <span class="frac"><span class="num">48,000</span><span class="den">1,081.4</span></span> = 44.39 ⇒ <strong>45 or 48 luminaires</strong> (e.g., 8 × 6 grid).</p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 7: Quiz & Cheat Sheet -->
+      <section id="sec-7" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">7. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 4 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Illuminance is proportional to cos³θ on a horizontal plane: E = I cos³θ / h².">
+          <div class="quiz-question">1. For a lamp at height <i>h</i>, how does horizontal illuminance vary with angle <i>θ</i> from the vertical?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) cos θ</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) cos³ θ</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) sin² θ</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="Human eye sensitivity V(λ) peaks at 555 nm (green-yellow), corresponding to 680 lm/W.">
+          <div class="quiz-question">2. At what wavelength does human photopic eye sensitivity peak?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) 380 nm</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) 780 nm</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) 555 nm</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="Wall-to-first-luminaire spacing should be S/2 (half the luminaire-to-luminaire spacing S).">
+          <div class="quiz-question">3. In a symmetrical lighting layout with luminaire spacing <i>S</i>, how far from the wall should the outer row be?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) S / 2</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) S</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) 2S</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Direct lighting directs ≥ 90% of its luminous flux downward.">
+          <div class="quiz-question">4. Which lighting distribution directs at least 90% of its light downward?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) Indirect</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) Direct</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) Semi-Indirect</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>Key Equations</h4>
+            <div class="formula-box">
+              <span><i>K</i> =</span>
+              <span class="frac"><span class="num"><i>L</i> · <i>W</i></span><span class="den">(<i>L</i> + <i>W</i>)<i>H</i><sub>m</sub></span></span>
+              <span class="formula-sep">|</span>
+              <span><i>N</i> =</span>
+              <span class="frac"><span class="num"><i>E</i> · <i>L</i> · <i>W</i></span><span class="den"><i>N</i><sub>L</sub><i>φ</i> · <i>MF</i> · <i>UF</i></span></span>
+            </div>
+          </div>
+          <div class="cheat-card">
+            <h4>Benchmarks</h4>
+            <ul style="margin-bottom: 0; font-size: 0.88rem;">
+              <li>Spectrum: <strong>380–780 nm</strong> (peak 555 nm)</li>
+              <li>Recommended SHR: <strong>1.5–1.7</strong></li>
+              <li>Uniformity: CIBSE &gt; 0.8 · DIN &gt; 0.6</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch05-cad-wiring-and-symbols.html">← Previous: Chapter 5 — CAD &amp; Symbols</a>
+        <a class="btn btn-primary" href="ch07-lightning-protection.html">Next: Chapter 7 — Lightning Protection →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

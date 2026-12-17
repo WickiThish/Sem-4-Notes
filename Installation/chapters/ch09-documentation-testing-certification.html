@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 9: Documentation, Testing &amp; Certification — EE2309</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const t = localStorage.getItem("ee2309-theme") || "dark";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">EE2309</span>
+        <span>← All Chapters</span>
+      </a>
+      <span class="topbar-meta">Chapter 09 · Documentation, Testing &amp; Certification</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">☀️ Light Mode</button>
+        <button type="button" class="btn" onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chapter-shell">
+    <aside class="sidebar" aria-label="Chapter Table of Contents">
+      <div class="sidebar-title">On This Page</div>
+      <nav class="toc-nav">
+        <a href="#sec-1">1. Tender &amp; Contract Docs</a>
+        <a href="#sec-2">2. Verification &amp; Visual Inspection</a>
+        <a href="#sec-3">3. The Seven Everyday Tests</a>
+        <a href="#sec-4">4. Certification &amp; Inspection Periods</a>
+        <a href="#past-papers">5. Past Paper Questions (2024–2026)</a>
+        <a href="#sec-6">6. Self-Check Quiz &amp; Cheat Sheet</a>
+      </nav>
+    </aside>
+
+    <main class="chapter-main">
+      <!-- Chapter Hero -->
+      <section class="chapter-hero">
+        <div class="chapter-hero-top">
+          <span class="brand-badge">CHAPTER 09 · TESTING &amp; DOCS</span>
+          <button type="button" class="btn btn-primary" data-chapter-complete="ch09" aria-pressed="false">
+            Mark Chapter Complete
+          </button>
+        </div>
+        <h1>Documentation, Inspection, Testing &amp; Certification</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Master engineering tender documentation (BOQ, Technical Specifications, Design Drawings) and BS 7671 Part 6
+          initial verification: visual inspection, the mandatory Dead → Dead/Alive → Live "Seven Everyday Tests", and EIC/MW/PIR certification.
+        </p>
+
+        <div class="lo-box">
+          <h4>Chapter Learning Outcomes &amp; Sources</h4>
+          <ul>
+            <li><strong>LO 8:</strong> Use and prepare technical documents and perform inspection, testing, and certification of electrical installations.</li>
+            <li>Execute CPC continuity (Wandering Lead vs. <i>R</i><sub>1</sub>+<i>R</i><sub>2</sub>), Ring continuity, Insulation Resistance, ELI, PFC, and RCD tests.</li>
+            <li><strong>Source Material:</strong> <code>8-Documentation...pdf</code>, <code>8_ii-...Handout.pdf</code>, <code>9-Documentation_HO.pdf</code> · <strong>Past Papers:</strong> Feb 24 Q5(a), Mar 26 Q5(a).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1" class="content-section">
+        <h2>1. Construction &amp; Tender Documentation</h2>
+        <p>
+          Clear project documentation defines legal obligations, enables fair competitive bidding, and prevents fraud. A typical tender document comprises 10 structured parts:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Part</th><th>Document</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>1–3</strong></td><td class="nowrap">Covering Letter, Invitation &amp; Form of Tender</td><td>Formal bid invitation, submission rules, and contractor's signed acceptance.</td></tr>
+              <tr><td class="nowrap"><strong>4</strong></td><td class="nowrap">Terms &amp; Conditions of Contract</td><td>Legal framework, liabilities, and obligations binding owner and contractor.</td></tr>
+              <tr><td class="nowrap"><strong>5</strong></td><td class="nowrap">Bill of Quantities (BOQ)</td><td>Itemizes materials, parts &amp; labour (No., Description, Unit, Qty, Rate, Cost) for fair bid comparison.</td></tr>
+              <tr><td class="nowrap"><strong>6–7</strong></td><td class="nowrap">Design Drawings &amp; Technical Specs</td><td>Layout/construction drawings plus material, workmanship &amp; Bidder's Offer compliance tables.</td></tr>
+              <tr><td class="nowrap"><strong>8–10</strong></td><td class="nowrap">Quality, Return Label &amp; Pre-Construction Info</td><td>Contractor experience/QA evidence, sealed return label, and site H&amp;S requirements.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sec-2" class="content-section">
+        <h2>2. Verification Procedure &amp; Visual Inspection (BS 7671 Part 6)</h2>
+        <p>
+          Before energizing any new or altered installation, <strong>Chapter 61 (Initial Verification)</strong> mandates three sequential stages:
+        </p>
+        <ol>
+          <li><strong>Visual Inspection (Reg. 611.2):</strong> Verify equipment complies with standards, is correctly selected/erected, and is undamaged (e.g., conductor terminations, cable colour/identification, mechanical protection, earthing/bonding presence, OCPD &amp; RCD sizing, warning notices).</li>
+          <li><strong>Dead Testing:</strong> Continuity, Ring final circuit continuity, Insulation resistance, and initial Polarity.</li>
+          <li><strong>Live Testing &amp; Certification:</strong> Earth Fault Loop Impedance (<i>Z</i><sub>e</sub>, <i>Z</i><sub>s</sub>), Prospective Fault Current (<i>I</i><sub>PF</sub>), RCD operating times, and issuing the Electrical Installation Certificate (EIC).</li>
+        </ol>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="sec-3" class="content-section">
+        <h2>3. The "Seven Everyday Tests" (Mandatory Sequence)</h2>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 880 145" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mandatory Testing Sequence Pipeline">
+            <rect width="880" height="145" rx="8" fill="var(--svg-bg)"/>
+            <rect x="20" y="25" width="350" height="95" rx="8" fill="var(--svg-surface)" stroke="var(--svg-ok)" stroke-width="1.8"/>
+            <text x="195" y="48" text-anchor="middle" fill="var(--svg-ok)" font-size="12" font-weight="700">STAGE 1: DEAD (Before Energization)</text>
+            <text x="195" y="72" text-anchor="middle" fill="var(--svg-text)" font-size="11">1. CPC &amp; Bonding Continuity (&lt; 1–2 Ω)</text>
+            <text x="195" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="11">2. Ring Final Circuit Continuity (3 Stages)</text>
+            <text x="195" y="108" text-anchor="middle" fill="var(--svg-text)" font-size="11">3. Insulation Resistance (≥ 1.0 MΩ @ 500 V DC)</text>
+
+            <rect x="388" y="25" width="170" height="95" rx="8" fill="var(--svg-surface)" stroke="var(--svg-warn)" stroke-width="1.8"/>
+            <text x="473" y="48" text-anchor="middle" fill="var(--svg-warn)" font-size="12" font-weight="700">STAGE 2: DEAD/ALIVE</text>
+            <text x="473" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="11">4. Polarity &amp;</text>
+            <text x="473" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="11">Phase Rotation</text>
+
+            <rect x="576" y="25" width="284" height="95" rx="8" fill="var(--svg-surface)" stroke="var(--svg-danger)" stroke-width="1.8"/>
+            <text x="718" y="48" text-anchor="middle" fill="var(--svg-danger)" font-size="12" font-weight="700">STAGE 3: LIVE (After Energization)</text>
+            <text x="718" y="72" text-anchor="middle" fill="var(--svg-text)" font-size="11">5. Earth Fault Loop Impedance (Z<tspan baseline-shift="sub" font-size="7.5">e</tspan>, Z<tspan baseline-shift="sub" font-size="7.5">s</tspan>)</text>
+            <text x="718" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="11">6. Prospective Fault Current (I<tspan baseline-shift="sub" font-size="7.5">PF</tspan>)</text>
+            <text x="718" y="108" text-anchor="middle" fill="var(--svg-text)" font-size="11">7. RCD Trip Time &amp; Functional Tests</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Figure 9.1:</strong> BS 7671 Part 6 mandatory test sequence across Dead, Dead/Alive, and Live stages.
+          </div>
+        </div>
+
+        <div class="callout callout-why">
+          <div class="callout-title">💡 Why? Why the Dead → Dead/Alive → Live Order Is Mandatory</div>
+          <p>
+            Energizing a circuit before confirming CPC continuity and Insulation Resistance risks electrocuting someone on an unearthed metal frame or causing a dead-short fire. Always prove continuity and insulation integrity <em>dead</em> before switching power on for <i>Z</i><sub>s</sub>, PFC, and RCD tests.
+          </p>
+        </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Test</th>
+                <th>State</th>
+                <th>Method &amp; Key Formula / Pass Criterion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="nowrap"><strong>1. CPC Continuity</strong></td>
+                <td class="nowrap">Dead</td>
+                <td><strong>Wandering Lead Method:</strong> Keep CPC connected to DB earth bar; <strong>zero/null the long wandering lead</strong> first, then probe every outlet/exposed metal part (typical <strong>&lt; 1 Ω</strong>; preferred in commercial sites). <strong>Shorting Method:</strong> Link L &amp; CPC at DB, measure (<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>) at each point.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>2. Ring Continuity</strong></td>
+                <td class="nowrap">Dead</td>
+                <td>Stage 1: End-to-end <i>r</i><sub>1</sub>, <i>r</i><sub>n</sub>, <i>r</i><sub>2</sub> (for 2.5/1.5 mm² T&amp;E, <i>r</i><sub>2</sub> ≈ 1.67 <i>r</i><sub>1</sub>). Stage 2 (cross L–N): <i>R</i><sub>L-N</sub> ≈ <span class="frac"><span class="num"><i>r</i><sub>1</sub> + <i>r</i><sub>n</sub></span><span class="den">4</span></span>. Stage 3 (cross L–E): (<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>) ≈ <span class="frac"><span class="num"><i>r</i><sub>1</sub> + <i>r</i><sub>2</sub></span><span class="den">4</span></span>.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>3. Insulation Res.</strong></td>
+                <td class="nowrap">Dead</td>
+                <td>CPC connected to earth; max 50 outlets/group. <strong>SELV/PELV:</strong> 250 V DC → ≥ <strong>0.5 MΩ</strong>. <strong>LV ≤ 500 V:</strong> 500 V DC → ≥ <strong>1.0 MΩ</strong>. <strong>&gt; 500 V:</strong> 1000 V DC → ≥ <strong>1.0 MΩ</strong>.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>4. Polarity</strong></td>
+                <td class="nowrap">Dead/Live</td>
+                <td>All fuses &amp; single-pole switches must be in the <strong>Line conductor only</strong>; Edison screw outer contact = Neutral.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>5. ELI (<i>Z</i><sub>e</sub>, <i>Z</i><sub>s</sub>)</strong></td>
+                <td class="nowrap">Live</td>
+                <td>Max UK <i>Z</i><sub>e</sub>: TN-C-S 0.35 Ω, TN-S 0.8 Ω, TT 21 Ω. <i>Z</i><sub>s</sub> = <i>Z</i><sub>DB</sub> + (<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>). Measured ambient <i>Z</i><sub>s</sub> must be ≤ 0.8 × BS 7671 limit.</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>6. PFC (<i>I</i><sub>PF</sub>)</strong></td>
+                <td class="nowrap">Live</td>
+                <td>Record larger of PSCC &amp; PEFC (3-phase ≈ 2 × 1-phase); must not exceed OCPD breaking capacity (e.g., MCB 3–16 kA, BS 88 80 kA).</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><strong>7. RCD Tests</strong></td>
+                <td class="nowrap">Live</td>
+                <td>0.5 × <i>I</i><sub>Δn</sub>: No trip. General RCD: 1 × <i>I</i><sub>Δn</sub> ≤ <strong>200 ms</strong> (300 ms BS EN 61008); 5 × <i>I</i><sub>Δn</sub> ≤ <strong>40 ms</strong>. Type S: 130–500 ms (1×), 40–150 ms (5×) + manual Test ("T") button.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-how">
+          <div class="callout-title">⚙️ How It Works: The 0.8 Ambient Rule for <i>Z</i><sub>s</sub></div>
+          <p>
+            BS 7671 maximum <i>Z</i><sub>s</sub> tables assume conductors are hot (70 °C) during a fault, whereas field testing is done cold (~20 °C). Because copper resistance rises ~20% when hot, your cold measured reading must satisfy <strong><i>Z</i><sub>s,measured</sub> ≤ 0.8 × <i>Z</i><sub>s,limit</sub></strong>.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">🎯 Exam Trap: 500 V Insulation Test &amp; Unnulled Leads</div>
+          <p>
+            Always disconnect dimmers, SPDs, electronic ballasts, and neon indicators before applying 500 V DC—or you will destroy electronics and read false faults. Also remember to <strong>zero/null</strong> the wandering lead before recording CPC continuity!
+          </p>
+        </div>
+
+        <div class="callout callout-whatif">
+          <div class="callout-title">⚠️ What Happens If Ring Stage 2/3 Readings Are Not Uniform?</div>
+          <p>
+            If socket readings rise steadily toward the middle or jump at one outlet, the ring has either a <strong>break in one leg</strong>, a <strong>cross-bridge interconnection</strong>, or an <strong>unfused spur</strong> (whose reading is higher by the spur cable's resistance).
+          </p>
+        </div>
+
+        <div class="worked-example">
+          <div class="example-header">
+            <h3 style="margin: 0;">Worked Example 9.1 — 3-Stage Ring Continuity &amp; 0.8-Rule <i>Z</i><sub>s</sub> Check</h3>
+            <span class="example-badge">PRACTICAL</span>
+          </div>
+          <p>32 A Type B MCB ring (BS 7671 limit <i>Z</i><sub>s,max</sub> = 1.37 Ω), <i>Z</i><sub>e</sub> = 0.30 Ω. Measured end-to-end: <i>r</i><sub>1</sub> = 0.48 Ω, <i>r</i><sub>n</sub> = 0.48 Ω, <i>r</i><sub>2</sub> = 0.80 Ω.</p>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-label">STEP 1 — Expected Cross-Connected Socket Readings</div>
+              <div class="formula-box">
+                <span>Stage 2 (L–N): <span class="frac"><span class="num">0.48 + 0.48</span><span class="den">4</span></span> = <strong>0.24 Ω</strong></span>
+                <span class="formula-sep">|</span>
+                <span>Stage 3 (<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>): <span class="frac"><span class="num">0.48 + 0.80</span><span class="den">4</span></span> = <strong>0.32 Ω</strong></span>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-label">STEP 2 — Verify <i>Z</i><sub>s</sub> Against the 0.8 Cold-Test Limit</div>
+              <div class="formula-box">
+                <span><i>Z</i><sub>s</sub> = 0.30 + 0.32 = <strong>0.62 Ω</strong> ≤ 0.8 × 1.37 = <strong>1.10 Ω</strong> (PASS!)</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="sec-4" class="content-section">
+        <h2>4. Certification Forms &amp; Periodic Inspection Frequencies</h2>
+        <ul>
+          <li><strong>Electrical Installation Certificate (EIC):</strong> New installations, alterations, and additions; requires <strong>3 signatures</strong> (Design, Construction, Inspection &amp; Testing) + Schedule of Inspections + Schedule of Test Results.</li>
+          <li><strong>Minor Works Certificate (MW):</strong> Additions to an existing circuit (not new circuits or DB changes).</li>
+          <li><strong>Periodic Inspection Report (PIR / EICR):</strong> Routine re-inspection: <strong>Domestic = 10 yr</strong>, <strong>Commercial = 5 yr</strong>, <strong>Industrial = 3 yr</strong>, <strong>Entertainment / Pools = 1 yr</strong>.</li>
+        </ul>
+      </section>
+
+      <!-- Section 5: Past Papers -->
+      <section id="past-papers" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">5. Past Paper Questions (2024–2026)</h2>
+          <button type="button" class="btn btn-primary" data-toggle-all="#past-papers" aria-expanded="false">
+            <span class="label-expand">Expand All Solutions</span>
+            <span class="label-collapse">Collapse All Solutions</span>
+          </button>
+        </div>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Feb 2024</span><span class="pp-pill">Q5(a)(i–iii)</span><span class="pp-pill">10 Marks</span></div>
+          <p><strong>Question:</strong> (i) Procedure of inspection, testing, and verification (3m). (ii) State 'Seven Everyday Tests' and whether performed prior to or after energizing (4m). (iii) Methods to test CPC continuity and explain one (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> Visual inspection (Reg. 611.2) → Dead testing → Live testing → Certification (EIC + Schedules).</p>
+              <p><strong>(ii)</strong> <em>Prior to energizing (Dead):</em> (1) CPC continuity, (2) Ring final circuit continuity, (3) Insulation resistance. <em>Dead or Alive:</em> (4) Polarity. <em>After energizing (Live):</em> (5) Earth Fault Loop Impedance (<i>Z</i><sub>e</sub>, <i>Z</i><sub>s</sub>), (6) Prospective Fault Current, (7) RCD trip time &amp; functional tests.</p>
+              <p><strong>(iii)</strong> Two methods: (1) <strong>Wandering Lead Method</strong> and (2) <strong>Shorting / (<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>) Method</strong>. Explain Wandering Lead: connect one lead of a low-voltage DC continuity tester to the DB earth bar via a long wandering lead and probe every exposed conductive part/socket earth terminal (typical &lt; 1 Ω).</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="past-paper-card">
+          <div class="pp-meta"><span class="pp-pill">Mar 2026</span><span class="pp-pill">Q5(a)(i–iii)</span><span class="pp-pill">10 Marks</span></div>
+          <p><strong>Question:</strong> (i) 3 main stages before energizing (4m). (ii) 3 important visual inspection items (3m). (iii) Explain the 'wandering lead' method for CPC continuity (3m).</p>
+          <details class="solution-box">
+            <summary>Show Model Answer</summary>
+            <div class="solution-body">
+              <p><strong>(i)</strong> (1) Visual Inspection, (2) Dead Testing (CPC continuity, Ring continuity, Insulation Resistance, Polarity), (3) Documentation &amp; Readiness for Live Testing/Certification.</p>
+              <p><strong>(ii)</strong> Any three of: Conductor terminations, Cable colour/identification, Correct cable size &amp; mechanical protection, Presence of earthing/CPC/bonding, Correct OCPD/RCD ratings, Warning notices &amp; diagrams.</p>
+              <p><strong>(iii)</strong> Isolate the circuit and keep the CPC connected to the DB earth bar. Zero/null a long wandering test lead on a low-voltage DC continuity tester, connect one lead to the DB earth bar, and probe every exposed conductive part and socket earth terminal—verifying readings are low (typically &lt; 1 Ω).</p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <!-- Section 6: Quiz & Cheat Sheet -->
+      <section id="sec-6" class="content-section">
+        <div class="section-toolbar">
+          <h2 style="margin: 0; border: none; padding: 0;">6. Self-Check Quiz &amp; Quick-Revision Cheat Sheet</h2>
+          <span class="brand-badge" data-quiz-score>Score: 0 / 4 checked</span>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Normal LV circuits up to 500 V are tested at 500 V DC with a minimum insulation resistance of 1.0 MΩ.">
+          <div class="quiz-question">1. What is the minimum acceptable Insulation Resistance for a standard 230 V / 400 V LV circuit tested at 500 V DC?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> A) 0.5 MΩ</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> B) 1.0 MΩ</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> C) 100 MΩ</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="A" data-explanation="A general RCD must trip within 200 ms at 1 × IΔn and within 40 ms at 5 × IΔn.">
+          <div class="quiz-question">2. What is the maximum trip time for a general 30 mA RCD tested at 5 × <i>I</i><sub>Δn</sub> (150 mA)?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> A) 40 ms</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> B) 200 ms</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> C) 500 ms</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="C" data-explanation="Continuity and Insulation Resistance must always be performed DEAD before energizing.">
+          <div class="quiz-question">3. Which test MUST be completed while the installation is dead (before energizing)?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> A) RCD Trip Time</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> B) Earth Fault Loop Impedance</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> C) Insulation Resistance</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-answer="B" data-explanation="Commercial installations (offices, shops, hospitals) have a 5-year maximum periodic inspection interval.">
+          <div class="quiz-question">4. What is the maximum recommended periodic inspection interval for a commercial building?</div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> A) 1 year</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> B) 5 years</label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> C) 10 years</label>
+          </div>
+          <button type="button" class="btn btn-primary" data-check-quiz>Check Answer</button>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <h3>Quick-Revision Cheat Sheet</h3>
+        <div class="cheat-sheet">
+          <div class="cheat-card">
+            <h4>Dead vs. Live</h4>
+            <p style="font-size: 0.88rem; margin: 0;">Dead: CPC, Ring, IR (≥ 1 MΩ) · Both: Polarity · Live: ELI (<i>Z</i><sub>s</sub>), PFC, RCD (≤ 200 ms / 40 ms)</p>
+          </div>
+          <div class="cheat-card">
+            <h4>Forms &amp; Intervals</h4>
+            <p style="font-size: 0.88rem; margin: 0;">EIC (3 signatures) · MW (no new circuit) · Domestic 10y · Commercial 5y · Industrial 3y</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="chapter-footer-nav">
+        <a class="btn" href="ch08-elv-systems.html">← Previous: Chapter 8 — ELV Systems</a>
+        <a class="btn btn-primary" href="../index.html">Finish · Back to Master Study Hub →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
